@@ -83,7 +83,7 @@ export default function FeaturesPage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-background pt-28 pb-16 sm:pt-32 sm:pb-20">
+      <section className="relative overflow-hidden bg-background pb-12 pt-28 sm:pb-16 sm:pt-32">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -91,7 +91,7 @@ export default function FeaturesPage() {
               "radial-gradient(ellipse at top left, var(--mkt-glow-strong), transparent 55%), radial-gradient(ellipse at bottom right, var(--mkt-glow), transparent 50%)",
           }}
         />
-        <div className="relative grid w-full items-center gap-12 px-6 py-28 sm:px-10 lg:grid-cols-2 lg:gap-16 lg:px-16 lg:py-32 xl:px-24">
+        <div className="relative grid w-full items-center gap-10 px-6 sm:px-10 lg:grid-cols-2 lg:gap-16 lg:px-16 xl:px-24">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
