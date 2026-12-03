@@ -6,6 +6,9 @@ export const FREE_TRIAL_QUERY_VALUE = "1m";
 /** Stored on Supabase `user_metadata` when user signs up from a trial CTA. */
 export const USER_META_APP_TRIAL = "app_trial";
 
+/** Plan chosen on the register Complete Setup step. */
+export const USER_META_SIGNUP_PLAN = "signup_plan";
+
 export function registerUrlWithFreeTrial(): string {
   return `/register?trial=${FREE_TRIAL_QUERY_VALUE}`;
 }

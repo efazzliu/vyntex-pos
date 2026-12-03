@@ -10,8 +10,8 @@ export default function CTASection() {
   const primaryCtaHref = useMarketingPrimaryCtaHref();
 
   return (
-    <section className="py-24 sm:py-32 bg-background">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+    <section className="bg-background py-24 sm:py-32">
+      <div className="mx-auto w-full max-w-4xl px-6 text-center sm:px-10">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}

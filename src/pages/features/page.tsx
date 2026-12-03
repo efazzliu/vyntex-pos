@@ -10,7 +10,7 @@ import PlanComparison from "./_components/plan-comparison.tsx";
 
 function PosHeroVisual() {
   return (
-    <div className="relative mx-auto w-full max-w-lg">
+    <div className="relative w-full">
       <div className="absolute -inset-6 rounded-[2rem] bg-gradient-to-br from-brand/25 via-transparent to-brand-accent/20 blur-2xl" />
       <div className="relative overflow-hidden rounded-[1.4rem] border border-border bg-[#0b1224] shadow-2xl shadow-brand/20">
         <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-2.5">
@@ -84,8 +84,14 @@ export default function FeaturesPage() {
     <>
       {/* Hero */}
       <section className="relative overflow-hidden bg-background pt-28 pb-16 sm:pt-32 sm:pb-20">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(59,130,246,0.12),transparent_50%),radial-gradient(ellipse_at_bottom_right,rgba(16,185,129,0.10),transparent_45%)]" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at top left, var(--mkt-glow-strong), transparent 55%), radial-gradient(ellipse at bottom right, var(--mkt-glow), transparent 50%)",
+          }}
+        />
+        <div className="relative grid w-full items-center gap-12 px-6 py-28 sm:px-10 lg:grid-cols-2 lg:gap-16 lg:px-16 lg:py-32 xl:px-24">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -105,7 +111,7 @@ export default function FeaturesPage() {
                 {t("featuresPage.heroTitleRestaurants")}
               </span>
             </h1>
-            <p className="mt-4 max-w-xl text-base text-muted-foreground sm:text-lg">
+            <p className="mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg">
               {t("featuresPage.heroSubtitle")}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -145,7 +151,7 @@ export default function FeaturesPage() {
       <PlanComparison />
 
       <section className="border-t border-border bg-background py-12">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+        <div className="flex w-full flex-col items-start justify-between gap-4 px-6 sm:flex-row sm:items-center sm:px-10 lg:px-16 xl:px-24">
           <div>
             <h3 className="text-xl font-bold text-foreground">
               {t("featuresPage.comparisonTitle")}

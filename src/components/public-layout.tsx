@@ -5,7 +5,7 @@ import ChatWidget from "@/components/chat-widget.tsx";
 
 export default function PublicLayout() {
   return (
-    <div className="relative flex min-h-screen flex-col bg-background">
+    <div className="site-marketing relative flex min-h-screen flex-col bg-background">
       {/* Soft brand wash so pages are not flat #fff; stays behind content */}
       <div
         className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"

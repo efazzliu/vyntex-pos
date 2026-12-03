@@ -89,7 +89,7 @@ export default function AuthTopNav() {
 
   return (
     <header className="fixed left-0 right-0 top-0 z-40 border-b border-white/10 bg-[#060B18]/70 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="flex h-16 w-full items-center justify-between px-6 sm:px-10 lg:px-16 xl:px-24">
         <Link to="/" className="flex items-center gap-2.5">
           <img src={VYNTEX_APP_LOGO_SRC} alt="Vyntex POS" className="h-8 w-8" />
           <span className="text-xl font-bold bg-gradient-to-r from-brand to-brand-accent bg-clip-text text-transparent">

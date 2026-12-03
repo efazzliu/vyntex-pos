@@ -155,14 +155,20 @@ function StatValue({
 
   if (textValue) {
     return (
-      <div ref={ref} className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-[1.65rem]">
+      <div
+        ref={ref}
+        className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-foreground sm:text-[1.65rem]"
+      >
         {textValue}
       </div>
     );
   }
 
   return (
-    <div ref={ref} className="text-2xl font-bold tracking-tight text-neutral-900 tabular-nums sm:text-[1.65rem]">
+    <div
+      ref={ref}
+      className="text-2xl font-bold tracking-tight text-neutral-900 tabular-nums dark:text-foreground sm:text-[1.65rem]"
+    >
       {display}
       <span className="text-brand">{suffix}</span>
     </div>
@@ -174,9 +180,9 @@ export default function StatsSection() {
   const stats = useLivePlatformStats();
 
   return (
-    <section className="border-y border-neutral-200 bg-white py-10 sm:py-12">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col divide-y divide-neutral-200 sm:flex-row sm:items-center sm:justify-between sm:divide-x sm:divide-y-0">
+    <section className="border-y border-neutral-200 bg-white py-10 dark:border-white/10 dark:bg-background sm:py-12">
+      <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24">
+        <div className="flex flex-col divide-y divide-neutral-200 dark:divide-white/10 sm:flex-row sm:items-center sm:justify-between sm:divide-x sm:divide-y-0">
           {stats.map((cfg, i) => {
             const Icon = STAT_ICONS[cfg.key];
             const displayText =
@@ -207,7 +213,7 @@ export default function StatsSection() {
                     decimals={cfg.decimals}
                     textValue={displayText}
                   />
-                  <div className="mt-0.5 text-sm text-neutral-500">
+                  <div className="mt-0.5 text-sm text-neutral-500 dark:text-neutral-400">
                     {t(`home.stats.${cfg.key}`)}
                   </div>
                 </div>

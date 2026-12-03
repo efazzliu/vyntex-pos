@@ -20,7 +20,7 @@ import {
   maxLocationsForPlan,
   planTerminalFloor,
 } from "@/pages/pos/_lib/plan-features.ts";
-import { defaultSelfServeTrialExpiry, FREE_TRIAL_QUERY_VALUE } from "@/lib/free-trial.ts";
+import { defaultSelfServeTrialExpiry, FREE_TRIAL_QUERY_VALUE, USER_META_APP_TRIAL, USER_META_SIGNUP_PLAN } from "@/lib/free-trial.ts";
 import { POS_LICENSE_LOCALE_INSERT, localeFieldsFromCurrencyCode } from "@/lib/pos-locale-defaults.ts";
 import { APP_VERSION_LABEL, VYNTEX_APP_LOGO_SRC } from "@/lib/site-constants.ts";
 import { dashboardTypeLabel } from "@/lib/dashboard-i18n.ts";
@@ -149,14 +149,42 @@ export default function SetupForm() {
   const { t, lang } = useDashboardLocale();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const trialFromMarketing = searchParams.get("trial") === FREE_TRIAL_QUERY_VALUE;
+  const trialFromQuery = searchParams.get("trial") === FREE_TRIAL_QUERY_VALUE;
+  const [trialFromAccount, setTrialFromAccount] = useState(false);
+  const trialFromMarketing = trialFromQuery || trialFromAccount;
   const [loading, setLoading] = useState(false);
   const [name, setName] = useState("");
   const [type] = useState<"restaurant">("restaurant");
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
   const [currency, setCurrency] = useState("EUR");
-  const [plan] = useState<"professional">("professional");
+  const [plan, setPlan] = useState<"starter" | "professional" | "enterprise">("professional");
+
+  useEffect(() => {
+    let cancelled = false;
+    void supabase.auth.getUser().then(({ data }) => {
+      if (cancelled) return;
+      const meta = data.user?.user_metadata as
+        | {
+            business_name?: string;
+            business_phone?: string;
+            business_address?: string;
+            [USER_META_SIGNUP_PLAN]?: string;
+            [USER_META_APP_TRIAL]?: string;
+          }
+        | undefined;
+      if (!meta) return;
+      if (meta.business_name?.trim()) setName((current) => current || meta.business_name!.trim());
+      if (meta.business_phone?.trim()) setPhone((current) => current || meta.business_phone!.trim());
+      if (meta.business_address?.trim()) setAddress((current) => current || meta.business_address!.trim());
+      const chosen = meta[USER_META_SIGNUP_PLAN];
+      if (chosen === "starter" || chosen === "professional" || chosen === "enterprise") setPlan(chosen);
+      if (meta[USER_META_APP_TRIAL] === FREE_TRIAL_QUERY_VALUE) setTrialFromAccount(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const professionalPlanLabel = useMemo(
     () => t("activate.brand.plan_professional"),

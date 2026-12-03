@@ -8,8 +8,8 @@ type PageHeaderProps = {
 
 export default function PageHeader({ badge, title, subtitle }: PageHeaderProps) {
   return (
-    <section className="pt-32 pb-16 bg-background">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+    <section className="bg-background pt-32 pb-16">
+      <div className="mx-auto w-full max-w-4xl px-6 text-center sm:px-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

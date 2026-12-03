@@ -1,13 +1,12 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button.tsx";
 import { SiteLanguageToggle } from "@/components/site-language-toggle.tsx";
 import { cn } from "@/lib/utils.ts";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { useTheme } from "next-themes";
 import { supabase } from "@/lib/supabase.ts";
+import { SiteAppearanceMenu } from "@/components/site-appearance-menu.tsx";
 import { VYNTEX_APP_LOGO_SRC } from "@/lib/site-constants.ts";
 
 const navItems = [
@@ -30,40 +29,27 @@ function iconButtonClass(transparent: boolean) {
 }
 
 function ThemeToggle({ transparent }: { transparent: boolean }) {
-  const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  return <SiteAppearanceMenu triggerClassName={iconButtonClass(transparent)} />;
+}
 
-  const isDark = mounted && resolvedTheme === "dark";
+function LanguageToggle() {
   return (
-    <button
-      type="button"
-      onClick={() => setTheme(isDark ? "light" : "dark")}
-      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      className={iconButtonClass(transparent)}
-    >
-      {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
-    </button>
+    <SiteLanguageToggle
+      variant="label"
+      triggerClassName="border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-50 dark:border-white/15 dark:bg-white/5 dark:text-foreground dark:hover:bg-white/10"
+    />
   );
 }
 
-function LanguageToggle({ transparent }: { transparent: boolean }) {
-  return <SiteLanguageToggle triggerClassName={iconButtonClass(transparent)} />;
-}
+const navPill =
+  "inline-flex h-10 cursor-pointer items-center justify-center rounded-full px-5 text-sm font-semibold transition-colors";
 
 export default function Navbar() {
   const { t } = useTranslation("site");
-  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isAuthed, setIsAuthed] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -96,11 +82,8 @@ export default function Navbar() {
     setMobileOpen(false);
   };
 
-  const isHomePage = location.pathname === "/";
-  const isTransparent = !scrolled && isHomePage;
-
-  const ctaLabel = isAuthed ? "PROFILE" : "GET STARTED";
-  const ctaPath = isAuthed ? "/dashboard/restaurant-pos" : "/register";
+  const isTransparent = false;
+  const profilePath = "/dashboard/restaurant-pos";
 
   return (
     <motion.header
@@ -114,7 +97,7 @@ export default function Navbar() {
           : "border-b border-border bg-background/90 shadow-sm backdrop-blur-xl",
       )}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24">
         <div className="flex h-[72px] items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
             <img src={VYNTEX_APP_LOGO_SRC} alt="Vyntex POS" className="h-9 w-9" />
@@ -143,21 +126,40 @@ export default function Navbar() {
             ))}
           </nav>
 
-          <div className="hidden md:flex items-center gap-2">
-            <Button
-              size="sm"
-              onClick={() => navigate(ctaPath)}
-              className="h-10 rounded-full bg-gradient-to-r from-brand to-brand-sky px-6 text-sm font-bold text-white shadow-lg shadow-brand/30 transition-all hover:scale-[1.02] hover:from-brand-hover hover:to-brand-hover"
-            >
-              {ctaLabel}
-            </Button>
+          <div className="hidden items-center gap-2 md:flex">
             <ThemeToggle transparent={isTransparent} />
-            <LanguageToggle transparent={isTransparent} />
+            <LanguageToggle />
+            {isAuthed ? (
+              <button type="button" onClick={() => navigate(profilePath)} className={cn(navPill, "bg-[#e11d48] text-white hover:bg-[#be123c]")}>
+                Profile
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => navigate("/login")}
+                  className={cn(
+                    navPill,
+                    "border border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-50 dark:border-white/15 dark:bg-white/5 dark:text-foreground dark:hover:bg-white/10",
+                  )}
+                >
+                  Login
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/register")}
+                  className={cn(navPill, "gap-1 bg-[#e11d48] text-white hover:bg-[#be123c]")}
+                >
+                  Get Started
+                  <ArrowRight className="size-4" />
+                </button>
+              </>
+            )}
           </div>
 
-          <div className="md:hidden flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 md:hidden">
             <ThemeToggle transparent={isTransparent} />
-            <LanguageToggle transparent={isTransparent} />
+            <LanguageToggle />
             <button
               className={cn(
                 "p-2 rounded-md cursor-pointer",
@@ -194,15 +196,43 @@ export default function Navbar() {
                   {t(`nav.${link.key}`)}
                 </button>
               ))}
-              <div className="pt-3 mt-2 border-t border-border space-y-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="w-full"
-                  onClick={() => navigate(ctaPath)}
-                >
-                  {ctaLabel}
-                </Button>
+              <div className="mt-2 space-y-2 border-t border-border pt-3">
+                {isAuthed ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigate(profilePath);
+                      setMobileOpen(false);
+                    }}
+                    className={cn(navPill, "w-full bg-[#e11d48] text-white hover:bg-[#be123c]")}
+                  >
+                    Profile
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigate("/login");
+                        setMobileOpen(false);
+                      }}
+                      className={cn(navPill, "w-full border border-neutral-200 bg-white text-neutral-900")}
+                    >
+                      Login
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigate("/register");
+                        setMobileOpen(false);
+                      }}
+                      className={cn(navPill, "w-full gap-1 bg-[#e11d48] text-white hover:bg-[#be123c]")}
+                    >
+                      Get Started
+                      <ArrowRight className="size-4" />
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </motion.div>

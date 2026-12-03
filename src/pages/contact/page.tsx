@@ -74,7 +74,7 @@ type InfoRow = {
 };
 
 const rowClass =
-  "flex w-full items-center gap-3 rounded-xl border border-neutral-200/80 bg-white px-3.5 py-3 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)]";
+  "flex w-full items-center gap-3 rounded-xl border border-neutral-200/80 bg-white px-3.5 py-3 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-white/10 dark:bg-white/5 dark:shadow-none";
 const rowInteractiveClass = "transition-colors hover:border-brand/30 hover:bg-brand/[0.03]";
 
 function InfoRowItem({ row }: { row: InfoRow }) {
@@ -86,7 +86,7 @@ function InfoRowItem({ row }: { row: InfoRow }) {
         <Icon className="size-5" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-bold leading-tight text-neutral-950">
+        <span className="block text-sm font-bold leading-tight text-neutral-950 dark:text-foreground">
           {row.title}
         </span>
         {row.value ? (
@@ -95,7 +95,7 @@ function InfoRowItem({ row }: { row: InfoRow }) {
           </span>
         ) : null}
       </span>
-      {interactive ? <ChevronRight className="size-4 shrink-0 text-neutral-800" aria-hidden /> : null}
+      {interactive ? <ChevronRight className="size-4 shrink-0 text-neutral-800 dark:text-neutral-300" aria-hidden /> : null}
     </>
   );
 
@@ -106,7 +106,7 @@ function InfoRowItem({ row }: { row: InfoRow }) {
           <Icon className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold leading-tight text-neutral-950">
+          <span className="block text-sm font-bold leading-tight text-neutral-950 dark:text-foreground">
             {row.title}
           </span>
           <span className="mt-2.5 flex flex-wrap gap-2.5">
@@ -120,7 +120,7 @@ function InfoRowItem({ row }: { row: InfoRow }) {
                   rel="noreferrer"
                   aria-label={chip.label}
                   title={chip.label}
-                  className="inline-flex size-11 items-center justify-center rounded-full border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06)] transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md"
+                  className="inline-flex size-11 items-center justify-center rounded-full border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06)] transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md dark:border-white/15 dark:bg-card dark:shadow-none"
                 >
                   <ChipIcon className="size-6" />
                 </a>
@@ -159,14 +159,14 @@ function InfoRowItem({ row }: { row: InfoRow }) {
 
 function FieldLabel({ htmlFor, children }: { htmlFor: string; children: string }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-semibold text-neutral-950">
+    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-semibold text-neutral-950 dark:text-foreground">
       {children} <span className="text-brand">*</span>
     </label>
   );
 }
 
 const fieldClass =
-  "h-11 rounded-xl border-neutral-200 bg-white pl-10 text-sm shadow-[0_1px_2px_rgba(15,23,42,0.04)] placeholder:text-neutral-400 focus-visible:border-brand/50 focus-visible:ring-brand/20";
+  "h-11 rounded-xl border-neutral-200 bg-white pl-10 text-sm shadow-[0_1px_2px_rgba(15,23,42,0.04)] placeholder:text-neutral-400 focus-visible:border-brand/50 focus-visible:ring-brand/20 dark:border-white/15 dark:bg-background dark:text-foreground dark:shadow-none";
 
 export default function ContactPage() {
   const { t } = useTranslation("site");
@@ -259,7 +259,7 @@ export default function ContactPage() {
   ];
 
   return (
-    <div className="relative overflow-hidden bg-white text-neutral-950">
+    <div className="relative overflow-hidden bg-white text-neutral-950 dark:bg-background dark:text-foreground">
       <div
         className="pointer-events-none absolute inset-0"
         style={{
@@ -284,7 +284,7 @@ export default function ContactPage() {
           />
         </div>
 
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="relative w-full px-6 sm:px-10 lg:px-16 xl:px-24">
           <div className="max-w-xl">
             <motion.span
               initial={{ opacity: 0, y: 10 }}
@@ -329,7 +329,7 @@ export default function ContactPage() {
       </section>
 
       <section className="relative pb-10 pt-2">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.4fr] lg:items-start lg:gap-7 lg:px-8">
+        <div className="grid w-full grid-cols-1 gap-6 px-6 sm:px-10 lg:grid-cols-[0.8fr_1.4fr] lg:items-start lg:gap-10 lg:px-16 xl:px-24">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -337,13 +337,13 @@ export default function ContactPage() {
             transition={{ duration: 0.45 }}
             className="space-y-5"
           >
-            <ul className="space-y-2.5 rounded-3xl border border-neutral-200/70 bg-white p-3 shadow-[0_10px_40px_rgba(15,23,42,0.07)]">
+            <ul className="space-y-2.5 rounded-3xl border border-neutral-200/70 bg-white p-3 shadow-[0_10px_40px_rgba(15,23,42,0.07)] dark:border-white/10 dark:bg-card dark:shadow-none">
               {rows.map((row) => (
                 <InfoRowItem key={row.id} row={row} />
               ))}
             </ul>
 
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand to-brand-hover p-5 text-white shadow-[0_14px_34px_rgba(0,91,214,0.3)]">
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand to-brand-hover p-5 text-white shadow-[0_14px_34px_var(--mkt-glow-strong)]">
               <CalendarDays
                 className="pointer-events-none absolute -bottom-3 -right-2 size-28 text-white/10"
                 strokeWidth={1.25}
@@ -376,9 +376,9 @@ export default function ContactPage() {
             viewport={{ once: true }}
             transition={{ duration: 0.45, delay: 0.08 }}
             id="contact-form"
-            className="scroll-mt-28 rounded-3xl border border-neutral-200/70 bg-white p-5 shadow-[0_10px_40px_rgba(15,23,42,0.07)] sm:p-7"
+            className="scroll-mt-28 rounded-3xl border border-neutral-200/70 bg-white p-5 shadow-[0_10px_40px_rgba(15,23,42,0.07)] dark:border-white/10 dark:bg-card dark:shadow-none sm:p-7"
           >
-            <h2 className="text-2xl font-extrabold tracking-tight text-neutral-950">
+            <h2 className="text-2xl font-extrabold tracking-tight text-neutral-950 dark:text-foreground">
               {t("contact.formTitle")}
             </h2>
             <p className="mt-1 text-sm text-neutral-500">{t("contact.formSubtitle")}</p>
@@ -425,18 +425,18 @@ export default function ContactPage() {
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     required
-                    className="h-11 w-full cursor-pointer appearance-none rounded-xl border border-neutral-200 bg-white pl-10 pr-10 text-sm shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition-colors focus-visible:border-brand/50 focus-visible:ring-[3px] focus-visible:ring-brand/20 invalid:text-neutral-400"
+                    className="h-11 w-full cursor-pointer appearance-none rounded-xl border border-neutral-200 bg-white pl-10 pr-10 text-sm text-neutral-950 shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition-colors focus-visible:border-brand/50 focus-visible:ring-[3px] focus-visible:ring-brand/20 invalid:text-neutral-400 dark:border-white/15 dark:bg-background dark:text-foreground dark:shadow-none"
                   >
                     <option value="" disabled>
                       {t("contact.phSubjectSelect")}
                     </option>
                     {SUBJECT_KEYS.map((key) => (
-                      <option key={key} value={t(`contact.subjects.${key}`)} className="text-neutral-950">
+                      <option key={key} value={t(`contact.subjects.${key}`)} className="bg-white text-neutral-950 dark:bg-card dark:text-foreground">
                         {t(`contact.subjects.${key}`)}
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-neutral-800" />
+                  <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-neutral-800 dark:text-neutral-300" />
                 </div>
               </div>
 
@@ -450,7 +450,7 @@ export default function ContactPage() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     rows={5}
-                    className="min-h-32 rounded-xl border-neutral-200 bg-white pl-10 text-sm shadow-[0_1px_2px_rgba(15,23,42,0.04)] placeholder:text-neutral-400 focus-visible:border-brand/50 focus-visible:ring-brand/20"
+                    className="min-h-32 rounded-xl border-neutral-200 bg-white pl-10 text-sm shadow-[0_1px_2px_rgba(15,23,42,0.04)] placeholder:text-neutral-400 focus-visible:border-brand/50 focus-visible:ring-brand/20 dark:border-white/15 dark:bg-background dark:text-foreground dark:shadow-none"
                     required
                   />
                 </div>
@@ -459,7 +459,7 @@ export default function ContactPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand to-brand-sky text-sm font-bold text-white shadow-[0_8px_20px_rgba(0,91,214,0.28)] transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand to-brand-sky text-sm font-bold text-white shadow-[0_8px_20px_var(--mkt-glow-strong)] transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Send className="size-4" />
                 {isSubmitting ? t("contact.sending") : t("contact.send")}
@@ -470,20 +470,20 @@ export default function ContactPage() {
       </section>
 
       <section className="relative pb-20 sm:pb-24">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[1.75rem] border border-neutral-200/60 bg-gradient-to-b from-neutral-50 to-neutral-100/60 px-4 py-5 shadow-[0_6px_24px_rgba(15,23,42,0.04)] sm:px-6 sm:py-6 lg:px-4 lg:py-7">
+        <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24">
+          <div className="rounded-[1.75rem] border border-neutral-200/60 bg-gradient-to-b from-neutral-50 to-neutral-100/60 px-4 py-5 shadow-[0_6px_24px_rgba(15,23,42,0.04)] dark:border-white/10 dark:from-white/5 dark:to-white/[0.03] dark:shadow-none sm:px-6 sm:py-6 lg:px-4 lg:py-7">
             <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-y-6 lg:flex lg:items-center lg:gap-0">
               {HIGHLIGHTS.map(({ id, icon: Icon }, i) => (
                 <li key={id} className="flex items-center lg:flex-1">
                   {i > 0 ? (
-                    <span className="hidden h-12 w-px shrink-0 bg-neutral-300/70 lg:block" aria-hidden />
+                    <span className="hidden h-12 w-px shrink-0 bg-neutral-300/70 dark:bg-white/15 lg:block" aria-hidden />
                   ) : null}
                   <div className="flex flex-1 items-center gap-3 px-2 lg:justify-center lg:px-3">
-                    <span className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand/15 to-white text-brand shadow-[0_2px_10px_rgba(0,91,214,0.12)] sm:size-11 lg:size-10">
+                    <span className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand/15 to-white text-brand shadow-[0_2px_10px_var(--mkt-glow)] dark:to-white/5 sm:size-11 lg:size-10">
                       <Icon className="size-[22px]" strokeWidth={1.6} />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-[15px] font-bold leading-tight text-neutral-950">
+                      <p className="text-[15px] font-bold leading-tight text-neutral-950 dark:text-foreground">
                         {t(`contact.highlights.${id}.title`)}
                       </p>
                       <p className="mt-1 text-[13px] leading-snug text-neutral-500">

@@ -83,8 +83,8 @@ function PillarCard({
         <Icon className="size-6" />
       </span>
       <div>
-        <h2 className="text-lg font-extrabold leading-tight text-neutral-950">{title}</h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-neutral-600">{text}</p>
+        <h2 className="text-lg font-extrabold leading-tight text-neutral-950 dark:text-foreground">{title}</h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">{text}</p>
       </div>
     </motion.div>
   );
@@ -100,7 +100,7 @@ export default function AboutPage() {
   }[];
 
   return (
-    <div className="relative overflow-hidden bg-white text-neutral-950">
+    <div className="relative overflow-hidden bg-white text-neutral-950 dark:bg-background dark:text-foreground">
       <div
         className="pointer-events-none absolute inset-0"
         style={{
@@ -138,7 +138,7 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="relative w-full px-6 sm:px-10 lg:px-16 xl:px-24">
           <div className="max-w-xl">
             <motion.span
               initial={{ opacity: 0, y: 10 }}
@@ -164,7 +164,7 @@ export default function AboutPage() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="mt-4 max-w-md text-[15px] leading-relaxed text-neutral-600"
+              className="mt-4 max-w-md text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400"
             >
               {t("about.heroSubtitle")}
             </motion.p>
@@ -177,7 +177,7 @@ export default function AboutPage() {
               <button
                 type="button"
                 onClick={() => scrollToId("mission")}
-                className="inline-flex h-11 items-center gap-2 rounded-lg bg-gradient-to-r from-brand to-brand-sky px-6 text-sm font-bold text-white shadow-[0_8px_20px_rgba(0,91,214,0.28)] transition-opacity hover:opacity-90"
+                className="inline-flex h-11 items-center gap-2 rounded-lg bg-gradient-to-r from-brand to-brand-sky px-6 text-sm font-bold text-white shadow-[0_8px_20px_var(--mkt-glow-strong)] transition-opacity hover:opacity-90"
               >
                 <Target className="size-4" />
                 {t("about.ctaMission")}
@@ -185,7 +185,7 @@ export default function AboutPage() {
               <button
                 type="button"
                 onClick={() => scrollToId("story")}
-                className="inline-flex h-11 items-center gap-2 rounded-lg border border-brand/40 bg-white px-6 text-sm font-bold text-brand transition-colors hover:bg-brand/5"
+                className="inline-flex h-11 items-center gap-2 rounded-lg border border-brand/40 bg-white px-6 text-sm font-bold text-brand transition-colors hover:bg-brand/5 dark:bg-transparent dark:hover:bg-white/5"
               >
                 <PlayCircle className="size-4" />
                 {t("about.ctaStory")}
@@ -205,24 +205,24 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <div className="relative mx-auto max-w-6xl space-y-10 px-4 pb-16 sm:px-6 lg:space-y-12 lg:px-8">
+      <div className="relative w-full space-y-10 px-6 pb-16 sm:px-10 lg:space-y-12 lg:px-16 xl:px-24">
         <motion.ul
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.45 }}
-          className="grid grid-cols-2 gap-y-5 rounded-2xl border border-neutral-200/80 bg-white px-4 py-4 shadow-[0_6px_24px_rgba(15,23,42,0.05)] lg:grid-cols-4 lg:gap-y-0 lg:px-6"
+          className="grid grid-cols-2 gap-y-5 rounded-2xl border border-neutral-200/80 bg-white px-4 py-4 shadow-[0_6px_24px_rgba(15,23,42,0.05)] dark:border-white/10 dark:bg-card dark:shadow-none lg:grid-cols-4 lg:gap-y-0 lg:px-6"
         >
           {STATS.map(({ id, icon: Icon }) => (
             <li
               key={id}
-              className="flex items-center justify-center gap-3 lg:border-r lg:border-neutral-200/80 lg:last:border-r-0"
+              className="flex items-center justify-center gap-3 lg:border-r lg:border-neutral-200/80 lg:last:border-r-0 dark:lg:border-white/10"
             >
               <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
                 <Icon className="size-5" />
               </span>
               <span className="min-w-0">
-                <span className="block text-xl font-extrabold leading-none text-neutral-950">
+                <span className="block text-xl font-extrabold leading-none text-neutral-950 dark:text-foreground">
                   {t(`about.stats.${id}.value`)}
                 </span>
                 <span className="mt-1 block text-xs leading-tight text-neutral-500">
@@ -242,7 +242,7 @@ export default function AboutPage() {
               text={t("about.missionText")}
             />
           </div>
-          <div className="md:border-l md:border-neutral-200/80 md:pl-10">
+          <div className="md:border-l md:border-neutral-200/80 md:pl-10 dark:md:border-white/10">
             <PillarCard
               id="vision"
               icon={Eye}
@@ -258,7 +258,7 @@ export default function AboutPage() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="grid scroll-mt-28 items-center gap-6 rounded-3xl border border-brand/10 bg-gradient-to-br from-brand/[0.06] via-white to-white p-3 shadow-[0_10px_40px_rgba(0,91,214,0.08)] md:grid-cols-[1.05fr_1fr] md:gap-8 md:p-4"
+          className="grid scroll-mt-28 items-center gap-6 rounded-3xl border border-brand/10 bg-gradient-to-br from-brand/[0.06] via-white to-white p-3 shadow-[0_10px_40px_var(--mkt-glow)] dark:from-brand/15 dark:via-card dark:to-card dark:shadow-none md:grid-cols-[1.05fr_1fr] md:gap-8 md:p-4"
         >
           <div className="relative overflow-hidden rounded-2xl">
             <img
@@ -268,7 +268,7 @@ export default function AboutPage() {
               loading="lazy"
               decoding="async"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-white/60 via-white/10 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-white/60 via-white/10 to-transparent dark:from-background/75 dark:via-background/20" />
             <img
               src={VYNTEX_APP_LOGO_SRC}
               alt="VyntexPOS"
@@ -287,21 +287,21 @@ export default function AboutPage() {
                 <li key={item.date} className="flex gap-3.5">
                   <div className="flex flex-col items-center">
                     <span className="mt-1 size-3 shrink-0 rounded-full bg-gradient-to-br from-brand to-brand-accent ring-4 ring-brand/10" />
-                    <span className="mt-1 w-px flex-1 bg-gradient-to-b from-brand/40 to-neutral-200" />
+                    <span className="mt-1 w-px flex-1 bg-gradient-to-b from-brand/40 to-neutral-200 dark:to-white/15" />
                   </div>
                   <div className={i < timeline.length - 1 ? "pb-4" : "pb-3"}>
                     <p className="text-xs font-bold uppercase tracking-wide text-brand">
                       {item.date}
                     </p>
-                    <h3 className="mt-0.5 text-[15px] font-extrabold leading-tight text-neutral-950">
+                    <h3 className="mt-0.5 text-[15px] font-extrabold leading-tight text-neutral-950 dark:text-foreground">
                       {item.title}
                     </h3>
-                    <p className="mt-1 text-sm leading-relaxed text-neutral-600">{item.text}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">{item.text}</p>
                   </div>
                 </li>
               ))}
               <li className="flex gap-3.5">
-                <span className="mt-0.5 size-3 shrink-0 rounded-full border-2 border-dashed border-brand/50 bg-white" />
+                <span className="mt-0.5 size-3 shrink-0 rounded-full border-2 border-dashed border-brand/50 bg-white dark:bg-background" />
                 <p className="text-sm font-semibold italic text-neutral-500">
                   {t("about.timelineNext")}
                 </p>
@@ -318,7 +318,7 @@ export default function AboutPage() {
               {t("about.valuesTitleHighlight")}
             </span>
           </h2>
-          <p className="mt-2 text-sm text-neutral-600">{t("about.valuesSubtitle")}</p>
+          <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{t("about.valuesSubtitle")}</p>
 
           <ul className="mt-7 grid gap-4 text-left sm:grid-cols-2 lg:grid-cols-4">
             {VALUES.map(({ id, icon: Icon }, i) => (
@@ -328,13 +328,13 @@ export default function AboutPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.06, duration: 0.45 }}
-                className="rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-[0_4px_18px_rgba(15,23,42,0.05)]"
+                className="rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-[0_4px_18px_rgba(15,23,42,0.05)] dark:border-white/10 dark:bg-card dark:shadow-none"
               >
                 <Icon className="size-7 text-brand" strokeWidth={1.75} />
-                <h3 className="mt-3 text-lg font-extrabold leading-tight text-neutral-950">
+                <h3 className="mt-3 text-lg font-extrabold leading-tight text-neutral-950 dark:text-foreground">
                   {t(`about.values.${id}.title`)}
                 </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-neutral-600">
+                <p className="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
                   {t(`about.values.${id}.description`)}
                 </p>
               </motion.li>

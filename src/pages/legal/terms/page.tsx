@@ -14,7 +14,7 @@ export default function TermsPage() {
       />
 
       <section className="pb-24 bg-background">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6">
+        <div className="mx-auto w-full max-w-4xl px-6 sm:px-10">
           <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:font-bold prose-headings:tracking-tight prose-p:text-muted-foreground prose-p:leading-relaxed prose-li:text-muted-foreground">
             <h2>1. Acceptance of Terms</h2>
             <p>

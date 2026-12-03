@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CheckCircle2, Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles } from "lucide-react";
+import { BarChart3, Eye, EyeOff, Lock, LogIn, Mail, ShieldCheck, UserRound, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
 import { Input } from "@/components/ui/input.tsx";
 import { Label } from "@/components/ui/label.tsx";
@@ -9,9 +9,12 @@ import { isSupabaseConfigured, supabase } from "@/lib/supabase.ts";
 import { isEmailBanned } from "@/lib/supabase-pos/admin-ops.ts";
 import { registerUrlWithFreeTrial } from "@/lib/free-trial.ts";
 import { toast } from "sonner";
-import AuthTopNav from "@/pages/auth/_components/auth-top-nav.tsx";
 import { SiteLanguageToggle } from "@/components/site-language-toggle.tsx";
-import { VYNTEX_APP_LOGO_SRC } from "@/lib/site-constants.ts";
+import Navbar from "@/components/navbar.tsx";
+import { APP_VERSION_LABEL, VYNTEX_APP_LOGO_SRC } from "@/lib/site-constants.ts";
+import { MARKETING_DEVICE_ART, useMarketingAppearance } from "@/lib/marketing-theme.ts";
+
+const REMEMBER_EMAIL_KEY = "vyntex.login.email";
 
 function safeReturnPath(from: unknown): string | null {
   if (typeof from !== "string" || !from.startsWith("/") || from.startsWith("//")) {
@@ -52,6 +55,17 @@ export default function LoginPageModern({
   const [loading, setLoading] = useState(false);
   const [sendingReset, setSendingReset] = useState(false);
   const [sendingVerification, setSendingVerification] = useState(false);
+  const [remember, setRemember] = useState(true);
+  const appearance = useMarketingAppearance();
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(REMEMBER_EMAIL_KEY);
+      if (saved) setEmail(saved);
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,6 +97,12 @@ export default function LoginPageModern({
     }
     if (!data.session) {
       return void toast.error(t("auth.login.verifyEmail"));
+    }
+    try {
+      if (remember) localStorage.setItem(REMEMBER_EMAIL_KEY, email.trim());
+      else localStorage.removeItem(REMEMBER_EMAIL_KEY);
+    } catch {
+      /* ignore */
     }
     toast.success(t("auth.login.successToast"));
     navigate(returnTo, { replace: true });
@@ -224,7 +244,7 @@ export default function LoginPageModern({
 
   if (formOnly) {
     return (
-      <div className="relative min-h-dvh w-full bg-white">
+      <div className="site-marketing relative min-h-dvh w-full bg-white">
         <div className="absolute right-4 top-4 z-10">
           <SiteLanguageToggle triggerClassName="border-slate-200 bg-white" />
         </div>
@@ -235,49 +255,189 @@ export default function LoginPageModern({
     );
   }
 
+  const fieldClass =
+    "h-12 rounded-xl border-neutral-200 bg-white pl-10 text-sm text-neutral-900 shadow-none placeholder:text-neutral-400 focus-visible:border-mkt/70 focus-visible:ring-mkt/25 dark:border-white/10 dark:bg-[#171920] dark:text-white dark:placeholder:text-white/35";
+  const perks = [
+    { icon: Zap, label: t("home.hero.perkFast") },
+    { icon: ShieldCheck, label: t("home.hero.perkSecure") },
+    { icon: BarChart3, label: t("home.hero.perkBuilt") },
+  ] as const;
+
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-[#060B18]">
-      <AuthTopNav />
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#060B18] via-[#0A1628] to-[#060B18]" />
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)",
-            backgroundSize: "60px 60px",
-          }}
-        />
-        <div className="absolute -top-32 -left-32 h-[500px] w-[500px] rounded-full bg-brand/15 blur-[120px]" />
-        <div className="absolute -bottom-32 -right-32 h-[500px] w-[500px] rounded-full bg-brand-accent/12 blur-[120px]" />
-      </div>
-      <div className="relative z-10 flex min-h-screen w-full items-center justify-center px-4 py-8 pt-24">
-        <div className="w-full max-w-6xl overflow-hidden rounded-3xl border border-white/15 bg-white/[0.06] shadow-[0_40px_100px_-28px_rgba(2,6,23,0.85)] backdrop-blur-xl">
-          <div className="grid md:grid-cols-[1.05fr_1fr]">
-            <section className="relative hidden p-12 md:block">
-              <div className="relative">
-                <img src={VYNTEX_APP_LOGO_SRC} alt="Vyntex POS" className="h-14 w-14 object-contain" />
-                <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-white/85">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  {t("auth.login.heroBadge")}
-                </p>
-                <h2 className="mt-5 text-4xl font-bold leading-tight text-white">{t("auth.login.heroTitle")}</h2>
-                <ul className="mt-8 space-y-3 text-sm text-white/80">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-brand-soft" />
-                    {t("auth.login.heroBullet1")}
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-brand-soft" />
-                    {t("auth.login.heroBullet2")}
-                  </li>
-                </ul>
-              </div>
-            </section>
-            <section className="bg-white/95 p-8 sm:p-10">{form}</section>
+    <div className="site-marketing relative flex min-h-svh flex-col overflow-hidden bg-[#f7f8fb] text-neutral-950 dark:bg-[#07080d] dark:text-white">
+      <div className="pointer-events-none absolute -left-40 top-10 h-[32rem] w-[32rem] rounded-full bg-mkt/10 blur-3xl dark:bg-mkt/20" aria-hidden />
+      <div className="pointer-events-none absolute -right-32 bottom-0 h-[28rem] w-[28rem] rounded-full bg-mkt/10 blur-3xl dark:bg-mkt/15" aria-hidden />
+
+      <Navbar />
+
+      <main className="relative z-10 grid w-full flex-1 items-center gap-10 px-6 pb-12 pt-24 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(24rem,28rem)] lg:gap-16 lg:px-16 lg:pb-10 lg:pt-28 xl:px-24">
+        <section className="hidden min-w-0 lg:block">
+          <div className="flex items-center gap-2.5">
+            <img src={VYNTEX_APP_LOGO_SRC} alt="" className="h-10 w-10" />
+            <span className="text-2xl font-extrabold tracking-tight">
+              Vyntex<span className="text-mkt">POS</span>
+            </span>
           </div>
-        </div>
-      </div>
+          <p className="mt-3 text-sm text-neutral-500 dark:text-white/55">{t("auth.login.productLine")}</p>
+          <h1 className="mt-8 max-w-xl text-4xl font-extrabold leading-[1.08] tracking-tight xl:text-5xl">
+            {t("home.hero.line1")}
+            <br />
+            {t("home.hero.line2")} <span className="text-mkt">{t("home.hero.highlight")}</span>
+          </h1>
+          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
+            {perks.map(({ icon: Icon, label }) => (
+              <li key={label} className="inline-flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-white/70">
+                <Icon className="size-4 text-mkt" />
+                {label}
+              </li>
+            ))}
+          </ul>
+          <img
+            src={MARKETING_DEVICE_ART[appearance]}
+            alt=""
+            draggable={false}
+            className="mt-8 block h-auto w-full max-w-2xl select-none"
+            style={{
+              filter: appearance === "dark" || appearance === "dark-red"
+                ? "drop-shadow(0 26px 22px rgba(0,0,0,0.45))"
+                : "drop-shadow(0 16px 16px rgba(15,23,42,0.1))",
+            }}
+          />
+        </section>
+
+        <section className="mx-auto w-full max-w-md rounded-[1.7rem] border border-neutral-200/80 bg-white px-6 py-8 shadow-[0_24px_70px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-[#12141a] dark:shadow-[0_0_80px_var(--mkt-glow)] sm:px-8 sm:py-9">
+          <div className="flex items-center justify-center gap-2">
+            <img src={VYNTEX_APP_LOGO_SRC} alt="" className="h-8 w-8" />
+            <span className="text-xl font-extrabold tracking-tight">
+              Vyntex<span className="text-mkt">POS</span>
+            </span>
+          </div>
+          <h2 className="mt-5 text-center text-3xl font-extrabold tracking-tight">{t("auth.login.welcomeBack")}</h2>
+          <p className="mt-1.5 text-center text-sm text-neutral-500 dark:text-white/55">{t("auth.login.welcomeSubtitle")}</p>
+
+          {!isSupabaseConfigured ? (
+            <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+              {t("auth.login.supabaseNotConfigured")}
+            </p>
+          ) : null}
+
+          <form onSubmit={handleLogin} className="mt-7 space-y-4">
+            <div>
+              <Label htmlFor="email" className="text-sm font-semibold text-neutral-800 dark:text-white">
+                {t("auth.login.userLabel")}
+              </Label>
+              <div className="relative mt-1.5">
+                <UserRound className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  placeholder={t("auth.login.userPlaceholder")}
+                  className={fieldClass}
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="password" className="text-sm font-semibold text-neutral-800 dark:text-white">
+                {t("auth.login.passwordLabel")}
+              </Label>
+              <div className="relative mt-1.5">
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  placeholder={t("auth.login.passwordPlaceholder")}
+                  className={`${fieldClass} pr-11`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-neutral-500 hover:text-neutral-800 dark:text-white/50 dark:hover:text-white"
+                >
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 pt-1 text-sm">
+              <label className="inline-flex cursor-pointer items-center gap-2 font-medium">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                  className="size-4 rounded border-neutral-300 accent-[var(--mkt-accent)]"
+                />
+                {t("auth.login.remember")}
+              </label>
+              <button
+                type="button"
+                onClick={() => void handlePasswordReset()}
+                disabled={sendingReset}
+                className="font-semibold text-mkt hover:underline disabled:opacity-60"
+              >
+                {sendingReset ? t("auth.login.sendingReset") : t("auth.login.forgotPassword")}
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-mkt text-sm font-bold text-white shadow-[0_10px_28px_var(--mkt-glow-strong)] transition-opacity hover:bg-mkt-hover disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <LogIn className="size-4" />
+              {loading ? t("auth.login.submitLoading") : t("auth.register.loginWord")}
+            </button>
+          </form>
+
+          <div className="my-4 flex items-center gap-3 text-xs text-neutral-400 dark:text-white/35">
+            <span className="h-px flex-1 bg-neutral-200 dark:bg-white/10" />
+            {t("auth.login.or")}
+            <span className="h-px flex-1 bg-neutral-200 dark:bg-white/10" />
+          </div>
+
+          {showCreateAccountLink ? (
+            <Link
+              to={registerUrlWithFreeTrial()}
+              className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-neutral-200 text-sm font-semibold text-neutral-800 transition-colors hover:border-mkt/40 hover:text-mkt dark:border-white/15 dark:text-white dark:hover:bg-white/5"
+            >
+              {t("auth.login.createAccount")}
+            </Link>
+          ) : null}
+
+          <button
+            type="button"
+            onClick={() => void handleResendVerification()}
+            disabled={sendingVerification}
+            className="mt-3 w-full text-center text-xs font-medium text-neutral-500 hover:text-mkt disabled:opacity-60 dark:text-white/45"
+          >
+            {sendingVerification ? t("auth.login.sendingVerification") : t("auth.login.resendVerification")}
+          </button>
+
+          {showManagerCodeLink ? (
+            <p className="mt-3 text-center text-sm">
+              <Link to="/redeem-code" className="text-mkt">
+                {t("auth.login.managerCodeLink")}
+              </Link>
+            </p>
+          ) : null}
+          {showWaiterLink ? (
+            <p className="mt-3 text-center text-sm">
+              <Link to="/waiter" className="text-mkt">
+                {t("phone.waiter.loginLink")}
+              </Link>
+            </p>
+          ) : null}
+
+          <p className="mt-6 text-center text-[11px] text-neutral-400 dark:text-white/35">
+            {t("auth.login.footerCopy", { version: APP_VERSION_LABEL, year: new Date().getFullYear() })}
+          </p>
+        </section>
+      </main>
     </div>
   );
 }

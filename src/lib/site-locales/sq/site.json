@@ -26,7 +26,7 @@
   "footerPremium": {
     "brand": {
       "description": "Sistemi POS all-in-one për restorante, i ndërtuar për ta thjeshtuar biznesin tuaj.",
-      "socialNote": "Na ndiqni në Instagram për përditësime të produktit."
+      "socialNote": "Na ndiqni në Instagram & TikTok për përditësime të produktit."
     },
     "cta": {
       "title": "Ready to Transform Your Restaurant?",
@@ -84,19 +84,17 @@
   },
   "home": {
     "hero": {
-      "badge": "Restaurant POS — Tani në dispozicion",
-      "line1": "E ardhmja e",
-      "line2": "pikës së shitjes",
-      "subtitle": "POS për restorante moderne. Filloni me 1 muaj falas në Professional — pastaj menaxhoni porositë, pagesat dhe operacionet në një vend.",
-      "ctaPrimary": "Fillo falas",
+      "badge": "Sistem POS për restorante",
+      "line1": "POS-i i plotë",
+      "line2": "për restorante",
+      "highlight": "moderne",
+      "subtitle": "Merr porosi, menaxho tavolinat, printo në kuzhinë, ndiq shitjet dhe rrit restorantin — gjithçka me VyntexPOS.",
+      "ctaPrimary": "Fillo provën falas",
       "ctaDemo": "Shiko demo",
-      "demoToast": "Së shpejti në një përditësim të ardhshëm!",
-      "mockOrders": "Porosi",
-      "mockTables": "Tavolina",
-      "mockMenu": "Menu",
-      "mockPayments": "Pagesa",
-      "mockAnalytics": "Analitika",
-      "mockStaff": "Stafi"
+      "perkFast": "E shpejtë dhe e lehtë",
+      "perkSecure": "E sigurt dhe e besueshme",
+      "perkBuilt": "Ndërtuar për restorante",
+      "demoToast": "Së shpejti në një përditësim të ardhshëm!"
     },
     "features": {
       "label": "Veçoritë",
@@ -426,11 +424,31 @@
   },
   "pricing": {
     "badge": "Çmimet",
-    "title": "Çmime të thjeshta dhe transparente",
-    "subtitle": "Filloni me 1 muaj provë falas për Restaurant POS.",
+    "title": "Çmime të thjeshta dhe fleksibël",
+    "titleBefore": "Të thjeshta dhe fleksibël",
+    "titleHighlight": "Çmimet",
+    "subtitle": "Zgjidh planin që i përshtatet biznesit. Të gjitha planet përfshijnë veçoritë bazë të POS, përditësime të rregullta dhe mbështetje të besueshme.",
     "monthly": "Mujore",
     "annual": "Vjetore",
     "save": "Kurseni 20%",
+    "perMonth": "/ muaj",
+    "contactSales": "Kontakto shitjet",
+    "highlights": {
+      "core": "Të gjitha veçoritë bazë",
+      "updates": "Përditësime të rregullta",
+      "support": "Mbështetje e dedikuar",
+      "secure": "I sigurt dhe i besueshëm"
+    },
+    "cardLines": {
+      "starter": "Për restorante të vogla, kafene dhe takeaway.",
+      "professional": "Zgjedhja më e mirë për restorante në rritje dhe ekipe me shumë staf.",
+      "enterprise": "Zgjidhje e fuqishme për biznese më të mëdha dhe zinxhirë."
+    },
+    "custom": {
+      "title": "Të duhet një plan i personalizuar?",
+      "text": "Ke një biznes më të madh ose kërkesa të veçanta? Jemi këtu për të ndihmuar.",
+      "cta": "Kontakto ekipin"
+    },
     "mobileAddon": "Shtesë panel celular",
     "mobileAddonHint": "Menaxhoni restorantin nga telefoni",
     "billedAnnually": "faturuar vjetor",
@@ -686,10 +704,16 @@
     "comparisonSubtitle": "Shiko krahasimin e plotë të të gjitha veçorive nëpër plane",
     "comparisonCta": "Shiko krahasimin e plotë",
     "comparison": {
+      "badge": "Krahasimi i veçorive",
+      "headlineBefore": "Krahaso planet dhe",
+      "headlineHighlight": "veçoritë",
+      "lead": "Shiko çfarë përfshin secili plan i VyntexPOS dhe zgjidh të duhurin për biznesin.",
+      "overviewTitle": "Veçoritë",
+      "overviewText": "Pamje e plotë e asaj që përfshin secili plan.",
       "featureCol": "Veçoria",
       "included": "E përfshirë",
       "notIncluded": "Nuk përfshihet",
-      "footnote": "✓ E përfshirë  ·  — Nuk përfshihet. Çmimet dhe checkout janë te faqja Pricing.",
+      "footnote": "Tabela tregon çfarë përfshin secili plan. Çmimet janë te faqja Pricing.",
       "rows": {
         "locations": "Lokacionet",
         "staff": "Stafi",
@@ -1410,7 +1434,16 @@
       "resetEmailSent": "U dërgua email për rivendosjen e fjalëkalimit.",
       "sendingVerification": "Duke dërguar verifikimin…",
       "resendVerification": "Ridërgo email verifikimi",
-      "verificationEmailSent": "Email-i i verifikimit u dërgua."
+      "verificationEmailSent": "Email-i i verifikimit u dërgua.",
+      "productLine": "Sistemi i pikës së shitjes për restorante",
+      "welcomeBack": "Mirë se u ktheve",
+      "welcomeSubtitle": "Kyçu në llogarinë tënde VyntexPOS",
+      "userLabel": "Përdoruesi ose email",
+      "userPlaceholder": "Shkruaj përdoruesin ose email-in",
+      "passwordPlaceholder": "Shkruaj fjalëkalimin",
+      "remember": "Më mbaj mend",
+      "or": "ose",
+      "footerCopy": "VyntexPOS v{{version}}  |  © {{year}} Vyntex. Të gjitha të drejtat e rezervuara."
     },
     "register": {
       "quickBadge": "Regjistrim i shpejtë",
@@ -1436,7 +1469,51 @@
       "errorPasswordMin": "Fjalëkalimi duhet të jetë të paktën 6 karaktere.",
       "errorPasswordMismatch": "Fjalëkalimet nuk përputhen.",
       "toastAlreadyRegistered": "Ky email është tashmë i regjistruar. Email-i i verifikimit u ridërgua.",
-      "toastSuccess": "Regjistrimi u krye. Verifiko fillimisht email-in."
+      "toastSuccess": "Regjistrimi u krye. Verifiko fillimisht email-in.",
+      "badge": "Fillo",
+      "titleLine1": "Fillo me",
+      "titleToday": "sot",
+      "lead": "Krijo llogarinë, konfiguro biznesin dhe drejto restorantin, kafenenë ose barin më zgjuar në pak minuta.",
+      "perkSetupTitle": "Konfigurim i shpejtë",
+      "perkSetupText": "Nis punën brenda minutash.",
+      "perkAllTitle": "Zgjidhje gjithë-në-një",
+      "perkAllText": "Porosi, tavolina, menu, staf dhe më shumë.",
+      "perkSupportTitle": "Mbështetje eksperte",
+      "perkSupportText": "Jemi këtu për ty, kurdo.",
+      "stepCreate": "Krijo llogarinë",
+      "stepBusiness": "Detajet e biznesit",
+      "stepSetup": "Përfundo konfigurimin",
+      "cardTitle": "Krijo llogarinë tënde",
+      "cardSubtitle": "Zgjat vetëm një minutë.",
+      "firstName": "Emri",
+      "lastName": "Mbiemri",
+      "emailAddress": "Email",
+      "orContinue": "ose vazhdo me",
+      "continueGoogle": "Vazhdo me Google",
+      "continueApple": "Vazhdo me Apple",
+      "alreadyHave": "Ke tashmë një llogari?",
+      "loginWord": "Kyçu",
+      "createAccount": "Krijo llogarinë",
+      "continue": "Vazhdo",
+      "back": "Kthehu",
+      "businessTitle": "Detajet e biznesit",
+      "businessSubtitle": "Na trego për restorantin, kafenenë ose barin.",
+      "businessName": "Emri i biznesit",
+      "businessPhone": "Telefoni",
+      "businessAddress": "Adresa",
+      "errorBusinessName": "Vendos emrin e biznesit.",
+      "setupTitle": "Përfundo konfigurimin",
+      "setupSubtitle": "Konfirmo dhe krijo llogarinë.",
+      "completeSetup": "Përfundo konfigurimin",
+      "choosePlan": "Zgjidh planin",
+      "continueFree": "Vazhdo falas",
+      "navContact": "Na kontakto",
+      "showPassword": "Shfaq fjalëkalimin",
+      "hidePassword": "Fshih fjalëkalimin",
+      "themeLight": "Light Mode",
+      "themeDark": "Dark Mode",
+      "themeLightRed": "Light Red",
+      "themeDarkRed": "Dark Red"
     }
   },
   "demoVideo": {

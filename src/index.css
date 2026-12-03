@@ -66,6 +66,11 @@
   --color-brand-accent: var(--brand-accent);
   --color-brand-accent-strong: var(--brand-accent-strong);
   --color-brand-accent-light: var(--brand-accent-light);
+  /* Marketing accent (pricing / home / comparison). Defaults to logo blue; red theme is preserved below. */
+  --color-mkt: var(--mkt-accent);
+  --color-mkt-hover: var(--mkt-accent-hover);
+  --color-mkt-soft: var(--mkt-accent-soft);
+  --color-mkt-muted: var(--mkt-accent-muted);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --color-success: var(--status-success);
@@ -97,6 +102,87 @@
   --status-success: #10a157;
   --status-warning: #d97706;
   --status-danger: #dc2626;
+
+  /*
+   * Marketing accent (Home hero, Pricing, Features comparison).
+   * Default = logo blue/green brand.
+   * To restore the previous red look on all marketing pages later:
+   *   document.documentElement.dataset.marketingTheme = "red"
+   * or set <html data-marketing-theme="red">.
+   * Clear with: delete document.documentElement.dataset.marketingTheme
+   */
+  --mkt-accent: var(--brand-primary);
+  --mkt-accent-hover: var(--brand-primary-hover);
+  --mkt-accent-soft: var(--brand-primary-light);
+  --mkt-accent-muted: var(--brand-primary-subtle);
+  --mkt-glow: color-mix(in oklab, var(--brand-primary) 12%, transparent);
+  --mkt-glow-strong: color-mix(in oklab, var(--brand-primary) 18%, transparent);
+}
+
+.dark {
+  --mkt-accent-soft: color-mix(in oklab, var(--brand-primary) 18%, transparent);
+  --mkt-accent-muted: color-mix(in oklab, var(--brand-primary) 28%, transparent);
+  --mkt-glow: color-mix(in oklab, var(--brand-primary) 22%, transparent);
+  --mkt-glow-strong: color-mix(in oklab, var(--brand-primary) 32%, transparent);
+}
+
+/*
+ * ARCHIVED red marketing theme — do not delete.
+ * Source of truth values also live in src/lib/marketing-theme.ts → RED_MARKETING_PALETTE.
+ * Activate: document.documentElement.dataset.marketingTheme = "red"
+ *        or setMarketingTheme("red")
+ */
+html[data-marketing-theme="red"] {
+  /* Light Red. Rose values stay in RED_MARKETING_PALETTE. */
+  --mkt-accent: #ff2d35;
+  --mkt-accent-hover: #e10600;
+  --mkt-accent-soft: #fff1f2;
+  --mkt-accent-muted: #ffe4e6;
+  --mkt-glow: rgba(255, 45, 53, 0.18);
+  --mkt-glow-strong: rgba(255, 45, 53, 0.28);
+}
+
+.dark[data-marketing-theme="red"] {
+  /* Dark Red — same accent, softer fills that sit on a dark page. */
+  --mkt-accent-soft: rgba(255, 45, 53, 0.16);
+  --mkt-accent-muted: rgba(255, 45, 53, 0.28);
+  --mkt-glow: rgba(255, 45, 53, 0.24);
+  --mkt-glow-strong: rgba(255, 45, 53, 0.36);
+}
+
+/*
+ * Marketing pages use brand utilities (text-brand, bg-brand, gradients).
+ * Remap those tokens only inside .site-marketing so Light Red / Dark Red
+ * recolor the public site. POS and the dashboard stay on the logo blue.
+ */
+html[data-marketing-theme="red"] .site-marketing {
+  --brand-primary: #ff2d35;
+  --brand-primary-hover: #e10600;
+  --brand-primary-active: #b10600;
+  --brand-primary-light: #fff1f2;
+  --brand-primary-subtle: #ffe4e6;
+  --brand-primary-soft: #ff6b70;
+  --brand-sky: #ff4d54;
+  --brand-accent: #ff2d35;
+  --brand-accent-strong: #e10600;
+  --brand-accent-light: #fff1f2;
+  --primary: #ff2d35;
+  --ring: #ff2d35;
+}
+
+html.dark[data-marketing-theme="red"] .site-marketing {
+  --brand-primary: #ff2d35;
+  --brand-primary-hover: #ff5a60;
+  --brand-primary-active: #e10600;
+  --brand-primary-light: rgba(255, 45, 53, 0.16);
+  --brand-primary-subtle: rgba(255, 45, 53, 0.28);
+  --brand-primary-soft: #ff8a8e;
+  --brand-sky: #ff5a60;
+  --brand-accent: #ff2d35;
+  --brand-accent-strong: #ff5a60;
+  --brand-accent-light: rgba(255, 45, 53, 0.16);
+  --primary: #ff2d35;
+  --ring: #ff2d35;
 }
 
 /* Dark surfaces need the brighter end of the logo ramp to keep contrast. */

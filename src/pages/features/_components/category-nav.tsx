@@ -187,7 +187,7 @@ function AvailabilityBadge({ availability }: { availability: Availability }) {
 
   const tone =
     availability === "comingSoon"
-      ? "border-neutral-200 bg-neutral-100 text-neutral-500"
+      ? "border-neutral-200 bg-neutral-100 text-neutral-500 dark:border-white/10 dark:bg-white/5 dark:text-neutral-400"
       : availability === "enterprise"
         ? "border-brand-accent/30 bg-brand-accent/10 text-brand-accent"
         : "border-brand/20 bg-brand/10 text-brand";
@@ -226,10 +226,10 @@ function CategoryDetail({
         <div className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand/15 to-brand-accent/15">
           <Icon className="size-6 text-brand" />
         </div>
-        <h3 className="text-2xl font-bold tracking-tight text-neutral-950 sm:text-3xl">
+        <h3 className="text-2xl font-bold tracking-tight text-neutral-950 dark:text-foreground sm:text-3xl">
           {t(`featuresPage.categories.${category.id}.title`)}
         </h3>
-        <p className="mt-3 max-w-lg text-sm leading-relaxed text-neutral-500 sm:text-base">
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-500 sm:text-base">
           {t(`featuresPage.categories.${category.id}.description`)}
         </p>
 
@@ -237,13 +237,13 @@ function CategoryDetail({
           {category.items.map((item) => (
             <li
               key={item.id}
-              className="flex items-start gap-2.5 border-b border-neutral-100 py-2.5 last:border-b-0"
+              className="flex items-start gap-2.5 border-b border-neutral-100 py-2.5 last:border-b-0 dark:border-white/10"
             >
               <Check
                 className="mt-0.5 size-4 shrink-0 text-brand-accent"
                 strokeWidth={2.5}
               />
-              <span className="flex flex-wrap items-center text-sm font-medium text-neutral-800">
+              <span className="flex flex-wrap items-center text-sm font-medium text-neutral-800 dark:text-neutral-200">
                 {t(`featuresPage.categories.${category.id}.items.${item.id}`)}
                 <AvailabilityBadge availability={item.availability} />
               </span>
@@ -283,17 +283,17 @@ export default function CategoryNav() {
 
   return (
     <section
-      className="border-t border-neutral-200 bg-white py-16 text-neutral-950 sm:py-20"
+      className="border-t border-neutral-200 bg-white py-16 text-neutral-950 dark:border-white/10 dark:bg-background dark:text-foreground sm:py-20"
       data-features-categories="light"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24">
         <div
           role="tablist"
           aria-label={t("featuresPage.tabsLabel")}
           id={tablistId}
-          className="-mt-2 overflow-x-auto pb-1"
+          className="-mt-2 flex justify-center overflow-x-auto pb-1"
         >
-          <div className="inline-flex min-w-full gap-2 rounded-2xl border border-neutral-200 bg-[#FAFAFA] p-2 sm:min-w-0 sm:flex-wrap">
+          <div className="inline-flex w-max max-w-full flex-wrap justify-center gap-2 rounded-2xl border border-neutral-200 bg-[#FAFAFA] p-2 dark:border-white/10 dark:bg-white/5">
             {CATEGORY_TABS.map((tab, index) => {
               const Icon = tab.icon;
               const isActive = active === tab.id;
@@ -326,7 +326,7 @@ export default function CategoryNav() {
                     "inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all",
                     isActive
                       ? "bg-gradient-to-r from-brand to-brand-sky text-white shadow-md shadow-brand/20"
-                      : "text-neutral-500 hover:bg-white hover:text-neutral-900",
+                      : "text-neutral-500 hover:bg-white hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-foreground",
                   )}
                 >
                   <Icon className="size-4" />
@@ -354,7 +354,7 @@ export default function CategoryNav() {
               {active === "all" ? (
                 <div>
                   <div className="mx-auto max-w-2xl text-center">
-                    <h2 className="text-2xl font-bold tracking-tight text-neutral-950 sm:text-3xl">
+                    <h2 className="text-2xl font-bold tracking-tight text-neutral-950 dark:text-foreground sm:text-3xl">
                       {t("featuresPage.overviewTitle")}
                     </h2>
                     <p className="mt-3 text-sm text-neutral-500 sm:text-base">
@@ -369,12 +369,12 @@ export default function CategoryNav() {
                           key={card.id}
                           type="button"
                           onClick={() => setActive(card.id)}
-                          className="group flex flex-col rounded-2xl border border-neutral-200 bg-[#FAFAFA] p-6 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all hover:border-brand/35 hover:shadow-md hover:shadow-brand/5"
+                          className="group flex flex-col rounded-2xl border border-neutral-200 bg-[#FAFAFA] p-6 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all hover:border-brand/35 hover:shadow-md hover:shadow-brand/5 dark:border-white/10 dark:bg-card dark:shadow-none dark:hover:border-brand/40"
                         >
                           <div className="mb-4 flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand/15 to-brand-accent/15">
                             <Icon className="size-5 text-brand" />
                           </div>
-                          <h3 className="text-lg font-semibold text-neutral-950">
+                          <h3 className="text-lg font-semibold text-neutral-950 dark:text-foreground">
                             {t(`featuresPage.cards.${card.id}.title`)}
                           </h3>
                           <p className="mt-2 flex-1 text-sm leading-relaxed text-neutral-500">

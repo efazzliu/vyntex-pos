@@ -53,7 +53,7 @@ function QuestionIllustration() {
         <span className="size-1.5 rounded-full bg-brand" />
         <span className="absolute -bottom-1 left-3 size-4 rotate-45 rounded-sm bg-brand/15" />
       </div>
-      <div className="absolute left-2 top-0 flex size-[5.25rem] items-center justify-center rounded-3xl bg-gradient-to-br from-brand to-brand-sky shadow-[0_10px_24px_rgba(0,91,214,0.28)]">
+      <div className="absolute left-2 top-0 flex size-[5.25rem] items-center justify-center rounded-3xl bg-gradient-to-br from-brand to-brand-sky shadow-[0_10px_24px_var(--mkt-glow-strong)]">
         <span className="text-4xl font-extrabold leading-none text-white">?</span>
         <span className="absolute -bottom-1.5 left-5 size-5 rotate-45 rounded-sm bg-brand" />
       </div>
@@ -81,8 +81,8 @@ function FaqAccordionItem({
       className={cn(
         "rounded-xl border transition-colors duration-200",
         open
-          ? "border-brand/30 bg-brand/[0.05] shadow-[0_2px_10px_rgba(0,91,214,0.08)]"
-          : "border-neutral-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-neutral-300",
+          ? "border-brand/30 bg-brand/[0.05] shadow-[0_2px_10px_var(--mkt-glow)]"
+          : "border-neutral-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-neutral-300 dark:border-white/10 dark:bg-card dark:shadow-none dark:hover:border-white/20",
       )}
     >
       <h3 className="m-0">
@@ -97,19 +97,19 @@ function FaqAccordionItem({
           <span
             className={cn(
               "inline-flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors",
-              open ? "bg-brand/10 text-brand" : "bg-transparent text-neutral-800",
+              open ? "bg-brand/10 text-brand" : "bg-transparent text-neutral-800 dark:text-neutral-200",
             )}
             aria-hidden
           >
             <Icon className="size-[18px]" strokeWidth={1.75} />
           </span>
-          <span className="flex-1 text-sm font-semibold text-neutral-950 sm:text-[15px]">
+          <span className="flex-1 text-sm font-semibold text-neutral-950 dark:text-foreground sm:text-[15px]">
             {t(`faqPage.items.${itemKey}.q`)}
           </span>
           <ChevronDown
             className={cn(
               "size-4 shrink-0 transition-transform duration-200",
-              open ? "rotate-180 text-brand" : "text-neutral-800",
+              open ? "rotate-180 text-brand" : "text-neutral-800 dark:text-neutral-300",
             )}
             aria-hidden
           />
@@ -127,7 +127,7 @@ function FaqAccordionItem({
             transition={{ duration: 0.26, ease: "easeOut" }}
             className="overflow-hidden"
           >
-            <p className="pb-3.5 pl-[3.75rem] pr-5 text-[13px] leading-relaxed text-neutral-600 sm:pl-[4.25rem]">
+            <p className="pb-3.5 pl-[3.75rem] pr-5 text-[13px] leading-relaxed text-neutral-600 dark:text-neutral-400 sm:pl-[4.25rem]">
               {t(`faqPage.items.${itemKey}.a`)}
             </p>
           </motion.div>
@@ -142,7 +142,7 @@ export default function FaqPage() {
   const [openKey, setOpenKey] = useState<FaqKey | null>("trial");
 
   return (
-    <div className="relative overflow-hidden bg-white text-neutral-950">
+    <div className="relative overflow-hidden bg-white text-neutral-950 dark:bg-background dark:text-foreground">
       <div
         className="pointer-events-none absolute inset-0"
         style={{
@@ -153,7 +153,7 @@ export default function FaqPage() {
       />
 
       <section className="relative pb-8 pt-28 sm:pb-10 sm:pt-32">
-        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
+        <div className="mx-auto w-full max-w-3xl px-6 text-center sm:px-10">
           <motion.span
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -185,12 +185,12 @@ export default function FaqPage() {
       </section>
 
       <section className="relative pb-16 pt-4 sm:pb-24">
-        <div className="mx-auto grid max-w-5xl gap-6 px-4 sm:px-6 lg:grid-cols-[17.5rem_1fr] lg:items-start lg:gap-8 lg:px-8">
+        <div className="grid w-full gap-6 px-6 sm:px-10 lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-10 lg:px-16 xl:px-24">
           <aside className="lg:sticky lg:top-28">
-            <div className="rounded-3xl border border-neutral-200/70 bg-white p-5 shadow-[0_10px_40px_rgba(15,23,42,0.07)]">
+            <div className="rounded-3xl border border-neutral-200/70 bg-white p-5 shadow-[0_10px_40px_rgba(15,23,42,0.07)] dark:border-white/10 dark:bg-card dark:shadow-none">
               <QuestionIllustration />
 
-              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-neutral-950">
+              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-neutral-950 dark:text-foreground">
                 {t("faqPage.sidebar.title")}
               </h2>
               <p className="mt-1.5 text-sm leading-snug text-neutral-500">
@@ -204,7 +204,7 @@ export default function FaqPage() {
                       <Icon className="size-[18px]" strokeWidth={1.9} />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold leading-tight text-neutral-950">
+                      <p className="text-sm font-bold leading-tight text-neutral-950 dark:text-foreground">
                         {t(`faqPage.sidebar.benefits.${id}.title`)}
                       </p>
                       <p className="mt-0.5 text-xs leading-snug text-neutral-500">
@@ -216,7 +216,7 @@ export default function FaqPage() {
               </ul>
 
               <div className="mt-6 rounded-2xl border border-brand/10 bg-gradient-to-br from-brand/[0.07] to-brand-accent/[0.06] p-4">
-                <p className="text-sm font-bold text-neutral-950">
+                <p className="text-sm font-bold text-neutral-950 dark:text-foreground">
                   {t("faqPage.sidebar.helpTitle")}
                 </p>
                 <p className="mt-0.5 text-xs text-neutral-500">
@@ -224,7 +224,7 @@ export default function FaqPage() {
                 </p>
                 <Link
                   to="/contact"
-                  className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-brand bg-white px-3 text-sm font-semibold text-brand transition-colors hover:bg-brand/5"
+                  className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-brand bg-white px-3 text-sm font-semibold text-brand transition-colors hover:bg-brand/5 dark:bg-transparent dark:hover:bg-white/5"
                 >
                   <Headphones className="size-4" />
                   {t("faqPage.sidebar.helpCta")}

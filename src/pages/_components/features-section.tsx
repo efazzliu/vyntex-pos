@@ -24,8 +24,8 @@ export default function FeaturesSection() {
   const { t } = useTranslation("site");
 
   return (
-    <section className="border-b border-neutral-200 bg-white py-16 sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="border-b border-neutral-200 bg-white py-16 dark:border-white/10 dark:bg-background sm:py-20">
+      <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -40,7 +40,7 @@ export default function FeaturesSection() {
             </span>
             <span className="hidden h-px w-10 bg-brand/40 sm:block" aria-hidden />
           </div>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl">
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-neutral-950 dark:text-foreground sm:text-4xl">
             {t("home.features.title")}
           </h2>
         </motion.div>
@@ -55,13 +55,13 @@ export default function FeaturesSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08, duration: 0.45 }}
-                className="group relative flex flex-col rounded-2xl border border-neutral-200 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-shadow hover:shadow-md"
+                className="group relative flex flex-col rounded-2xl border border-neutral-200 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-shadow hover:shadow-md dark:border-white/10 dark:bg-card dark:shadow-none dark:hover:border-white/20 dark:hover:shadow-lg dark:hover:shadow-black/20"
               >
                 <Icon className="size-8 text-brand" strokeWidth={1.6} aria-hidden />
-                <h3 className="mt-5 text-lg font-bold text-neutral-950">
+                <h3 className="mt-5 text-lg font-bold text-neutral-950 dark:text-foreground">
                   {t(`home.features.cards.${card.id}.title`)}
                 </h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-neutral-500">
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-neutral-500 dark:text-neutral-400">
                   {t(`home.features.cards.${card.id}.description`)}
                 </p>
                 <div className="mt-6 flex justify-end">

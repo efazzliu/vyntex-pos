@@ -45,7 +45,7 @@ export default function ProductDemoPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-20 pt-14 sm:px-6 lg:px-8">
+    <div className="w-full px-6 pb-20 pt-28 sm:px-10 lg:px-16 xl:px-24">
       <div className="mx-auto max-w-2xl text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand/10 px-3.5 py-1.5 text-xs font-semibold text-brand">
           <Sparkles className="size-3.5" />
@@ -59,7 +59,7 @@ export default function ProductDemoPage() {
         </p>
       </div>
 
-      <div className="mt-10 overflow-hidden rounded-3xl border border-[#1e2a45] bg-[#0A0F1E] shadow-[0_40px_100px_-50px_rgba(0,91,214,0.35)]">
+      <div className="mt-10 overflow-hidden rounded-3xl border border-[#1e2a45] bg-[#0A0F1E] shadow-[0_40px_100px_-50px_var(--mkt-glow-strong)]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1e2a45] bg-[#0D1326] px-4 py-3 sm:px-6">
           <div className="flex flex-wrap gap-1.5">
             {TABS.map((item) => (

@@ -44,6 +44,7 @@ if (import.meta.hot) {
     ["./site-locales/en/site.json", "./site-locales/sq/site.json"],
     () => {
       applySiteResources();
+      void siteI18n.changeLanguage(siteI18n.language);
     },
   );
 }

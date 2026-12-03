@@ -1,17 +1,40 @@
-import { useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
-import { Check, Layers, Trophy, Zap } from "lucide-react";
-import { Button } from "@/components/ui/button.tsx";
+﻿import { useTranslation } from "react-i18next";
+import {
+  BarChart3,
+  Boxes,
+  Building2,
+  CalendarClock,
+  Check,
+  ChefHat,
+  Crown,
+  FileSpreadsheet,
+  FileText,
+  Headphones,
+  Layers,
+  LayoutGrid,
+  MapPin,
+  Monitor,
+  Package,
+  Palette,
+  Plug,
+  Printer,
+  Receipt,
+  ScrollText,
+  Shield,
+  Store,
+  Truck,
+  Users,
+  Utensils,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "@/lib/utils.ts";
-
-const INCLUDE_GREEN = "#12C959";
-const DASH_GRAY = "#CBD5E1";
 
 type PlanId = "starter" | "professional" | "enterprise";
 type CellValue = boolean | string;
 
 type ComparisonRow = {
   id: string;
+  Icon: LucideIcon;
   values: Record<PlanId, CellValue>;
 };
 
@@ -21,161 +44,161 @@ type ComparisonRow = {
  * `featuresPage.comparison.values.<key>`.
  */
 const COMPARISON_ROWS: ComparisonRow[] = [
-  { id: "locations", values: { starter: "loc1", professional: "loc1", enterprise: "locMulti" } },
-  { id: "staff", values: { starter: "staff5", professional: "staff25", enterprise: "staffCustom" } },
-  { id: "terminals", values: { starter: "term1", professional: "term5", enterprise: "term50" } },
-  { id: "printers", values: { starter: "print1", professional: "printMulti", enterprise: true } },
-  { id: "floors", values: { starter: "floor1", professional: "floorMulti", enterprise: true } },
-  { id: "basicInventory", values: { starter: true, professional: true, enterprise: true } },
-  { id: "advancedInventory", values: { starter: false, professional: true, enterprise: true } },
-  { id: "basicZReport", values: { starter: true, professional: true, enterprise: true } },
-  { id: "dailyReports", values: { starter: true, professional: true, enterprise: true } },
-  { id: "splitDebt", values: { starter: false, professional: true, enterprise: true } },
-  { id: "kds", values: { starter: false, professional: "kdsSoon", enterprise: "kdsSoon" } },
-  { id: "advancedZExports", values: { starter: false, professional: true, enterprise: true } },
-  { id: "detailedAnalytics", values: { starter: false, professional: true, enterprise: true } },
-  { id: "supply", values: { starter: false, professional: false, enterprise: true } },
-  { id: "recipesCosting", values: { starter: false, professional: false, enterprise: true } },
-  { id: "customScheduledReports", values: { starter: false, professional: false, enterprise: true } },
-  { id: "apiWebhooks", values: { starter: false, professional: false, enterprise: "apiSoon" } },
-  { id: "advancedRoles", values: { starter: false, professional: false, enterprise: true } },
-  { id: "detailedAudit", values: { starter: false, professional: false, enterprise: true } },
-  { id: "whiteLabel", values: { starter: false, professional: false, enterprise: "wlSoon" } },
-  { id: "prioritySla", values: { starter: false, professional: false, enterprise: true } },
+  { id: "locations", Icon: MapPin, values: { starter: "loc1", professional: "loc1", enterprise: "locMulti" } },
+  { id: "staff", Icon: Users, values: { starter: "staff5", professional: "staff25", enterprise: "staffCustom" } },
+  { id: "terminals", Icon: Monitor, values: { starter: "term1", professional: "term5", enterprise: "term50" } },
+  { id: "printers", Icon: Printer, values: { starter: "print1", professional: "printMulti", enterprise: true } },
+  { id: "floors", Icon: LayoutGrid, values: { starter: "floor1", professional: "floorMulti", enterprise: true } },
+  { id: "basicInventory", Icon: Package, values: { starter: true, professional: true, enterprise: true } },
+  { id: "advancedInventory", Icon: Boxes, values: { starter: false, professional: true, enterprise: true } },
+  { id: "basicZReport", Icon: FileText, values: { starter: true, professional: true, enterprise: true } },
+  { id: "dailyReports", Icon: BarChart3, values: { starter: true, professional: true, enterprise: true } },
+  { id: "splitDebt", Icon: Receipt, values: { starter: false, professional: true, enterprise: true } },
+  { id: "kds", Icon: ChefHat, values: { starter: false, professional: "kdsSoon", enterprise: "kdsSoon" } },
+  { id: "advancedZExports", Icon: FileSpreadsheet, values: { starter: false, professional: true, enterprise: true } },
+  { id: "detailedAnalytics", Icon: BarChart3, values: { starter: false, professional: true, enterprise: true } },
+  { id: "supply", Icon: Truck, values: { starter: false, professional: false, enterprise: true } },
+  { id: "recipesCosting", Icon: Utensils, values: { starter: false, professional: false, enterprise: true } },
+  { id: "customScheduledReports", Icon: CalendarClock, values: { starter: false, professional: false, enterprise: true } },
+  { id: "apiWebhooks", Icon: Plug, values: { starter: false, professional: false, enterprise: "apiSoon" } },
+  { id: "advancedRoles", Icon: Shield, values: { starter: false, professional: false, enterprise: true } },
+  { id: "detailedAudit", Icon: ScrollText, values: { starter: false, professional: false, enterprise: true } },
+  { id: "whiteLabel", Icon: Palette, values: { starter: false, professional: false, enterprise: "wlSoon" } },
+  { id: "prioritySla", Icon: Headphones, values: { starter: false, professional: false, enterprise: true } },
 ];
 
-const PLAN_ORDER: { id: PlanId; popular: boolean; Icon: typeof Zap }[] = [
-  { id: "starter", popular: false, Icon: Zap },
-  { id: "professional", popular: true, Icon: Trophy },
-  { id: "enterprise", popular: false, Icon: Layers },
+const PLAN_ORDER: { id: PlanId; popular: boolean; Icon: LucideIcon }[] = [
+  { id: "starter", popular: false, Icon: Store },
+  { id: "professional", popular: true, Icon: Layers },
+  { id: "enterprise", popular: false, Icon: Building2 },
 ];
 
-function FeatureRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: CellValue;
-}) {
+function MatrixCell({ value, emphasis }: { value: CellValue; emphasis?: boolean }) {
   const { t } = useTranslation("site");
-  const included = value !== false;
-  const text =
-    typeof value === "string" ? t(`featuresPage.comparison.values.${value}`) : label;
-
-  return (
-    <li className="flex items-start gap-2.5 border-b border-neutral-100 py-2.5 last:border-b-0">
-      {included ? (
-        <span
-          className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center"
-          aria-label={t("featuresPage.comparison.included")}
-        >
-          <Check className="size-4" strokeWidth={2.5} style={{ color: INCLUDE_GREEN }} />
-        </span>
-      ) : (
-        <span
-          className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center text-base font-medium leading-none"
-          style={{ color: DASH_GRAY }}
-          aria-label={t("featuresPage.comparison.notIncluded")}
-        >
-          —
-        </span>
-      )}
-      <span
-        className={cn(
-          "text-sm leading-snug",
-          included ? "text-neutral-800" : "text-neutral-400",
-        )}
-      >
-        {typeof value === "string" ? (
-          <>
-            {label}
-            <span className="mt-0.5 block text-xs font-medium text-brand">{text}</span>
-          </>
-        ) : (
-          text
-        )}
+  if (value === false) {
+    return (
+      <span className="text-neutral-300 dark:text-neutral-600" aria-label={t("featuresPage.comparison.notIncluded")}>
+        —
       </span>
-    </li>
+    );
+  }
+  if (value === true) {
+    return (
+      <span
+        className="mx-auto inline-flex size-6 items-center justify-center rounded-full bg-mkt text-white"
+        aria-label={t("featuresPage.comparison.included")}
+      >
+        <Check className="size-3.5" strokeWidth={3} />
+      </span>
+    );
+  }
+  return (
+    <span className={cn("text-sm font-semibold", emphasis ? "text-neutral-950 dark:text-foreground" : "text-neutral-700 dark:text-neutral-300")}>
+      {t(`featuresPage.comparison.values.${value}`)}
+    </span>
   );
 }
 
 export default function PlanComparison() {
   const { t } = useTranslation("site");
-  const navigate = useNavigate();
 
   return (
-    <section
-      className="border-t border-neutral-200 bg-white py-20 text-neutral-950"
-      data-features-comparison="light"
-    >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brand">
-            {t("featuresPage.plansLabel")}
-          </p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl">
-            {t("featuresPage.plansTitle")}
+    <section className="relative overflow-hidden bg-white py-16 text-neutral-950 dark:bg-background dark:text-foreground sm:py-20">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-72"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse 36% 80% at 0% 20%, var(--mkt-glow), transparent 70%), radial-gradient(ellipse 42% 90% at 100% 0%, var(--mkt-glow), transparent 68%)",
+        }}
+        aria-hidden
+      />
+
+      <div className="relative w-full px-6 sm:px-10 lg:px-16 xl:px-24">
+        <div className="text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-mkt-soft px-3.5 py-1.5 text-sm font-semibold text-mkt">
+            <Layers className="size-3.5" />
+            {t("featuresPage.comparison.badge")}
+          </span>
+          <h2 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
+            {t("featuresPage.comparison.headlineBefore")}{" "}
+            <span className="text-mkt">{t("featuresPage.comparison.headlineHighlight")}</span>
           </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-neutral-500 sm:text-base">
+            {t("featuresPage.comparison.lead")}
+          </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3 md:items-stretch">
-          {PLAN_ORDER.map(({ id, popular, Icon }) => (
-            <div
-              key={id}
-              className={cn(
-                "relative flex flex-col rounded-2xl border bg-[#FAFAFA] p-6",
-                popular
-                  ? "border-brand shadow-lg shadow-brand/10 ring-1 ring-brand/25"
-                  : "border-neutral-200",
-              )}
-            >
-              {popular ? (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-brand to-brand-sky px-3 py-1 text-[11px] font-bold tracking-wide text-white shadow">
-                  {t("pricing.mostPopular")}
-                </span>
-              ) : null}
-
-              <div className="mb-4 flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand/15 to-brand-accent/15">
-                <Icon className="size-5 text-brand" />
-              </div>
-
-              <h3 className="text-xl font-bold text-neutral-950">
-                {t(`featuresPage.plans.${id}.name`)}
-              </h3>
-              <p className="mt-1 text-sm font-medium text-brand">
-                {t(`featuresPage.plans.${id}.tagline`)}
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-neutral-500">
-                {t(`featuresPage.plans.${id}.description`)}
-              </p>
-
-              <ul className="mt-6 flex-1">
-                {COMPARISON_ROWS.map((row) => (
-                  <FeatureRow
-                    key={row.id}
-                    label={t(`featuresPage.comparison.rows.${row.id}`)}
-                    value={row.values[id]}
-                  />
+        <div className="mt-10 overflow-x-auto rounded-[1.75rem] border border-neutral-200 bg-white shadow-[0_10px_40px_rgba(15,23,42,0.05)] dark:border-white/10 dark:bg-card dark:shadow-none">
+          <table className="w-full min-w-[860px] border-collapse">
+            <thead>
+              <tr>
+                <th className="w-[28%] px-6 py-6 text-left align-bottom">
+                  <p className="text-xl font-extrabold text-neutral-950 dark:text-foreground">
+                    {t("featuresPage.comparison.overviewTitle")}
+                  </p>
+                  <p className="mt-1 max-w-[14rem] text-sm font-normal leading-snug text-neutral-500">
+                    {t("featuresPage.comparison.overviewText")}
+                  </p>
+                </th>
+                {PLAN_ORDER.map(({ id, popular, Icon }) => (
+                  <th key={id} className="px-3 py-5 align-bottom">
+                    <div
+                      className={cn(
+                        "relative rounded-2xl border px-3 py-4 text-center",
+                        popular
+                          ? "border-mkt bg-white shadow-md shadow-mkt/20 dark:bg-card"
+                          : "border-neutral-200 bg-white dark:border-white/10 dark:bg-background",
+                      )}
+                    >
+                      {popular ? (
+                        <span className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-mkt px-2.5 py-1 text-[11px] font-bold text-white">
+                          <Crown className="size-3" />
+                          {t("pricing.mostPopular")}
+                        </span>
+                      ) : null}
+                      <span
+                        className={cn(
+                          "mx-auto mb-2 inline-flex size-9 items-center justify-center rounded-xl",
+                          popular ? "bg-mkt text-white" : "bg-mkt-soft text-mkt",
+                        )}
+                      >
+                        <Icon className="size-4" />
+                      </span>
+                      <p className="text-base font-extrabold text-neutral-950 dark:text-foreground">
+                        {t(`featuresPage.plans.${id}.name`)}
+                      </p>
+                      <p className="mt-0.5 text-xs font-medium leading-snug text-neutral-500">
+                        {t(`featuresPage.plans.${id}.tagline`)}
+                      </p>
+                    </div>
+                  </th>
                 ))}
-              </ul>
-
-              <Button
-                className={cn(
-                  "mt-6 h-11 w-full rounded-full font-semibold",
-                  popular
-                    ? "bg-gradient-to-r from-brand to-brand-sky text-white shadow-md shadow-brand/25"
-                    : "border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-50",
-                )}
-                variant={popular ? "default" : "outline"}
-                onClick={() => navigate("/pricing")}
-              >
-                {t(`featuresPage.plans.${id}.cta`)}
-              </Button>
-            </div>
-          ))}
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARISON_ROWS.map((row) => (
+                <tr key={row.id} className="border-t border-neutral-100 dark:border-white/10">
+                  <th scope="row" className="px-6 py-3.5 text-left">
+                    <span className="inline-flex items-center gap-2.5 text-sm font-medium text-neutral-800 dark:text-neutral-200">
+                      <row.Icon className="size-4 shrink-0 text-mkt" />
+                      {t(`featuresPage.comparison.rows.${row.id}`)}
+                    </span>
+                  </th>
+                  {PLAN_ORDER.map(({ id, popular }) => (
+                    <td
+                      key={id}
+                      className="px-3 py-3.5 text-center"
+                    >
+                      <MatrixCell value={row.values[id]} emphasis={popular} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
 
-        <p className="mt-6 text-center text-xs text-neutral-400">
+        <p className="mt-5 text-center text-xs text-neutral-400">
           {t("featuresPage.comparison.footnote")}
         </p>
       </div>

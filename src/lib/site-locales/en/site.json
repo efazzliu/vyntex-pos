@@ -26,7 +26,7 @@
   "footerPremium": {
     "brand": {
       "description": "The all-in-one restaurant POS system built to simplify your business.",
-      "socialNote": "Follow us on Instagram for product updates."
+      "socialNote": "Follow us on Instagram & TikTok for product updates."
     },
     "cta": {
       "title": "Ready to Transform Your Restaurant?",
@@ -84,19 +84,17 @@
   },
   "home": {
     "hero": {
-      "badge": "Restaurant POS — Now Available",
-      "line1": "The Future of",
-      "line2": "Point-of-Sale",
-      "subtitle": "Enterprise-grade POS for modern restaurants. Start with 1 month free on Professional — then streamline orders, payments, and operations in one place.",
-      "ctaPrimary": "Get Started Free",
+      "badge": "Restaurant POS System",
+      "line1": "The All-in-One POS",
+      "line2": "for Modern",
+      "highlight": "Restaurants",
+      "subtitle": "Take orders, manage tables, print to kitchen, track sales and grow your restaurant — all with VyntexPOS.",
+      "ctaPrimary": "Start Free Trial",
       "ctaDemo": "Watch Demo",
-      "demoToast": "Coming soon in a future milestone!",
-      "mockOrders": "Orders",
-      "mockTables": "Tables",
-      "mockMenu": "Menu",
-      "mockPayments": "Payments",
-      "mockAnalytics": "Analytics",
-      "mockStaff": "Staff"
+      "perkFast": "Fast & Easy",
+      "perkSecure": "Secure & Reliable",
+      "perkBuilt": "Built for Restaurants",
+      "demoToast": "Coming soon in a future milestone!"
     },
     "features": {
       "label": "Features",
@@ -426,11 +424,31 @@
   },
   "pricing": {
     "badge": "Pricing",
-    "title": "Simple, transparent pricing",
-    "subtitle": "Start with a 1-month free Restaurant POS trial.",
+    "title": "Simple & Flexible Pricing",
+    "titleBefore": "Simple & Flexible",
+    "titleHighlight": "Pricing",
+    "subtitle": "Choose the plan that fits your business. All plans include core POS features, regular updates and reliable support.",
     "monthly": "Monthly",
-    "annual": "Annual",
+    "annual": "Yearly",
     "save": "Save 20%",
+    "perMonth": "/ month",
+    "contactSales": "Contact Sales",
+    "highlights": {
+      "core": "All Core Features",
+      "updates": "Regular Updates",
+      "support": "Dedicated Support",
+      "secure": "Secure & Reliable"
+    },
+    "cardLines": {
+      "starter": "Perfect for small restaurants, cafés and takeaways.",
+      "professional": "The best choice for growing restaurants and multi-staff teams.",
+      "enterprise": "A powerful solution for larger businesses and chains."
+    },
+    "custom": {
+      "title": "Need a custom plan?",
+      "text": "Have a larger business or special requirements? We're here to help.",
+      "cta": "Contact Our Team"
+    },
     "mobileAddon": "Mobile Dashboard Addon",
     "mobileAddonHint": "Manage your restaurant from your phone",
     "billedAnnually": "billed annually",
@@ -686,10 +704,16 @@
     "comparisonSubtitle": "See the full, detailed comparison of all features across plans",
     "comparisonCta": "View Full Comparison",
     "comparison": {
+      "badge": "Features Comparison",
+      "headlineBefore": "Compare Plans &",
+      "headlineHighlight": "Features",
+      "lead": "See what's included in each VyntexPOS plan and choose the right one for your business.",
+      "overviewTitle": "Features",
+      "overviewText": "A complete overview of what's included in each plan.",
       "featureCol": "Feature",
       "included": "Included",
       "notIncluded": "Not included",
-      "footnote": "✓ Included  ·  — Not included. Pricing and checkout live on the Pricing page.",
+      "footnote": "The table shows what each plan includes. Pricing lives on the Pricing page.",
       "rows": {
         "locations": "Locations",
         "staff": "Staff",
@@ -1410,7 +1434,16 @@
       "resetEmailSent": "Password reset email sent.",
       "sendingVerification": "Sending verification…",
       "resendVerification": "Resend verification email",
-      "verificationEmailSent": "Verification email sent."
+      "verificationEmailSent": "Verification email sent.",
+      "productLine": "Restaurant Point of Sale System",
+      "welcomeBack": "Welcome Back",
+      "welcomeSubtitle": "Login to your VyntexPOS account",
+      "userLabel": "Username or Email",
+      "userPlaceholder": "Enter your username or email",
+      "passwordPlaceholder": "Enter your password",
+      "remember": "Remember me",
+      "or": "or",
+      "footerCopy": "VyntexPOS v{{version}}  |  © {{year}} Vyntex. All rights reserved."
     },
     "register": {
       "quickBadge": "Quick onboarding",
@@ -1436,7 +1469,51 @@
       "errorPasswordMin": "Password must be at least 6 characters.",
       "errorPasswordMismatch": "Passwords do not match.",
       "toastAlreadyRegistered": "This email is already registered. Verification email was sent again.",
-      "toastSuccess": "Registration successful. Please verify your email first."
+      "toastSuccess": "Registration successful. Please verify your email first.",
+      "badge": "Get Started",
+      "titleLine1": "Start with",
+      "titleToday": "Today",
+      "lead": "Create your account, set up your business, and run your restaurant, café or bar smarter in just a few minutes.",
+      "perkSetupTitle": "Quick Setup",
+      "perkSetupText": "Get up and running in minutes.",
+      "perkAllTitle": "All-in-One Solution",
+      "perkAllText": "Orders, tables, menu, staff and more.",
+      "perkSupportTitle": "Expert Support",
+      "perkSupportText": "We're here to help you anytime.",
+      "stepCreate": "Create Account",
+      "stepBusiness": "Business Details",
+      "stepSetup": "Complete Setup",
+      "cardTitle": "Create Your Account",
+      "cardSubtitle": "It only takes a minute to get started.",
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "emailAddress": "Email Address",
+      "orContinue": "or continue with",
+      "continueGoogle": "Continue with Google",
+      "continueApple": "Continue with Apple",
+      "alreadyHave": "Already have an account?",
+      "loginWord": "Login",
+      "createAccount": "Create Account",
+      "continue": "Continue",
+      "back": "Back",
+      "businessTitle": "Business Details",
+      "businessSubtitle": "Tell us about your restaurant, café or bar.",
+      "businessName": "Business name",
+      "businessPhone": "Phone",
+      "businessAddress": "Address",
+      "errorBusinessName": "Please enter your business name.",
+      "setupTitle": "Complete Setup",
+      "setupSubtitle": "Confirm and create your account.",
+      "completeSetup": "Complete Setup",
+      "choosePlan": "Choose a plan",
+      "continueFree": "Continue free",
+      "navContact": "Contact Us",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "themeLight": "Light Mode",
+      "themeDark": "Dark Mode",
+      "themeLightRed": "Light Red",
+      "themeDarkRed": "Dark Red"
     }
   },
   "demoVideo": {

@@ -23,10 +23,10 @@ function FaqPreviewItem({
   return (
     <div
       className={cn(
-        "rounded-xl border bg-white transition-[border-color,box-shadow]",
+        "rounded-xl border bg-white transition-[border-color,box-shadow] dark:bg-card",
         open
-          ? "border-brand/40 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
-          : "border-neutral-200",
+          ? "border-brand/40 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none"
+          : "border-neutral-200 dark:border-white/10",
       )}
     >
       <h3 className="m-0">
@@ -38,13 +38,15 @@ function FaqPreviewItem({
           onClick={onToggle}
           className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left sm:px-5"
         >
-          <span className="text-sm font-semibold text-neutral-950 sm:text-[15px]">
+          <span className="text-sm font-semibold text-neutral-950 dark:text-foreground sm:text-[15px]">
             {t(`home.faq.previewItems.${itemKey}.q`)}
           </span>
           <span
             className={cn(
               "inline-flex size-7 shrink-0 items-center justify-center rounded-full border text-brand",
-              open ? "border-brand/40 bg-brand/10" : "border-neutral-200 bg-transparent",
+              open
+                ? "border-brand/40 bg-brand/10"
+                : "border-neutral-200 bg-transparent dark:border-white/15",
             )}
             aria-hidden
           >
@@ -64,7 +66,7 @@ function FaqPreviewItem({
             transition={{ duration: 0.25, ease: "easeOut" }}
             className="overflow-hidden"
           >
-            <p className="border-t border-neutral-100 px-4 pb-4 pt-3 text-sm leading-relaxed text-neutral-500 sm:px-5">
+            <p className="border-t border-neutral-100 px-4 pb-4 pt-3 text-sm leading-relaxed text-neutral-500 dark:border-white/10 dark:text-neutral-400 sm:px-5">
               {t(`home.faq.previewItems.${itemKey}.a`)}
             </p>
           </motion.div>
@@ -79,8 +81,11 @@ export default function FaqSection() {
   const [openKey, setOpenKey] = useState<(typeof PREVIEW_KEYS)[number] | null>(null);
 
   return (
-    <section id="faq" className="scroll-mt-24 border-b border-neutral-200 bg-white py-16 sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section
+      id="faq"
+      className="scroll-mt-24 border-b border-neutral-200 bg-white py-16 dark:border-white/10 dark:bg-background sm:py-20"
+    >
+      <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24">
         <div className="grid items-start gap-8 lg:grid-cols-[0.85fr_1.4fr_auto] lg:gap-10">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -89,13 +94,13 @@ export default function FaqSection() {
             transition={{ duration: 0.45 }}
             className="max-w-sm"
           >
-            <h2 className="text-balance text-2xl font-bold tracking-tight text-neutral-950 sm:text-3xl">
+            <h2 className="text-balance text-2xl font-bold tracking-tight text-neutral-950 dark:text-foreground sm:text-3xl">
               {t("home.faq.titleBefore")}{" "}
               <span className="bg-gradient-to-r from-brand to-brand-sky bg-clip-text text-transparent">
                 {t("home.faq.titleHighlight")}
               </span>
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-neutral-500 sm:text-[15px]">
+            <p className="mt-3 text-sm leading-relaxed text-neutral-500 dark:text-neutral-400 sm:text-[15px]">
               {t("home.faq.previewSubtitle")}
             </p>
           </motion.div>
@@ -126,7 +131,7 @@ export default function FaqSection() {
           >
             <Link
               to="/faq"
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-brand px-5 text-sm font-semibold text-brand transition-colors hover:bg-brand/5 sm:w-auto"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-brand px-5 text-sm font-semibold text-brand transition-colors hover:bg-brand/5 dark:hover:bg-brand/15 sm:w-auto"
             >
               {t("home.faq.viewAll")}
               <ArrowRight className="size-4" />

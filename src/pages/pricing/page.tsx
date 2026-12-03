@@ -1,20 +1,29 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { Check, Smartphone, ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  Check,
+  Headphones,
+  Layers,
+  Monitor,
+  RefreshCw,
+  Rocket,
+  ShieldCheck,
+  Smartphone,
+  Store,
+  Tag,
+} from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button.tsx";
-import { Switch } from "@/components/ui/switch.tsx";
-import { Badge } from "@/components/ui/badge.tsx";
 import { cn } from "@/lib/utils.ts";
-import PageHeader from "@/components/page-header.tsx";
 import { useAuth } from "@/hooks/use-auth.ts";
+import { TIER_ORDER, TIER_PRICES, type TierId } from "@/lib/tier-prices.ts";
 
 const MOBILE_ADDON_MONTHLY = 29;
 const MOBILE_ADDON_ANNUAL = 23;
 
-const TIER_ORDER = ["starter", "professional", "enterprise"] as const;
-type TierId = (typeof TIER_ORDER)[number];
 type BillingMode = "monthly" | "annual";
 
 /**
@@ -22,13 +31,6 @@ type BillingMode = "monthly" | "annual";
  * While `false`, pricing CTAs stay disabled and do not open checkout.
  */
 const PRICING_CHECKOUT_ENABLED = false;
-
-/** Display prices (USD/mo) — align with admin catalog / Stripe when billing goes live */
-const TIER_PRICES: Record<TierId, { monthly: number; annual: number }> = {
-  starter: { monthly: 49, annual: 39 },
-  professional: { monthly: 99, annual: 79 },
-  enterprise: { monthly: 189, annual: 151 },
-};
 
 type PaddleCheckoutItem = {
   priceId: string;
@@ -207,153 +209,232 @@ export default function PricingPage() {
     }
   };
 
+  const highlights = [
+    { id: "core", Icon: Monitor },
+    { id: "updates", Icon: RefreshCw },
+    { id: "support", Icon: Headphones },
+    { id: "secure", Icon: ShieldCheck },
+  ] as const;
+
+  const tierIcons = {
+    starter: Store,
+    professional: Layers,
+    enterprise: Building2,
+  } as const;
+
   return (
-    <>
-      <PageHeader
-        badge={t("pricing.badge")}
-        title={t("pricing.title")}
-        subtitle={t("pricing.subtitle")}
+    <div className="relative overflow-hidden bg-white pb-20 text-neutral-950 dark:bg-background dark:text-foreground">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[28rem]"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse 42% 70% at 0% 0%, var(--mkt-glow), transparent 70%), radial-gradient(ellipse 42% 70% at 100% 0%, var(--mkt-glow), transparent 70%)",
+        }}
+        aria-hidden
       />
 
-      <section className="pb-24 bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {!PRICING_CHECKOUT_ENABLED && (
-            <div
-              role="status"
-              className="max-w-2xl mx-auto mb-8 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-sm text-center text-foreground/90"
-            >
-              {t("pricing.checkoutPausedNotice")}
-            </div>
-          )}
-          <div className="flex flex-col items-center gap-6 mb-14">
-            <div className="flex items-center gap-3">
-              <span
-                className={cn(
-                  "text-sm font-medium",
-                  !isAnnual ? "text-foreground" : "text-muted-foreground",
-                )}
-              >
-                {t("pricing.monthly")}
-              </span>
-              <Switch checked={isAnnual} onCheckedChange={setIsAnnual} />
-              <span
-                className={cn(
-                  "text-sm font-medium",
-                  isAnnual ? "text-foreground" : "text-muted-foreground",
-                )}
-              >
-                {t("pricing.annual")}
-              </span>
-              {isAnnual && (
-                <Badge className="bg-brand-accent/10 text-brand-accent border-brand-accent/20 hover:bg-brand-accent/15">
-                  {t("pricing.save")}
-                </Badge>
-              )}
-            </div>
+      <section className="relative px-4 pb-8 pt-28 sm:px-6 sm:pt-32">
+        <div className="mx-auto max-w-6xl text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-mkt-soft px-3.5 py-1.5 text-sm font-semibold text-mkt">
+            <Tag className="size-3.5" />
+            {t("pricing.badge")}
+          </span>
+          <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-neutral-950 dark:text-foreground sm:text-5xl">
+            {t("pricing.titleBefore")}{" "}
+            <span className="text-mkt">{t("pricing.titleHighlight")}</span>
+          </h1>
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-neutral-500 sm:text-base">
+            {t("pricing.subtitle")}
+          </p>
 
-            <div className="flex items-center gap-4 px-5 py-3.5 rounded-xl border border-border bg-card">
-              <Smartphone className="size-5 text-primary shrink-0" />
-              <div className="flex flex-col">
-                <span className="text-sm font-medium text-foreground">
-                  {t("pricing.mobileAddon")}
+          <ul className="mx-auto mt-8 flex max-w-4xl flex-col items-center justify-center gap-4 sm:flex-row sm:gap-0">
+            {highlights.map(({ id, Icon }, index) => (
+              <li key={id} className="flex items-center sm:flex-1 sm:justify-center">
+                {index > 0 ? (
+                  <span className="mr-0 hidden h-8 w-px bg-neutral-200 dark:bg-white/15 sm:block" aria-hidden />
+                ) : null}
+                <span className="inline-flex items-center gap-2 px-4 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                  <Icon className="size-4 text-mkt" />
+                  {t(`pricing.highlights.${id}`)}
                 </span>
-                <span className="text-xs text-muted-foreground">
-                  {t("pricing.mobileAddonHint")}
-                </span>
-              </div>
-              <Switch checked={mobileAddon} onCheckedChange={setMobileAddon} />
-              <span className="text-sm font-semibold text-foreground whitespace-nowrap">
-                +${addonPrice}/mo
-              </span>
-            </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-8 inline-flex items-center rounded-full bg-neutral-100 p-1 dark:bg-white/10">
+            <button
+              type="button"
+              onClick={() => setIsAnnual(false)}
+              className={cn(
+                "rounded-full px-5 py-2 text-sm font-semibold transition-colors",
+                !isAnnual ? "bg-mkt text-white shadow-sm" : "text-neutral-600 dark:text-neutral-300",
+              )}
+            >
+              {t("pricing.monthly")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsAnnual(true)}
+              className={cn(
+                "rounded-full px-5 py-2 text-sm font-semibold transition-colors",
+                isAnnual ? "bg-mkt text-white shadow-sm" : "text-neutral-600 dark:text-neutral-300",
+              )}
+            >
+              {t("pricing.annual")}
+            </button>
+            <span className="px-3 text-xs font-bold text-mkt">{t("pricing.save")}</span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto items-stretch">
+          <button
+            type="button"
+            onClick={() => setMobileAddon((on) => !on)}
+            className={cn(
+              "mx-auto mt-4 flex items-center gap-3 rounded-full border px-4 py-2 text-sm",
+              mobileAddon
+                ? "border-mkt/30 bg-mkt-soft text-mkt-hover"
+                : "border-neutral-200 bg-white text-neutral-600 dark:border-white/15 dark:bg-card dark:text-neutral-300",
+            )}
+          >
+            <Smartphone className="size-4" />
+            <span className="font-medium">{t("pricing.mobileAddon")}</span>
+            <span className="font-semibold">+${addonPrice}{t("pricing.perMonth")}</span>
+          </button>
+
+          {!PRICING_CHECKOUT_ENABLED ? (
+            <p
+              role="status"
+              className="mx-auto mt-4 max-w-2xl text-xs text-neutral-400"
+            >
+              {t("pricing.checkoutPausedNotice")}
+            </p>
+          ) : null}
+
+          <div className="mt-8 grid grid-cols-1 items-stretch gap-5 text-left md:grid-cols-3">
             {tierData.map((tier, idx) => {
               const isPro = tier.id === "professional";
+              const isEnterprise = tier.id === "enterprise";
+              const Icon = tierIcons[tier.id];
               const prices = TIER_PRICES[tier.id];
               const basePrice = isAnnual ? prices.annual : prices.monthly;
-              const totalPrice = mobileAddon ? basePrice + addonPrice : basePrice;
 
               return (
-                <motion.div
+                <motion.article
                   key={tier.id}
-                  initial={{ opacity: 0, y: 24 }}
+                  initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: 0.08 + idx * 0.06, duration: 0.45 }}
+                  transition={{ delay: idx * 0.06, duration: 0.4 }}
                   className={cn(
-                    "relative flex flex-col rounded-2xl border bg-card p-6 lg:p-8 h-full",
+                    "relative flex h-full flex-col rounded-[1.6rem] border bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] dark:shadow-none",
                     isPro
-                      ? "border-brand/40 shadow-lg shadow-primary/10 md:scale-[1.02] md:z-[1]"
-                      : "border-border",
+                      ? "border-mkt bg-mkt-soft/40 shadow-lg shadow-mkt/20 dark:bg-mkt-soft md:-mt-2 md:mb-[-0.5rem]"
+                      : "border-neutral-200 dark:border-white/10 dark:bg-card",
                   )}
                 >
-                  {isPro && (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap">
-                      <Badge className="bg-gradient-to-r from-brand to-brand-sky text-white border-0 hover:from-brand-hover hover:to-brand-hover">
-                        {t("pricing.mostPopular")}
-                      </Badge>
+                  {isPro ? (
+                    <span className="absolute -top-3 right-5 inline-flex items-center gap-1 rounded-full bg-mkt px-2.5 py-1 text-[11px] font-bold text-white">
+                      {t("pricing.mostPopular")}
+                    </span>
+                  ) : null}
+
+                  <div className="flex items-start gap-3">
+                    <span
+                      className={cn(
+                        "inline-flex size-11 shrink-0 items-center justify-center rounded-xl",
+                        isPro ? "bg-mkt text-white" : "bg-mkt-soft text-mkt",
+                      )}
+                    >
+                      <Icon className="size-5" />
+                    </span>
+                    <div>
+                      <h2 className="text-lg font-extrabold text-neutral-950 dark:text-foreground">{tier.name}</h2>
+                      <p className="mt-0.5 text-sm leading-snug text-neutral-500">
+                        {t(`pricing.cardLines.${tier.id}`)}
+                      </p>
                     </div>
-                  )}
+                  </div>
 
-                  <div className="mb-4 pt-1">
-                    <h3 className="text-xl font-bold text-foreground">{tier.name}</h3>
-                    <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
-                      {tier.description}
+                  <p className="mt-5 flex items-end gap-1">
+                    <span className="text-5xl font-extrabold tracking-tight text-neutral-950 dark:text-foreground">
+                      ${basePrice}
+                    </span>
+                    <span className="mb-1.5 text-sm text-neutral-400">{t("pricing.perMonth")}</span>
+                  </p>
+                  {isAnnual ? (
+                    <p className="mt-1 text-xs text-neutral-400">{t("pricing.billedAnnually")}</p>
+                  ) : (
+                    <p className="mt-1 text-xs text-transparent" aria-hidden>
+                      .
                     </p>
-                  </div>
+                  )}
+                  {mobileAddon ? (
+                    <p className="mt-1 text-xs font-semibold text-mkt">
+                      +${addonPrice} {t("pricing.mobileFeature")}
+                    </p>
+                  ) : null}
 
-                  <div className="mb-5">
-                    <span className="text-4xl font-bold text-foreground">${totalPrice}</span>
-                    <span className="text-muted-foreground">/mo</span>
-                    {isAnnual && (
-                      <span className="text-xs text-muted-foreground ml-2 block sm:inline sm:ml-2">
-                        {t("pricing.billedAnnually")}
-                      </span>
-                    )}
-                  </div>
-
-                  <Button
-                    size="lg"
-                    disabled={!PRICING_CHECKOUT_ENABLED}
-                    title={
-                      PRICING_CHECKOUT_ENABLED ? undefined : t("pricing.checkoutDisabledHint")
-                    }
-                    onClick={() => void handleCheckout(tier.id)}
-                    className={cn(
-                      "w-full mb-6 shrink-0",
-                      isPro &&
-                        "bg-gradient-to-r from-brand to-brand-sky hover:from-brand-hover hover:to-brand-hover text-white border-0 shadow-none",
-                    )}
-                    variant={isPro ? "default" : "outline"}
-                  >
-                    {t("pricing.getStarted")}
-                    <ArrowRight className="ml-1 size-4" />
-                  </Button>
-
-                  <ul className="space-y-2.5 flex-1 border-t border-border/70 pt-5">
+                  <ul className="mt-5 flex-1 space-y-2.5">
                     {tier.features.map((feature) => (
-                      <li key={feature} className="flex items-start gap-2">
-                        <Check className="size-4 text-brand-accent mt-0.5 shrink-0" />
-                        <span className="text-sm text-muted-foreground">{feature}</span>
+                      <li key={feature} className="flex items-start gap-2.5 text-sm text-neutral-700 dark:text-neutral-300">
+                        <span className="mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-mkt text-white">
+                          <Check className="size-2.5" strokeWidth={3} />
+                        </span>
+                        <span>{feature}</span>
                       </li>
                     ))}
-                    {mobileAddon && (
-                      <li className="flex items-start gap-2">
-                        <Smartphone className="size-4 text-brand mt-0.5 shrink-0" />
-                        <span className="text-sm text-foreground font-medium">
-                          {t("pricing.mobileFeature")}
-                        </span>
-                      </li>
-                    )}
                   </ul>
-                </motion.div>
+
+                  {isEnterprise ? (
+                    <Link
+                      to="/contact"
+                      className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-xl border border-neutral-200 bg-white text-sm font-semibold text-neutral-800 transition-colors hover:border-mkt/30 hover:text-mkt dark:border-white/15 dark:bg-background dark:text-foreground"
+                    >
+                      {t("pricing.contactSales")}
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={!PRICING_CHECKOUT_ENABLED}
+                      title={
+                        PRICING_CHECKOUT_ENABLED ? undefined : t("pricing.checkoutDisabledHint")
+                      }
+                      onClick={() => void handleCheckout(tier.id)}
+                      className={cn(
+                        "mt-6 inline-flex h-11 w-full items-center justify-center gap-1 rounded-xl text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+                        isPro
+                          ? "bg-mkt text-white shadow-md shadow-mkt/25 hover:bg-mkt-hover"
+                          : "border border-neutral-200 bg-white text-neutral-800 hover:border-mkt/30 hover:text-mkt dark:border-white/15 dark:bg-background dark:text-foreground",
+                      )}
+                    >
+                      {t("pricing.getStarted")}
+                      {isPro ? <ArrowRight className="size-4" /> : null}
+                    </button>
+                  )}
+                </motion.article>
               );
             })}
           </div>
+
+          <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-neutral-200 bg-white px-5 py-4 text-left shadow-[0_8px_30px_rgba(15,23,42,0.04)] dark:border-white/10 dark:bg-card dark:shadow-none sm:flex-row sm:items-center">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-mkt-soft text-mkt">
+                <Rocket className="size-5" />
+              </span>
+              <div>
+                <p className="font-extrabold text-neutral-950 dark:text-foreground">{t("pricing.custom.title")}</p>
+                <p className="text-sm text-neutral-500">{t("pricing.custom.text")}</p>
+              </div>
+            </div>
+            <Link
+              to="/contact"
+              className="inline-flex h-10 shrink-0 items-center gap-1 rounded-full border border-mkt/30 px-4 text-sm font-semibold text-mkt transition-colors hover:bg-mkt-soft"
+            >
+              {t("pricing.custom.cta")}
+              <ArrowRight className="size-4" />
+            </Link>
+          </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

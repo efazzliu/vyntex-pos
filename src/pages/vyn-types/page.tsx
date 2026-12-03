@@ -89,14 +89,14 @@ function VynTypeCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ delay: index * 0.06, duration: 0.45 }}
-      className="group relative flex min-h-[250px] overflow-hidden rounded-[1.75rem] border border-neutral-200/70 bg-white shadow-[0_10px_40px_rgba(15,23,42,0.07)] sm:min-h-[290px]"
+      className="group relative flex min-h-[250px] overflow-hidden rounded-[1.75rem] border border-neutral-200/70 bg-white shadow-[0_10px_40px_rgba(15,23,42,0.07)] dark:border-white/10 dark:bg-card dark:shadow-none sm:min-h-[290px]"
     >
       <div className="relative z-10 flex w-[60%] flex-col justify-between p-5 sm:p-7">
         <div>
           <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-brand/10 text-brand sm:size-16">
             <Icon className="size-7 sm:size-8" strokeWidth={1.75} />
           </span>
-          <h3 className="mt-4 text-xl font-bold tracking-tight text-neutral-950 sm:text-2xl">
+          <h3 className="mt-4 text-xl font-bold tracking-tight text-neutral-950 dark:text-foreground sm:text-2xl">
             {t(`vynTypes.types.${typeKey}.name`)}
           </h3>
           <p className="mt-2 max-w-[16rem] text-sm leading-snug text-neutral-500 sm:text-base">
@@ -107,7 +107,7 @@ function VynTypeCard({
               tags.map((tag) => (
                 <li
                   key={tag}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-900 shadow-[0_2px_10px_rgba(15,23,42,0.08)] sm:px-4 sm:py-2 sm:text-sm"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-900 shadow-[0_2px_10px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-white/5 dark:text-foreground dark:shadow-none sm:px-4 sm:py-2 sm:text-sm"
                 >
                   <Check className="size-3.5 text-brand" strokeWidth={2.75} />
                   {tag}
@@ -119,7 +119,7 @@ function VynTypeCard({
           <Link
             to="/pricing"
             aria-label={t(`vynTypes.types.${typeKey}.name`)}
-            className="inline-flex h-11 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-brand-hover text-white shadow-[0_6px_16px_rgba(0,91,214,0.3)] transition-transform hover:scale-[1.04] sm:h-12 sm:w-16"
+            className="inline-flex h-11 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-brand-hover text-white shadow-[0_6px_16px_var(--mkt-glow-strong)] transition-transform hover:scale-[1.04] sm:h-12 sm:w-16"
           >
             <ArrowRight className="size-5" />
           </Link>
@@ -146,10 +146,10 @@ export default function VynTypesPage() {
   const { t } = useTranslation("site");
 
   return (
-    <div className="bg-white text-neutral-950">
+    <div className="bg-white text-neutral-950 dark:bg-background dark:text-foreground">
       <PhotoClipDefs />
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-neutral-100 pt-28 pb-12 sm:pt-32 sm:pb-14">
+      <section className="relative overflow-hidden border-b border-neutral-100 pt-28 pb-12 dark:border-white/10 sm:pt-32 sm:pb-14">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -158,7 +158,7 @@ export default function VynTypesPage() {
           }}
           aria-hidden
         />
-        <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
+        <div className="relative mx-auto w-full max-w-3xl px-6 text-center sm:px-10">
           <motion.span
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -191,7 +191,7 @@ export default function VynTypesPage() {
 
       {/* Cards grid */}
       <section className="py-12 sm:py-16">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 sm:px-6 md:grid-cols-2 md:gap-6 lg:px-8">
+        <div className="grid w-full grid-cols-1 gap-5 px-6 sm:px-10 md:grid-cols-2 md:gap-6 lg:px-16 xl:px-24">
           {TYPE_KEYS.map((key, i) => (
             <VynTypeCard key={key} typeKey={key} index={i} />
           ))}
@@ -200,23 +200,23 @@ export default function VynTypesPage() {
 
       {/* Bottom highlights */}
       <section className="pb-20 sm:pb-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[1.75rem] border border-neutral-200/60 bg-gradient-to-b from-neutral-50 to-neutral-100/60 px-4 py-5 shadow-[0_6px_24px_rgba(15,23,42,0.04)] sm:px-6 sm:py-6 lg:px-4 lg:py-7">
+        <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24">
+          <div className="rounded-[1.75rem] border border-neutral-200/60 bg-gradient-to-b from-neutral-50 to-neutral-100/60 px-4 py-5 shadow-[0_6px_24px_rgba(15,23,42,0.04)] dark:border-white/10 dark:from-white/5 dark:to-white/[0.03] dark:shadow-none sm:px-6 sm:py-6 lg:px-4 lg:py-7">
             <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-y-6 lg:flex lg:items-center lg:gap-0">
               {HIGHLIGHT_KEYS.map(({ id, icon: Icon }, i) => (
                 <li key={id} className="flex items-center lg:flex-1">
                   {i > 0 ? (
                     <span
-                      className="mr-0 hidden h-12 w-px shrink-0 bg-neutral-300/70 lg:block"
+                      className="mr-0 hidden h-12 w-px shrink-0 bg-neutral-300/70 dark:bg-white/15 lg:block"
                       aria-hidden
                     />
                   ) : null}
                   <div className="flex flex-1 items-center gap-3 px-2 lg:justify-center lg:px-3">
-                    <span className="relative inline-flex size-10 shrink-0 sm:size-11 lg:size-10 items-center justify-center rounded-full bg-gradient-to-br from-brand/15 to-white text-brand shadow-[0_2px_10px_rgba(0,91,214,0.12)]">
+                    <span className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand/15 to-white text-brand shadow-[0_2px_10px_var(--mkt-glow)] dark:to-white/5 sm:size-11 lg:size-10">
                       <Icon className="size-[22px]" strokeWidth={1.6} />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-[15px] font-bold leading-tight text-neutral-950">
+                      <p className="text-[15px] font-bold leading-tight text-neutral-950 dark:text-foreground">
                         {t(`vynTypes.highlights.${id}.title`)}
                       </p>
                       <p className="mt-1 text-[13px] leading-snug text-neutral-500">

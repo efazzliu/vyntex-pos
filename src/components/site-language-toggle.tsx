@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, ChevronDown, Globe } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,11 +12,13 @@ import { cn } from "@/lib/utils.ts";
 type SiteLanguageToggleProps = {
   triggerClassName?: string;
   align?: "start" | "center" | "end";
+  variant?: "icon" | "label";
 };
 
 export function SiteLanguageToggle({
   triggerClassName,
   align = "end",
+  variant = "icon",
 }: SiteLanguageToggleProps) {
   const { language, setLanguage } = useSiteLanguage();
 
@@ -28,11 +30,23 @@ export function SiteLanguageToggle({
           aria-label="Change language"
           title={language === "sq" ? "Shqip" : "English"}
           className={cn(
-            "inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors",
+            variant === "label"
+              ? "inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition-colors"
+              : "inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors",
             triggerClassName,
           )}
         >
-          {language === "sq" ? <FlagAL className="h-3.5 w-5" /> : <FlagUS className="h-3.5 w-5" />}
+          {variant === "label" ? (
+            <>
+              <Globe className="size-4" />
+              {language === "sq" ? "SQ" : "EN"}
+              <ChevronDown className="size-3.5 opacity-70" />
+            </>
+          ) : language === "sq" ? (
+            <FlagAL className="h-3.5 w-5" />
+          ) : (
+            <FlagUS className="h-3.5 w-5" />
+          )}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="min-w-[10.5rem]">
