@@ -146,7 +146,7 @@ function HeroLaptop() {
   return (
     <div className="relative mx-auto w-full max-w-[28rem] sm:max-w-[32rem] lg:max-w-[36rem]">
       <img
-        src="/marketing/dashboard-hero-pos.jpg"
+        src="/marketing/dashboard-hero-pos.png"
         alt="VyntexPOS"
         className="mx-auto h-auto w-full object-contain object-right"
         draggable={false}
