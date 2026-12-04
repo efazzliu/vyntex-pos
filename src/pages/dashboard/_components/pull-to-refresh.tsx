@@ -15,8 +15,8 @@ type PullToRefreshProps = {
 };
 
 /**
- * Mobile pull-to-refresh that shows the Vyntex logo instead of the browser spinner.
- * Disables native overscroll refresh on the scroll container.
+ * Mobile pull-to-refresh that shows an animated Vyntex logo instead of the
+ * browser spinner. Disables native overscroll refresh on the scroll container.
  */
 export function PullToRefresh({
   children,
@@ -124,7 +124,10 @@ export function PullToRefresh({
   }, [isMobile, onRefresh]);
 
   const progress = Math.min(1, pull / PULL_THRESHOLD);
+  const armed = !refreshing && progress >= 1;
   const showIndicator = isMobile && (pull > 2 || refreshing);
+  const pullRotate = progress * 220;
+  const pullScale = 0.62 + progress * 0.38;
 
   return (
     <main
@@ -145,32 +148,76 @@ export function PullToRefresh({
           height: refreshing ? PULL_THRESHOLD : Math.max(pull, 0),
           transition: pullingRef.current
             ? undefined
-            : "height 180ms ease-out, opacity 160ms ease-out",
+            : "height 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out",
         }}
       >
         <div
-          className="mt-2.5 flex size-12 items-center justify-center"
+          className="relative mt-2.5 flex size-14 items-center justify-center"
           style={{
-            opacity: refreshing ? 1 : Math.max(0.25, progress),
-            transform: refreshing
-              ? "scale(1)"
-              : `scale(${0.72 + progress * 0.28})`,
-            transition: refreshing
-              ? "transform 200ms ease-out"
-              : pullingRef.current
-                ? undefined
-                : "transform 180ms ease-out, opacity 160ms ease-out",
+            opacity: refreshing ? 1 : Math.max(0.2, progress),
+            transition: pullingRef.current
+              ? undefined
+              : "opacity 180ms ease-out",
           }}
         >
-          <img
-            src={VYNTEX_APP_LOGO_SRC}
-            alt=""
-            className={cn(
-              "size-11 select-none drop-shadow-md",
-              refreshing && "animate-[spin_0.85s_linear_infinite]",
-            )}
-            draggable={false}
+          {/* Soft brand glow that grows with the pull */}
+          <span
+            aria-hidden
+            className="absolute inset-0 rounded-full bg-[#1d5ff0]/15 blur-md"
+            style={{
+              opacity: refreshing ? 0.55 : progress * 0.7,
+              transform: `scale(${0.7 + progress * 0.55})`,
+              transition: pullingRef.current
+                ? undefined
+                : "opacity 180ms ease-out, transform 220ms ease-out",
+            }}
           />
+
+          {/* Expanding ring while refreshing */}
+          {refreshing ? (
+            <>
+              <span
+                aria-hidden
+                className="ptr-logo-ring absolute inset-0 rounded-full border-2 border-[#1d5ff0]/45"
+              />
+              <span
+                aria-hidden
+                className="ptr-logo-ring absolute inset-0 rounded-full border border-[#22c55e]/35"
+                style={{ animationDelay: "0.35s" }}
+              />
+            </>
+          ) : null}
+
+          <div
+            className={cn(
+              "relative flex size-12 items-center justify-center",
+              refreshing && "ptr-logo-spin",
+            )}
+            style={
+              refreshing
+                ? undefined
+                : {
+                    transform: `scale(${pullScale}) rotate(${pullRotate}deg)`,
+                    transition: pullingRef.current
+                      ? undefined
+                      : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  }
+            }
+          >
+            <div
+              className={cn(
+                "flex size-full items-center justify-center",
+                armed && "ptr-logo-armed",
+              )}
+            >
+              <img
+                src={VYNTEX_APP_LOGO_SRC}
+                alt=""
+                className="size-11 select-none drop-shadow-md"
+                draggable={false}
+              />
+            </div>
+          </div>
           <span className="sr-only">{label}</span>
         </div>
       </div>
@@ -183,7 +230,7 @@ export function PullToRefresh({
               : undefined,
           transition: pullingRef.current
             ? undefined
-            : "transform 180ms ease-out",
+            : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
         {children}
