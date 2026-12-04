@@ -10,25 +10,15 @@ import { useUserRole } from "@/hooks/use-user-role.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { cn } from "@/lib/utils.ts";
-import { isPlatformAdminEmail } from "@/lib/platform-admin.ts";
 import SetupForm from "./setup-form.tsx";
 import { DashboardLocaleProvider, useDashboardLocale } from "./dashboard-locale-context.tsx";
 import { useDashboardRestaurant } from "@/hooks/use-dashboard-restaurant.ts";
 import { dashboardTypeLabel } from "@/lib/dashboard-i18n.ts";
-import { SiteLanguageToggle } from "@/components/site-language-toggle.tsx";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu.tsx";
 import {
   LayoutDashboard,
   LogOut,
   Menu,
   ChevronLeft,
-  ChevronDown,
   Mail,
   ShieldAlert,
   ShieldCheck,
@@ -42,18 +32,10 @@ import {
   CircleHelp,
   MessageCircle,
   Activity,
-  House,
-  Moon,
   Settings,
-  Sun,
 } from "lucide-react";
-import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { VYNTEX_APP_LOGO_SRC } from "@/lib/site-constants.ts";
-import {
-  DashboardProfileMenu,
-  profileInitials,
-} from "./dashboard-profile-menu.tsx";
 
 const sidebarGroups = [
   {
@@ -308,87 +290,6 @@ function isLicenseExpired(
   return new Date(licenseExpiry) < new Date();
 }
 
-function DashboardHeaderToolbar({
-  t,
-  profileName,
-  profileTargetPath,
-  onSignOut,
-  isAdmin,
-  emailVerified,
-}: {
-  t: (key: string, vars?: Record<string, string | number>) => string;
-  profileName: string;
-  profileTargetPath: string;
-  onSignOut: () => void;
-  isAdmin?: boolean;
-  emailVerified?: boolean;
-}) {
-  const { resolvedTheme, setTheme } = useTheme();
-  const [themeMounted, setThemeMounted] = useState(false);
-  useEffect(() => setThemeMounted(true), []);
-
-  const initials = profileInitials(profileName);
-  const isDark = themeMounted && resolvedTheme === "dark";
-
-  return (
-    <div
-      className="flex items-center rounded-xl border border-slate-200/90 bg-white/95 p-1 shadow-sm backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0a1220]/80 dark:shadow-[0_8px_32px_-12px_rgba(0,0,0,0.55)]"
-      role="toolbar"
-      aria-label="Dashboard actions"
-    >
-      <SiteLanguageToggle
-        triggerClassName="size-8 rounded-lg border-transparent bg-transparent text-slate-600 shadow-none hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/35 dark:text-sky-200/70 dark:hover:bg-white/[0.05] dark:hover:text-white"
-      />
-
-      <span className="mx-1 h-4 w-px shrink-0 bg-slate-200 dark:bg-white/10" aria-hidden />
-
-      <button
-        type="button"
-        onClick={() => setTheme(isDark ? "light" : "dark")}
-        aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-        title={isDark ? "Light mode" : "Dark mode"}
-        className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/35 dark:text-sky-200/70 dark:hover:bg-white/[0.05] dark:hover:text-white"
-      >
-        {isDark ? <Sun className="size-3.5" strokeWidth={2} /> : <Moon className="size-3.5" strokeWidth={2} />}
-      </button>
-
-      <span className="mx-1 h-4 w-px shrink-0 bg-slate-200 dark:bg-white/10" aria-hidden />
-
-      <Link
-        to="/"
-        className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-sky-200/65 dark:hover:bg-white/[0.05] dark:hover:text-white"
-        title={t("header.back_website")}
-      >
-        <House className="size-3.5 shrink-0" strokeWidth={2} />
-        <span className="hidden sm:inline">{t("nav.website")}</span>
-      </Link>
-
-      <span className="mx-1 h-4 w-px shrink-0 bg-slate-200 dark:bg-white/10" aria-hidden />
-
-      <DashboardProfileMenu
-        profileName={profileName}
-        profileTargetPath={profileTargetPath}
-        isAdmin={isAdmin}
-        emailVerified={emailVerified}
-        notificationCount={3}
-        onSignOut={onSignOut}
-        trigger={
-          <button
-            type="button"
-            className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white py-1 pl-1 pr-1.5 text-left shadow-sm transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/35 dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.07]"
-            aria-label={t("nav.profile_aria")}
-          >
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#dbeafe] text-[11px] font-bold tracking-wide text-[#1d4ed8] dark:bg-sky-500/20 dark:text-sky-100">
-              {initials}
-            </span>
-            <ChevronDown className="size-3.5 shrink-0 text-slate-400 dark:text-slate-500" strokeWidth={2} />
-          </button>
-        }
-      />
-    </div>
-  );
-}
-
 function DashboardShell({
   children,
   sidebarCollapsed,
@@ -398,10 +299,6 @@ function DashboardShell({
   vynType,
   licenseActive,
   isAdmin,
-  profileName,
-  profileTargetPath,
-  onSignOut,
-  emailVerified,
   expiredBanner,
 }: {
   children: ReactNode;
@@ -412,10 +309,6 @@ function DashboardShell({
   vynType?: string;
   licenseActive?: boolean;
   isAdmin?: boolean;
-  profileName: string;
-  profileTargetPath: string;
-  onSignOut: () => void;
-  emailVerified?: boolean;
   expiredBanner?: ReactNode;
 }) {
   const { t } = useDashboardLocale();
@@ -455,20 +348,8 @@ function DashboardShell({
       ) : null}
 
       <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-40 hidden justify-end px-3 pt-2.5 sm:px-5 md:flex">
-          <div className="pointer-events-auto">
-            <DashboardHeaderToolbar
-              t={t}
-              profileName={profileName}
-              profileTargetPath={profileTargetPath}
-              onSignOut={onSignOut}
-              isAdmin={isAdmin}
-              emailVerified={emailVerified}
-            />
-          </div>
-        </div>
-
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-40 flex justify-between px-2 pt-2.5 md:hidden">
+        {/* Mobile only: menu + brand. Language / theme / profile live in overview & Settings. */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-40 flex px-2 pt-2.5 md:hidden">
           <div className="pointer-events-auto flex items-center gap-0.5">
             <button
               type="button"
@@ -486,16 +367,6 @@ function DashboardShell({
             >
               <img src={VYNTEX_APP_LOGO_SRC} alt="" className="h-7 w-7 rounded-lg" />
             </Link>
-          </div>
-          <div className="pointer-events-auto">
-            <DashboardHeaderToolbar
-              t={t}
-              profileName={profileName}
-              profileTargetPath={profileTargetPath}
-              onSignOut={onSignOut}
-              isAdmin={isAdmin}
-              emailVerified={emailVerified}
-            />
           </div>
         </div>
 
@@ -689,20 +560,6 @@ function DashboardContent() {
           onMobileOpenChange={setMobileOpen}
           licenseActive
           isAdmin={isAdmin}
-          emailVerified={hasVerifiedEmail}
-          profileName={user?.name?.trim() || user?.email || "Profile"}
-          profileTargetPath={
-            isAdmin || isPlatformAdminEmail(user?.email)
-              ? "/admin"
-              : "/dashboard/settings"
-          }
-          onSignOut={() => {
-            void (async () => {
-              clearDashboardRestaurantId();
-              await supabase.auth.signOut();
-              navigate("/login", { replace: true });
-            })();
-          }}
         >
           <SetupForm />
         </DashboardShell>
@@ -717,20 +574,6 @@ function DashboardContent() {
         onMobileOpenChange={setMobileOpen}
         licenseActive
         isAdmin={isAdmin}
-        emailVerified={hasVerifiedEmail}
-        profileName={user?.name?.trim() || user?.email || "Profile"}
-        profileTargetPath={
-          isAdmin || isPlatformAdminEmail(user?.email)
-            ? "/admin"
-            : "/dashboard/settings"
-        }
-        onSignOut={() => {
-          void (async () => {
-            clearDashboardRestaurantId();
-            await supabase.auth.signOut();
-            navigate("/login", { replace: true });
-          })();
-        }}
       >
         <Outlet />
       </DashboardShell>
@@ -741,15 +584,6 @@ function DashboardContent() {
     restaurant.licenseStatus,
     restaurant.licenseExpiry
   );
-  const profileName = user?.name?.trim() || user?.email || "Profile";
-  const profileTargetPath =
-    isAdmin || isPlatformAdminEmail(user?.email) ? "/admin" : "/dashboard/settings";
-
-  const handleHeaderSignOut = async () => {
-    clearDashboardRestaurantId();
-    await supabase.auth.signOut();
-    navigate("/login", { replace: true });
-  };
 
   return (
     <DashboardShell
@@ -760,10 +594,6 @@ function DashboardContent() {
       vynType={restaurant.type}
       licenseActive={!expired}
       isAdmin={isAdmin}
-      emailVerified={hasVerifiedEmail}
-      profileName={profileName}
-      profileTargetPath={profileTargetPath}
-      onSignOut={() => void handleHeaderSignOut()}
     >
       <Outlet />
     </DashboardShell>
