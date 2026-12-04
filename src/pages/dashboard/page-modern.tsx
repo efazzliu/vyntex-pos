@@ -141,38 +141,16 @@ function HeroWaves() {
   );
 }
 
-/** 3D silver laptop — three-quarter angle, solid blue screen + white V (mockup). */
+/** Laptop photo from the dashboard mockup (replaces CSS monitor). */
 function HeroLaptop() {
   return (
-    <div className="relative mx-auto w-full max-w-[27rem]">
-      <div
-        className="relative mx-auto w-[90%]"
-        style={{ perspective: "1200px" }}
-      >
-        <div
-          className="origin-bottom"
-          style={{ transform: "rotateX(10deg) rotateY(-26deg) rotateZ(2deg)" }}
-        >
-          {/* Lid / screen bezel */}
-          <div className="overflow-hidden rounded-[0.85rem] border border-slate-400/50 bg-gradient-to-b from-slate-200 via-slate-300 to-slate-400 p-[7px] shadow-[0_30px_60px_-24px_rgba(15,23,42,0.55)]">
-            <div className="overflow-hidden rounded-[0.55rem] bg-[#1d5ff0]">
-              <div className="flex min-h-[9.5rem] flex-col items-center justify-center bg-gradient-to-br from-[#1d5ff0] via-[#2563eb] to-[#0ea5e9] px-6 py-10 sm:min-h-[11rem] sm:py-11">
-                <span className="select-none text-[3.25rem] font-black leading-none tracking-tight text-white sm:text-[3.75rem]">
-                  V
-                </span>
-                <p className="mt-2 text-base font-semibold tracking-tight text-white sm:text-lg">
-                  VyntexPOS
-                </p>
-              </div>
-            </div>
-          </div>
-          {/* Base / keyboard deck */}
-          <div className="relative mx-auto -mt-px h-3.5 w-[108%] rounded-b-[0.65rem] bg-gradient-to-b from-slate-200 via-slate-300 to-slate-400 shadow-[0_12px_24px_-10px_rgba(15,23,42,0.5)]">
-            <div className="absolute inset-x-[28%] top-0 h-1 rounded-b-md bg-slate-400/50" />
-          </div>
-          <div className="mx-auto h-1.5 w-[42%] rounded-b-md bg-slate-400/80" />
-        </div>
-      </div>
+    <div className="relative mx-auto w-full max-w-[36rem] lg:max-w-[40rem]">
+      <img
+        src="/marketing/dashboard-hero-laptop.png"
+        alt="VyntexPOS"
+        className="mx-auto h-auto w-full object-contain [mask-image:radial-gradient(ellipse_85%_90%_at_60%_50%,#000_55%,transparent_100%)]"
+        draggable={false}
+      />
     </div>
   );
 }
@@ -403,10 +381,10 @@ export default function DashboardOverviewModern() {
           </div>
         </div>
 
-        {/* Hero — open header (no card): soft waves + copy + laptop */}
+        {/* Hero — open header (no card): copy + mockup laptop photo */}
         <section className="relative mb-6 min-h-[14rem] overflow-visible sm:min-h-[16rem]">
           <HeroWaves />
-          <div className="relative grid gap-6 py-3 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-4 lg:py-6">
+          <div className="relative grid gap-4 py-3 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-2 lg:py-5">
             <div className="flex flex-col justify-center">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1d5ff0]/90">
                 {t("overview.welcome_eyebrow")}
@@ -429,7 +407,7 @@ export default function DashboardOverviewModern() {
                 </Button>
               ) : null}
             </div>
-            <div className="flex min-h-[12rem] items-center justify-center py-2 lg:min-h-[14rem] lg:justify-end lg:pr-2">
+            <div className="flex items-center justify-center py-2 lg:justify-end lg:pr-1">
               <HeroLaptop />
             </div>
           </div>
