@@ -50,6 +50,10 @@ import {
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { VYNTEX_APP_LOGO_SRC } from "@/lib/site-constants.ts";
+import {
+  DashboardProfileMenu,
+  profileInitials,
+} from "./dashboard-profile-menu.tsx";
 
 const sidebarGroups = [
   {
@@ -304,34 +308,26 @@ function isLicenseExpired(
   return new Date(licenseExpiry) < new Date();
 }
 
-function profileShortLabel(name: string): string {
-  const trimmed = name.trim();
-  if (!trimmed) return "Account";
-  if (trimmed.includes("@")) {
-    const local = trimmed.split("@")[0] ?? trimmed;
-    return local.length > 18 ? `${local.slice(0, 16)}…` : local;
-  }
-  const first = trimmed.split(/\s+/)[0];
-  return first.length > 18 ? `${first.slice(0, 16)}…` : first;
-}
-
 function DashboardHeaderToolbar({
   t,
   profileName,
   profileTargetPath,
   onSignOut,
+  isAdmin,
+  emailVerified,
 }: {
   t: (key: string, vars?: Record<string, string | number>) => string;
   profileName: string;
   profileTargetPath: string;
   onSignOut: () => void;
+  isAdmin?: boolean;
+  emailVerified?: boolean;
 }) {
   const { resolvedTheme, setTheme } = useTheme();
   const [themeMounted, setThemeMounted] = useState(false);
   useEffect(() => setThemeMounted(true), []);
 
-  const profileInitial = profileName.charAt(0).toUpperCase();
-  const shortName = profileShortLabel(profileName);
+  const initials = profileInitials(profileName);
   const isDark = themeMounted && resolvedTheme === "dark";
 
   return (
@@ -369,43 +365,26 @@ function DashboardHeaderToolbar({
 
       <span className="mx-1 h-4 w-px shrink-0 bg-slate-200 dark:bg-white/10" aria-hidden />
 
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+      <DashboardProfileMenu
+        profileName={profileName}
+        profileTargetPath={profileTargetPath}
+        isAdmin={isAdmin}
+        emailVerified={emailVerified}
+        notificationCount={3}
+        onSignOut={onSignOut}
+        trigger={
           <button
             type="button"
-            className="flex max-w-[11rem] items-center gap-1.5 rounded-lg py-1 pl-1 pr-1.5 text-left transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/35 dark:hover:bg-white/[0.05] sm:max-w-[13rem] sm:pr-2"
+            className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white py-1 pl-1 pr-1.5 text-left shadow-sm transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/35 dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.07]"
             aria-label={t("nav.profile_aria")}
           >
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-sky-100 text-xs font-semibold text-sky-800 ring-1 ring-inset ring-sky-200 dark:bg-sky-500/15 dark:text-sky-50 dark:ring-sky-400/25">
-              {profileInitial}
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#dbeafe] text-[11px] font-bold tracking-wide text-[#1d4ed8] dark:bg-sky-500/20 dark:text-sky-100">
+              {initials}
             </span>
-            <span className="hidden truncate text-xs font-medium text-slate-700 sm:block dark:text-slate-200">
-              {shortName}
-            </span>
-            <ChevronDown className="hidden size-3.5 shrink-0 text-slate-400 sm:block dark:text-slate-500" strokeWidth={2} />
+            <ChevronDown className="size-3.5 shrink-0 text-slate-400 dark:text-slate-500" strokeWidth={2} />
           </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-52">
-          <div className="px-2 py-2">
-            <p className="truncate text-sm font-medium text-foreground">{profileName}</p>
-          </div>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <Link to={profileTargetPath} className="cursor-pointer">
-              <Settings className="size-4" />
-              {t("nav.settings")}
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            variant="destructive"
-            className="cursor-pointer"
-            onClick={() => void onSignOut()}
-          >
-            <LogOut className="size-4" />
-            {t("nav.sign_out")}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+        }
+      />
     </div>
   );
 }
@@ -422,6 +401,7 @@ function DashboardShell({
   profileName,
   profileTargetPath,
   onSignOut,
+  emailVerified,
   expiredBanner,
 }: {
   children: ReactNode;
@@ -435,6 +415,7 @@ function DashboardShell({
   profileName: string;
   profileTargetPath: string;
   onSignOut: () => void;
+  emailVerified?: boolean;
   expiredBanner?: ReactNode;
 }) {
   const { t } = useDashboardLocale();
@@ -481,6 +462,8 @@ function DashboardShell({
               profileName={profileName}
               profileTargetPath={profileTargetPath}
               onSignOut={onSignOut}
+              isAdmin={isAdmin}
+              emailVerified={emailVerified}
             />
           </div>
         </div>
@@ -510,6 +493,8 @@ function DashboardShell({
               profileName={profileName}
               profileTargetPath={profileTargetPath}
               onSignOut={onSignOut}
+              isAdmin={isAdmin}
+              emailVerified={emailVerified}
             />
           </div>
         </div>
@@ -704,6 +689,7 @@ function DashboardContent() {
           onMobileOpenChange={setMobileOpen}
           licenseActive
           isAdmin={isAdmin}
+          emailVerified={hasVerifiedEmail}
           profileName={user?.name?.trim() || user?.email || "Profile"}
           profileTargetPath={
             isAdmin || isPlatformAdminEmail(user?.email)
@@ -731,6 +717,7 @@ function DashboardContent() {
         onMobileOpenChange={setMobileOpen}
         licenseActive
         isAdmin={isAdmin}
+        emailVerified={hasVerifiedEmail}
         profileName={user?.name?.trim() || user?.email || "Profile"}
         profileTargetPath={
           isAdmin || isPlatformAdminEmail(user?.email)
@@ -773,6 +760,7 @@ function DashboardContent() {
       vynType={restaurant.type}
       licenseActive={!expired}
       isAdmin={isAdmin}
+      emailVerified={hasVerifiedEmail}
       profileName={profileName}
       profileTargetPath={profileTargetPath}
       onSignOut={() => void handleHeaderSignOut()}

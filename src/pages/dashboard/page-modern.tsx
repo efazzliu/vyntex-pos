@@ -1,15 +1,22 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { cn } from "@/lib/utils.ts";
 import {
+  clearDashboardRestaurantId,
   setDashboardRestaurantId,
   useDashboardRestaurant,
 } from "@/hooks/use-dashboard-restaurant.ts";
 import { useDashboardLocale } from "@/pages/dashboard/_components/dashboard-locale-context.tsx";
+import {
+  DashboardProfileMenu,
+  profileInitials,
+} from "@/pages/dashboard/_components/dashboard-profile-menu.tsx";
 import { dashboardDateLocale } from "@/lib/dashboard-i18n.ts";
+import { isAuthEmailVerified } from "@/lib/auth-email-verified.ts";
+import { supabase } from "@/lib/supabase.ts";
 import {
   fetchDashboardAccountOverview,
   fetchDashboardRecentActivity,
@@ -18,6 +25,7 @@ import {
 } from "@/lib/dashboard-overview-data.ts";
 import { fetchAllRestaurantsOwnedBySession } from "@/lib/supabase-pos/phone-pos-session.ts";
 import { useUserRole } from "@/hooks/use-user-role.ts";
+import { usePlatformAdmin } from "@/hooks/use-platform-admin.ts";
 import {
   triggerInstallerDownload,
   windowsInstallerArm64Href,
@@ -75,15 +83,6 @@ function formatDateTime(iso: string, locale: string) {
 function daysUntil(iso: string) {
   const diff = new Date(iso).getTime() - Date.now();
   return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
-}
-
-function initialsFromName(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return "AD";
-  return parts
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? "")
-    .join("");
 }
 
 const shell = "w-full min-w-0 px-4 pb-12 pt-16 sm:px-6 md:px-8 lg:px-10";
@@ -226,8 +225,10 @@ function StatCard({
 }
 
 export default function DashboardOverviewModern() {
+  const navigate = useNavigate();
   const { restaurant, refresh } = useDashboardRestaurant();
-  const { user } = useUserRole();
+  const { user, isAdmin } = useUserRole();
+  const { session } = usePlatformAdmin();
   const { t, lang } = useDashboardLocale();
   const [installTab, setInstallTab] = useState<"windows" | "mac" | "android">("windows");
   const [activity, setActivity] = useState<DashboardActivityItem[]>([]);
@@ -243,10 +244,11 @@ export default function DashboardOverviewModern() {
   const installerUrlArm64 = windowsInstallerArm64Href(versionLabel);
   const dateLocale = dashboardDateLocale(lang);
   const displayName = user?.name?.trim() || user?.email || t("overview.welcome_user");
-  const initials = initialsFromName(displayName);
+  const initials = profileInitials(displayName);
   const activeVenueName = restaurant?.name ?? t("overview.no_venue_yet");
   const licenseActive = restaurant?.licenseStatus === "active";
   const daysLeft = restaurant?.licenseExpiry ? daysUntil(restaurant.licenseExpiry) : null;
+  const profileTargetPath = isAdmin ? "/admin" : "/dashboard/settings";
 
   useEffect(() => {
     let cancelled = false;
@@ -360,24 +362,40 @@ export default function DashboardOverviewModern() {
                 {t("overview.search_shortcut")}
               </kbd>
             </label>
-            <button
-              type="button"
+            <Link
+              to="/dashboard/settings?tab=notifications"
               className="relative flex size-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 bg-white text-slate-500 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.4)]"
               aria-label={t("overview.notifications")}
             >
               <Bell className="size-4" />
               <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-[#1d5ff0] ring-2 ring-white" />
-            </button>
-            <Link
-              to="/dashboard/settings"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white py-1.5 pl-1.5 pr-2.5 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.4)]"
-              aria-label={t("nav.profile_aria")}
-            >
-              <span className="flex size-8 items-center justify-center rounded-full bg-[#1d5ff0] text-xs font-bold text-white">
-                {initials}
-              </span>
-              <ChevronDown className="size-3.5 text-slate-400" />
             </Link>
+            <DashboardProfileMenu
+              profileName={displayName}
+              profileTargetPath={profileTargetPath}
+              isAdmin={isAdmin}
+              emailVerified={isAuthEmailVerified(session?.user)}
+              notificationCount={3}
+              onSignOut={() => {
+                void (async () => {
+                  clearDashboardRestaurantId();
+                  await supabase.auth.signOut();
+                  navigate("/login", { replace: true });
+                })();
+              }}
+              trigger={
+                <button
+                  type="button"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white py-1.5 pl-1.5 pr-2.5 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.4)]"
+                  aria-label={t("nav.profile_aria")}
+                >
+                  <span className="flex size-8 items-center justify-center rounded-full bg-[#dbeafe] text-xs font-bold tracking-wide text-[#1d4ed8]">
+                    {initials}
+                  </span>
+                  <ChevronDown className="size-3.5 text-slate-400" />
+                </button>
+              }
+            />
           </div>
         </div>
 
