@@ -41,6 +41,118 @@ export type DashboardMonthlyOverview = {
   points: number[];
 };
 
+export type DashboardVenueSummary = {
+  products: number;
+  staff: number;
+  tables: number;
+  printers: number;
+};
+
+export type DashboardAccountVenue = {
+  id: string;
+  name: string;
+  active: boolean;
+};
+
+export type DashboardAccountOverview = {
+  venues: DashboardAccountVenue[];
+  venueCount: number;
+  activeVenueCount: number;
+  deviceCount: number;
+  maxDevices: number;
+  staffCount: number;
+  productCount: number;
+};
+
+export async function fetchDashboardVenueSummary(
+  restaurantId: string,
+): Promise<DashboardVenueSummary> {
+  const [products, staff, tables, printers] = await Promise.all([
+    supabase
+      .from("menu_items")
+      .select("id", { count: "exact", head: true })
+      .eq("restaurant_id", restaurantId),
+    supabase
+      .from("staff")
+      .select("id", { count: "exact", head: true })
+      .eq("restaurant_id", restaurantId),
+    supabase
+      .from("pos_floor_tables")
+      .select("id", { count: "exact", head: true })
+      .eq("restaurant_id", restaurantId),
+    supabase
+      .from("pos_printers")
+      .select("id", { count: "exact", head: true })
+      .eq("restaurant_id", restaurantId),
+  ]);
+
+  return {
+    products: products.count ?? 0,
+    staff: staff.count ?? 0,
+    tables: tables.count ?? 0,
+    printers: printers.count ?? 0,
+  };
+}
+
+export async function fetchDashboardAccountOverview(
+  venues: Array<{
+    id: string;
+    name: string;
+    license_status: string | null;
+    device_id: string | null;
+    registered_devices: unknown;
+    max_terminals: number | null;
+    plan: string | null;
+  }>,
+): Promise<DashboardAccountOverview> {
+  const mapped: DashboardAccountVenue[] = venues.map((v) => ({
+    id: v.id,
+    name: v.name,
+    active: (v.license_status ?? "").toLowerCase() === "active",
+  }));
+
+  let deviceCount = 0;
+  let maxDevices = 0;
+  for (const v of venues) {
+    deviceCount += parseRegisteredDeviceIds(v.registered_devices, v.device_id).length;
+    maxDevices += maxEffectiveTerminalsForLicense(v.plan ?? "starter", v.max_terminals);
+  }
+
+  const ids = venues.map((v) => v.id).filter(Boolean);
+  if (ids.length === 0) {
+    return {
+      venues: mapped,
+      venueCount: 0,
+      activeVenueCount: 0,
+      deviceCount: 0,
+      maxDevices: 0,
+      staffCount: 0,
+      productCount: 0,
+    };
+  }
+
+  const [staff, products] = await Promise.all([
+    supabase
+      .from("staff")
+      .select("id", { count: "exact", head: true })
+      .in("restaurant_id", ids),
+    supabase
+      .from("menu_items")
+      .select("id", { count: "exact", head: true })
+      .in("restaurant_id", ids),
+  ]);
+
+  return {
+    venues: mapped,
+    venueCount: mapped.length,
+    activeVenueCount: mapped.filter((v) => v.active).length,
+    deviceCount,
+    maxDevices,
+    staffCount: staff.count ?? 0,
+    productCount: products.count ?? 0,
+  };
+}
+
 export async function fetchDashboardSetupProgress(
   restaurantId: string,
   opts: {
