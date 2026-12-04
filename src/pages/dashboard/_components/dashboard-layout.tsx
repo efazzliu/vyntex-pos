@@ -514,7 +514,7 @@ function DashboardShell({
           </div>
         </div>
 
-        <main className="relative min-h-0 min-w-0 w-full flex-1 overflow-y-auto bg-transparent">
+        <main className="relative min-h-0 min-w-0 w-full max-w-full flex-1 overflow-x-hidden overflow-y-auto bg-transparent">
           {expiredBanner}
           {children}
         </main>

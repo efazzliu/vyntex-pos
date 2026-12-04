@@ -95,7 +95,7 @@ const card =
 function HeroWaves() {
   return (
     <svg
-      className="pointer-events-none absolute -inset-x-8 -top-4 bottom-0 h-[118%] w-[calc(100%+4rem)]"
+      className="pointer-events-none absolute inset-0 h-full w-full"
       viewBox="0 0 1200 360"
       preserveAspectRatio="none"
       fill="none"
@@ -327,18 +327,18 @@ export default function DashboardOverviewModern() {
   }
 
   return (
-    <div data-dashboard-overview className="min-h-full w-full bg-[#f6f8fc] text-slate-900">
-      <div className={shell}>
+    <div data-dashboard-overview className="min-h-full w-full max-w-full overflow-x-hidden bg-[#f6f8fc] text-slate-900">
+      <div className={cn(shell, "max-w-full")}>
         {/* Top bar */}
-        <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-2.5">
+        <div className="mb-6 flex max-w-full flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
             <button
               type="button"
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.45)]"
+              className="inline-flex max-w-full min-w-0 items-center gap-2 rounded-2xl border border-slate-200/80 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.45)]"
             >
-              <Home className="size-4 text-[#1d5ff0]" strokeWidth={1.8} />
-              <span className="max-w-[12rem] truncate">{activeVenueName}</span>
-              <ChevronDown className="size-4 text-slate-400" />
+              <Home className="size-4 shrink-0 text-[#1d5ff0]" strokeWidth={1.8} />
+              <span className="min-w-0 max-w-[9rem] truncate sm:max-w-[12rem]">{activeVenueName}</span>
+              <ChevronDown className="size-4 shrink-0 text-slate-400" />
             </button>
             {licenseActive ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
@@ -348,13 +348,13 @@ export default function DashboardOverviewModern() {
             ) : null}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 max-w-full items-center gap-2">
             <label className="relative min-w-0 flex-1 lg:w-[22rem] lg:flex-none">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="search"
                 placeholder={t("overview.search_placeholder")}
-                className="h-11 w-full rounded-2xl border border-slate-200/80 bg-white pl-10 pr-14 text-sm text-slate-700 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.4)] outline-none transition focus:border-[#1d5ff0]/40 focus:ring-4 focus:ring-[#1d5ff0]/10"
+                className="h-11 w-full min-w-0 rounded-2xl border border-slate-200/80 bg-white pl-10 pr-14 text-sm text-slate-700 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.4)] outline-none transition focus:border-[#1d5ff0]/40 focus:ring-4 focus:ring-[#1d5ff0]/10"
               />
               <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-400 sm:inline">
                 {t("overview.search_shortcut")}
@@ -370,7 +370,7 @@ export default function DashboardOverviewModern() {
             </button>
             <Link
               to="/dashboard/settings"
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white py-1.5 pl-1.5 pr-2.5 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.4)]"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white py-1.5 pl-1.5 pr-2.5 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.4)]"
               aria-label={t("nav.profile_aria")}
             >
               <span className="flex size-8 items-center justify-center rounded-full bg-[#1d5ff0] text-xs font-bold text-white">
@@ -382,18 +382,18 @@ export default function DashboardOverviewModern() {
         </div>
 
         {/* Hero — open header (no card): copy + POS terminal photo */}
-        <section className="relative mb-6 min-h-[16rem] overflow-visible sm:min-h-[18rem]">
+        <section className="relative mb-6 min-h-[16rem] max-w-full overflow-hidden sm:min-h-[18rem]">
           <HeroWaves />
-          <div className="relative grid gap-4 py-3 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-4 lg:py-5">
-            <div className="flex flex-col justify-center">
+          <div className="relative grid max-w-full gap-4 py-3 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-4 lg:py-5">
+            <div className="flex min-w-0 flex-col justify-center">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1d5ff0]/90">
                 {t("overview.welcome_eyebrow")}
               </p>
-              <h1 className="mt-3 max-w-xl text-3xl font-bold tracking-tight text-slate-900 sm:text-[2.55rem] sm:leading-[1.12]">
+              <h1 className="mt-3 max-w-full text-3xl font-bold tracking-tight text-slate-900 break-words sm:text-[2.55rem] sm:leading-[1.12]">
                 {t("overview.dashboard_heading")}{" "}
                 <span className="text-[#1d5ff0]">{t("overview.dashboard_heading_accent")}</span>
               </h1>
-              <p className="mt-4 max-w-lg text-sm leading-relaxed text-slate-500 sm:text-[15px]">
+              <p className="mt-4 max-w-full text-sm leading-relaxed text-slate-500 sm:max-w-lg sm:text-[15px]">
                 {t("overview.welcome_hero_subtitle")}
               </p>
               {!restaurant ? (
