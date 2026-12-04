@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button.tsx";
@@ -15,9 +15,11 @@ import {
   fetchDashboardMonthlyOverview,
   fetchDashboardRecentActivity,
   fetchDashboardSetupProgress,
+  fetchDashboardVenueSummary,
   type DashboardActivityItem,
   type DashboardMonthlyOverview,
   type DashboardSetupProgress,
+  type DashboardVenueSummary,
 } from "@/lib/dashboard-overview-data.ts";
 import { useUserRole } from "@/hooks/use-user-role.ts";
 import {
@@ -35,26 +37,27 @@ import type { LucideIcon } from "lucide-react";
 import {
   ArrowRight,
   Bell,
-  BellRing,
   Calendar,
-  Check,
   CheckCircle2,
+  ChevronDown,
   Circle,
-  Copy,
   Download,
   HardDriveDownload,
-  KeyRound,
+  Home,
   Layers,
   MapPin,
   Monitor,
+  Package,
   PackageCheck,
   Plus,
+  Printer,
   RefreshCw,
   Search,
   Shield,
   Smartphone,
   Timer,
-  TrendingUp,
+  Users,
+  UtensilsCrossed,
 } from "lucide-react";
 
 function formatDate(iso: string, locale: string) {
@@ -81,14 +84,10 @@ function daysUntil(iso: string) {
   return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
 }
 
-const shell =
-  "w-full min-w-0 px-4 pb-10 pt-16 sm:px-5 md:px-6 lg:px-7";
+const shell = "w-full min-w-0 px-4 pb-12 pt-16 sm:px-6 md:px-8 lg:px-10";
 
 const card =
-  "rounded-2xl border border-slate-200/90 bg-white shadow-sm";
-
-const cardHover =
-  "transition-shadow duration-200 hover:shadow-md";
+  "rounded-[1.35rem] border border-slate-200/70 bg-white shadow-[0_10px_40px_-28px_rgba(15,23,42,0.35)]";
 
 const SETUP_STEP_KEYS = [
   "setup.install",
@@ -99,78 +98,124 @@ const SETUP_STEP_KEYS = [
 ] as const;
 
 const EMPTY_SETUP_STEP_KEYS = [
-  "overview.setup_step_activate",
   "overview.setup_step_install",
+  "overview.setup_step_activate",
   "overview.setup_step_printer",
   "overview.setup_step_tables",
   "overview.setup_step_products",
 ] as const;
 
-function StatPill({
+function PremiumStatCard({
   label,
   value,
   subtitle,
   icon: Icon,
+  badge,
+  progress,
   warn,
 }: {
   label: string;
   value: string;
   subtitle?: string;
   icon: LucideIcon;
+  badge?: { label: string; tone: "success" | "info" };
+  progress?: number;
   warn?: boolean;
 }) {
   return (
     <div
       className={cn(
         card,
-        "flex min-h-[92px] items-center gap-3 px-4 py-3.5",
-        warn && "border-amber-200 bg-amber-50/80",
+        "flex min-h-[104px] flex-col justify-between gap-3 p-4",
+        warn && "border-amber-200/80 bg-amber-50/40",
       )}
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-        <Icon className="size-5" strokeWidth={1.5} />
-      </span>
-      <div className="min-w-0">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-          {label}
-        </p>
-        <p className="truncate text-base font-semibold text-slate-900">{value}</p>
-        {subtitle ? (
-          <p className="mt-0.5 truncate text-[10px] text-slate-400">{subtitle}</p>
-        ) : null}
+      <div className="flex items-start gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#eef4ff] text-[#1d5ff0]">
+          <Icon className="size-5" strokeWidth={1.6} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+            {label}
+          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <p className="truncate text-lg font-semibold tracking-tight text-slate-900">
+              {value}
+            </p>
+            {badge ? (
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                  badge.tone === "success"
+                    ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80"
+                    : "bg-sky-50 text-sky-700 ring-1 ring-sky-200/80",
+                )}
+              >
+                <span
+                  className={cn(
+                    "size-1.5 rounded-full",
+                    badge.tone === "success" ? "bg-emerald-500" : "bg-sky-500",
+                  )}
+                />
+                {badge.label}
+              </span>
+            ) : null}
+          </div>
+          {subtitle ? (
+            <p className="mt-0.5 truncate text-[11px] text-slate-400">{subtitle}</p>
+          ) : null}
+        </div>
       </div>
+      {typeof progress === "number" ? (
+        <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-[#1d5ff0] to-[#38bdf8]"
+            style={{ width: `${Math.max(0, Math.min(100, progress))}%` }}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }
 
-function SalesSparkline({
+function SoftAreaChart({
   points,
   ariaLabel,
 }: {
   points: number[];
   ariaLabel: string;
 }) {
-  const width = 560;
-  const height = 118;
-  const max = Math.max(...points, 1);
-  const coordinates = points.map((value, index) => {
-    const x = points.length <= 1 ? 0 : (index / (points.length - 1)) * width;
-    const y = height - (value / max) * (height - 16) - 8;
-    return `${x},${y}`;
+  const width = 640;
+  const height = 160;
+  const series = points.length ? points : [0];
+  const max = Math.max(...series, 1);
+  const coords = series.map((value, index) => {
+    const x = series.length <= 1 ? 0 : (index / (series.length - 1)) * width;
+    const y = height - (value / max) * (height - 24) - 12;
+    return { x, y };
   });
+  const line = coords.map((p) => `${p.x},${p.y}`).join(" ");
+  const area = `0,${height} ${line} ${width},${height}`;
 
   return (
-    <div className="relative mt-4 h-[126px] overflow-hidden rounded-lg bg-[linear-gradient(to_bottom,transparent_24%,#e2e8f0_25%,transparent_26%,transparent_49%,#e2e8f0_50%,transparent_51%,transparent_74%,#e2e8f0_75%,transparent_76%)]">
+    <div className="relative mt-5 h-[168px] overflow-hidden rounded-2xl bg-gradient-to-b from-[#f4f8ff] to-white">
       <svg
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="none"
-        className="absolute inset-0 h-full w-full overflow-visible"
+        className="absolute inset-0 h-full w-full"
         aria-label={ariaLabel}
       >
+        <defs>
+          <linearGradient id="premiumAreaFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1d5ff0" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#1d5ff0" stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
+        <polygon points={area} fill="url(#premiumAreaFill)" />
         <polyline
-          points={coordinates.join(" ")}
+          points={line}
           fill="none"
-          stroke="#1787f7"
+          stroke="#1d5ff0"
           strokeWidth="3"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -180,11 +225,67 @@ function SalesSparkline({
   );
 }
 
+function TopBar({
+  venueName,
+  venueActive,
+  venueActiveLabel,
+  searchPlaceholder,
+  shortcutLabel,
+}: {
+  venueName: string;
+  venueActive: boolean;
+  venueActiveLabel: string;
+  searchPlaceholder: string;
+  shortcutLabel: string;
+}) {
+  return (
+    <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.45)]"
+        >
+          <Home className="size-4 text-[#1d5ff0]" strokeWidth={1.8} />
+          <span className="max-w-[12rem] truncate">{venueName}</span>
+          <ChevronDown className="size-4 text-slate-400" />
+        </button>
+        {venueActive ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
+            <span className="size-1.5 rounded-full bg-emerald-500" />
+            {venueActiveLabel}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="flex items-center gap-2">
+        <label className="relative min-w-0 flex-1 lg:w-[22rem] lg:flex-none">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            placeholder={searchPlaceholder}
+            className="h-11 w-full rounded-2xl border border-slate-200/80 bg-white pl-10 pr-14 text-sm text-slate-700 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.4)] outline-none transition focus:border-[#1d5ff0]/40 focus:ring-4 focus:ring-[#1d5ff0]/10"
+          />
+          <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-400 sm:inline">
+            {shortcutLabel}
+          </kbd>
+        </label>
+        <button
+          type="button"
+          className="relative flex size-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 bg-white text-slate-500 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.4)]"
+          aria-label="Notifications"
+        >
+          <Bell className="size-4" />
+          <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-[#1d5ff0] ring-2 ring-white" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function DashboardOverviewModern() {
   const { restaurant } = useDashboardRestaurant();
   const { user } = useUserRole();
   const { t, lang } = useDashboardLocale();
-  const [copied, setCopied] = useState(false);
   const [installTab, setInstallTab] = useState<"windows" | "mac" | "android">("windows");
   const [setup, setSetup] = useState<DashboardSetupProgress | null>(null);
   const [activity, setActivity] = useState<DashboardActivityItem[]>([]);
@@ -193,6 +294,12 @@ export default function DashboardOverviewModern() {
     orders: 0,
     averageOrder: 0,
     points: [],
+  });
+  const [summary, setSummary] = useState<DashboardVenueSummary>({
+    products: 0,
+    staff: 0,
+    tables: 0,
+    printers: 0,
   });
   const live = useLiveBuildMeta();
   const versionLabel = live?.appVersion ?? APP_VERSION_LABEL;
@@ -208,34 +315,48 @@ export default function DashboardOverviewModern() {
     if (!restaurant?.id) return;
     let cancelled = false;
     void (async () => {
-      const [progress, logs, monthlyOverview] = await Promise.all([
+      const [progress, logs, monthlyOverview, venueSummary] = await Promise.all([
         fetchDashboardSetupProgress(restaurant.id, {
           licenseActive: restaurant.licenseStatus === "active",
           hasRegisteredDevice: restaurant.registeredDeviceIds.length > 0,
         }),
         fetchDashboardRecentActivity(restaurant.id, 5),
         fetchDashboardMonthlyOverview(restaurant.id),
+        fetchDashboardVenueSummary(restaurant.id),
       ]);
       if (cancelled) return;
       setSetup(progress);
       setActivity(logs);
       setMonthly(monthlyOverview);
+      setSummary(venueSummary);
     })();
     return () => {
       cancelled = true;
     };
   }, [restaurant?.id, restaurant?.licenseStatus, restaurant?.registeredDeviceIds.length]);
 
+  const summaryMetrics = useMemo(
+    () => [
+      { label: t("overview.summary_products"), value: summary.products, Icon: Package },
+      { label: t("overview.summary_staff"), value: summary.staff, Icon: Users },
+      { label: t("overview.summary_tables"), value: summary.tables, Icon: UtensilsCrossed },
+      { label: t("overview.summary_printers"), value: summary.printers, Icon: Printer },
+    ],
+    [summary, t],
+  );
+
   if (restaurant === undefined) {
     return (
       <div className={cn(shell, "space-y-4")}>
-        <Skeleton className="h-10 w-64" />
-        <div className="grid gap-3 sm:grid-cols-3">
-          <Skeleton className="h-20 rounded-2xl" />
-          <Skeleton className="h-20 rounded-2xl" />
-          <Skeleton className="h-20 rounded-2xl" />
+        <Skeleton className="h-12 w-72 rounded-2xl" />
+        <Skeleton className="h-40 w-full rounded-[1.5rem]" />
+        <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-5">
+          <Skeleton className="h-28 rounded-[1.35rem]" />
+          <Skeleton className="h-28 rounded-[1.35rem]" />
+          <Skeleton className="h-28 rounded-[1.35rem]" />
+          <Skeleton className="h-28 rounded-[1.35rem]" />
+          <Skeleton className="h-28 rounded-[1.35rem]" />
         </div>
-        <Skeleton className="h-64 rounded-2xl" />
       </div>
     );
   }
@@ -247,149 +368,87 @@ export default function DashboardOverviewModern() {
 
   if (!restaurant) {
     return (
-      <div data-dashboard-overview className="min-h-full w-full bg-slate-50/80 text-slate-900">
+      <div data-dashboard-overview className="min-h-full w-full bg-[#f6f8fc] text-slate-900">
         <div className={shell}>
-          <header className="mb-6 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                {t("overview.welcome", { name: displayName })}
-              </h1>
-              <p className="mt-1 text-sm text-slate-500">
-                {t("overview.empty_subtitle")}
-              </p>
+          <TopBar
+            venueName={t("overview.no_venue_yet")}
+            venueActive={false}
+            venueActiveLabel={t("overview.venue_active_badge")}
+            searchPlaceholder={t("overview.search_placeholder")}
+            shortcutLabel={t("overview.search_shortcut")}
+          />
+
+          <section className="relative mb-6 overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white p-6 shadow-[0_18px_50px_-34px_rgba(15,23,42,0.4)] sm:p-8">
+            <div
+              className="pointer-events-none absolute -left-10 top-0 h-56 w-[28rem] rounded-full opacity-80"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(29,95,240,0.16), transparent 68%)",
+              }}
+            />
+            <div className="relative grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1d5ff0]/80">
+                  {t("overview.welcome_eyebrow")}
+                </p>
+                <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                  {t("overview.welcome", { name: displayName })}
+                </h1>
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-500">
+                  {t("overview.empty_subtitle")}
+                </p>
+                <Button
+                  asChild
+                  className="mt-6 h-11 rounded-2xl bg-[#1d5ff0] px-5 text-white hover:bg-[#174bdb]"
+                >
+                  <Link to="/dashboard/get-started">
+                    <Plus className="mr-1.5 size-4" />
+                    {t("overview.activate_license")}
+                  </Link>
+                </Button>
+              </div>
+              <div className="overflow-hidden rounded-[1.35rem]">
+                <img
+                  src="/marketing/home-hero-pos.jpg"
+                  alt=""
+                  className="h-44 w-full object-cover sm:h-52"
+                />
+              </div>
             </div>
-            <Button asChild className="h-10 self-start rounded-xl bg-brand-sky px-4 text-white">
-              <Link to="/dashboard/get-started">
-                <Plus className="mr-1.5 size-4" />
-                {t("overview.activate_license")}
-              </Link>
-            </Button>
-          </header>
+          </section>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-            <StatPill
+            <PremiumStatCard
               label={t("overview.stat_active_license")}
               value={t("overview.not_activated")}
               subtitle={t("overview.setup_required")}
               icon={Shield}
             />
-            <StatPill
+            <PremiumStatCard
               label={t("stat.plan")}
               value="—"
               subtitle={t("overview.choose_during_activation")}
               icon={Layers}
             />
-            <StatPill
+            <PremiumStatCard
               label={t("stat.days_remaining")}
               value="—"
               subtitle={t("overview.no_active_license")}
               icon={Timer}
             />
-            <StatPill
+            <PremiumStatCard
               label={t("devices.title")}
               value="0"
               subtitle={t("overview.no_connected_devices")}
               icon={Monitor}
             />
-            <StatPill
+            <PremiumStatCard
               label={t("venue.last_sync")}
               value={t("overview.not_yet")}
               subtitle={t("overview.activate_pos_first")}
               icon={RefreshCw}
             />
           </div>
-
-          <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-12">
-            <section className={cn(card, "p-5 xl:col-span-4")}>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-sky-600">
-                {t("venue.label")}
-              </p>
-              <div className="mt-5 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center">
-                <Shield className="mx-auto size-8 text-slate-300" />
-                <h2 className="mt-3 text-base font-semibold text-slate-900">
-                  {t("overview.no_venue_yet")}
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                  {t("overview.no_venue_hint")}
-                </p>
-                <Button asChild className="mt-4 rounded-xl bg-sky-600 text-white hover:bg-sky-700">
-                  <Link to="/dashboard/get-started">{t("overview.activate_your_license")}</Link>
-                </Button>
-              </div>
-            </section>
-
-            <section className={cn(card, "flex flex-col p-5 xl:col-span-5")}>
-              <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-                <span className="flex size-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-                  <HardDriveDownload className="size-5" />
-                </span>
-                <div>
-                  <h3 className="text-base font-semibold">{t("overview.get_pos")}</h3>
-                  <p className="text-xs text-slate-500">{t("overview.get_pos_hint")}</p>
-                </div>
-              </div>
-              <div className="mt-4 flex gap-1 rounded-lg bg-slate-100 p-1">
-                {(
-                  [
-                    { id: "windows" as const, label: t("install.tab_windows") },
-                    { id: "mac" as const, label: t("install.tab_mac") },
-                    { id: "android" as const, label: t("install.tab_android") },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setInstallTab(tab.id)}
-                    className={cn(
-                      "flex-1 rounded-md px-2 py-2 text-xs font-medium",
-                      installTab === tab.id ? "bg-white text-slate-900 shadow-sm" : "text-slate-500",
-                    )}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-              {installTab === "windows" ? (
-                <Button
-                  type="button"
-                  onClick={() => openInstallerDownload(installerUrlX64, "x64")}
-                  className="mt-6 h-11 rounded-xl bg-sky-600 text-white hover:bg-sky-700"
-                >
-                  <Download className="mr-2 size-4" />
-                  {t("install.win_x64")}
-                </Button>
-              ) : (
-                <p className="py-10 text-center text-sm text-slate-500">
-                  {installTab === "mac"
-                    ? t("install.tab_mac_soon")
-                    : t("install.tab_android_soon")}
-                </p>
-              )}
-            </section>
-
-            <section className={cn(card, "p-5 xl:col-span-3")}>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-sky-600">
-                {t("setup.title")}
-              </p>
-              <p className="mt-1 text-sm font-semibold">{t("overview.setup_lets_start")}</p>
-              <div className="mt-4 h-1.5 rounded-full bg-slate-100">
-                <div className="h-full w-0 rounded-full bg-sky-500" />
-              </div>
-              <ul className="mt-5 space-y-3 text-xs">
-                {EMPTY_SETUP_STEP_KEYS.map((key) => (
-                  <li key={key} className="flex items-center gap-2.5 text-slate-600">
-                    <Circle className="size-4 text-slate-300" />
-                    {t(key)}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
-
-          <section className="mt-4 rounded-2xl border border-sky-100 bg-gradient-to-r from-sky-50 to-brand-light px-5 py-4">
-            <p className="text-sm font-semibold text-slate-900">{t("overview.free_month_title")}</p>
-            <p className="mt-1 text-xs text-slate-500">{t("overview.free_month_hint")}</p>
-          </section>
         </div>
       </div>
     );
@@ -399,83 +458,85 @@ export default function DashboardOverviewModern() {
   const isExpiringSoon = daysLeft <= 7;
   const deviceCount = restaurant.registeredDeviceIds.length;
   const maxDevices = restaurant.maxTerminals;
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(restaurant.licenseKey);
-      setCopied(true);
-      toast.success(t("toast.license_copied"));
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      toast.error(t("toast.copy_failed"));
-    }
-  };
-
+  const deviceProgress = maxDevices > 0 ? (deviceCount / maxDevices) * 100 : 0;
   const typeLabel = dashboardTypeLabel(restaurant.type, lang);
   const planLabel = dashboardPlanLabel(restaurant.plan, lang);
-
+  const licenseActive = restaurant.licenseStatus === "active";
   const lastSyncLabel = restaurant.lastPosSyncAt
     ? formatDateTime(restaurant.lastPosSyncAt, dateLocale)
     : t("venue.last_sync_never");
+  const osLabel =
+    installTab === "windows"
+      ? t("install.tab_windows")
+      : installTab === "mac"
+        ? t("install.tab_mac")
+        : t("install.tab_android");
 
   return (
-    <div
-      data-dashboard-overview
-      className="min-h-full w-full bg-slate-50/80 text-slate-900"
-    >
+    <div data-dashboard-overview className="min-h-full w-full bg-[#f6f8fc] text-slate-900">
       <div className={shell}>
-        <header className="mb-6 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              {t("overview.welcome", { name: displayName })}
-            </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              {t("overview.active_subtitle")}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <label className="relative hidden w-64 lg:block">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-              <input
-                type="search"
-                placeholder={t("overview.search_placeholder")}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none transition focus:border-sky-300 focus:ring-2 focus:ring-sky-100"
-              />
-            </label>
-            <button
-              type="button"
-              className="flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
-              aria-label={t("overview.notifications")}
-            >
-              <Bell className="size-4" />
-            </button>
-            <Button asChild className="h-10 rounded-xl bg-brand-sky px-4 text-white hover:bg-brand">
-              <Link to="/dashboard/business-settings">
-                <Plus className="mr-1.5 size-4" />
-                {t("overview.quick_action")}
-              </Link>
-            </Button>
-          </div>
-        </header>
+        <TopBar
+          venueName={restaurant.name}
+          venueActive={licenseActive}
+          venueActiveLabel={t("overview.venue_active_badge")}
+          searchPlaceholder={t("overview.search_placeholder")}
+          shortcutLabel={t("overview.search_shortcut")}
+        />
 
+        {/* Hero */}
+        <section className="relative mb-5 overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white shadow-[0_18px_50px_-34px_rgba(15,23,42,0.4)]">
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse 55% 90% at 8% 20%, rgba(29,95,240,0.14), transparent 60%), radial-gradient(ellipse 40% 70% at 55% 0%, rgba(56,189,248,0.10), transparent 55%)",
+            }}
+          />
+          <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10">
+            <div className="flex flex-col justify-center py-2 lg:py-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1d5ff0]/85">
+                {t("overview.welcome_eyebrow")}
+              </p>
+              <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-[2.5rem] sm:leading-[1.1]">
+                {restaurant.name}
+              </h1>
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-500 sm:text-[15px]">
+                {t("overview.welcome_hero_subtitle")}
+              </p>
+            </div>
+            <div className="relative overflow-hidden rounded-[1.35rem] shadow-[0_16px_40px_-24px_rgba(15,23,42,0.45)]">
+              <img
+                src="/marketing/home-hero-pos.jpg"
+                alt=""
+                className="h-44 w-full object-cover sm:h-52 lg:h-[11.5rem]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent" />
+              <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold tracking-wide text-slate-800 backdrop-blur">
+                VyntexPOS
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* KPI row */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          <StatPill
+          <PremiumStatCard
             label={t("overview.stat_active_license")}
             value={typeLabel}
-            subtitle={
-              restaurant.licenseStatus === "active"
-                ? t("venue.active")
-                : restaurant.licenseStatus
-            }
             icon={Shield}
+            badge={
+              licenseActive
+                ? { label: t("venue.active"), tone: "success" }
+                : undefined
+            }
           />
-          <StatPill
+          <PremiumStatCard
             label={t("stat.plan")}
             value={planLabel}
             subtitle={t("overview.device_limit", { count: maxDevices })}
             icon={Layers}
           />
-          <StatPill
+          <PremiumStatCard
             label={t("stat.days_remaining")}
             value={t("stat.days_value", { count: daysLeft })}
             subtitle={t("overview.until_date", {
@@ -484,128 +545,77 @@ export default function DashboardOverviewModern() {
             icon={Timer}
             warn={isExpiringSoon}
           />
-          <StatPill
+          <PremiumStatCard
             label={t("devices.title")}
             value={`${deviceCount} / ${maxDevices}`}
             subtitle={t("overview.active_devices")}
             icon={Monitor}
+            progress={deviceProgress}
           />
-          <StatPill
+          <PremiumStatCard
             label={t("venue.last_sync")}
             value={
               restaurant.lastPosSyncAt
                 ? formatDateTime(restaurant.lastPosSyncAt, dateLocale)
                 : t("overview.not_yet")
             }
-            subtitle={t("overview.cloud_sync")}
             icon={RefreshCw}
+            badge={
+              restaurant.lastPosSyncAt
+                ? { label: t("overview.synced_badge"), tone: "success" }
+                : undefined
+            }
           />
         </div>
 
+        {/* Middle: summary + setup */}
         <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-12">
-          <section className={cn(card, cardHover, "p-5 xl:col-span-4")}>
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                  {t("venue.label")}
-                </p>
-                <h2 className="mt-1 text-xl font-semibold text-slate-900 sm:text-2xl">
-                  {restaurant.name}
-                </h2>
-              </div>
-              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200/80">
-                {t("venue.active")}
+          <section className={cn(card, "p-5 sm:p-6 xl:col-span-7")}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-base font-semibold text-slate-900">
+                {t("overview.summary_title")}
+              </h2>
+              <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-medium text-slate-500">
+                {t("overview.summary_range")}
+                <ChevronDown className="size-3.5" />
               </span>
             </div>
 
-            {restaurant.address?.trim() ? (
-              <p className="mt-4 flex items-start gap-2 text-sm text-slate-600">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-slate-400" />
-                {restaurant.address}
-              </p>
-            ) : null}
-
-            <div
-              className={cn(
-                "mt-4 flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm",
-                isExpiringSoon
-                  ? "border-amber-200 bg-amber-50 text-amber-900"
-                  : "border-slate-100 bg-slate-50 text-slate-600",
-              )}
-            >
-              <Calendar className="size-4 shrink-0 text-sky-500" strokeWidth={1.5} />
-              <span>
-                {t("venue.expires")}{" "}
-                <span className="font-medium text-slate-900">
-                  {formatDate(restaurant.licenseExpiry, dateLocale)}
-                </span>
-              </span>
-            </div>
-
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                  {t("venue.devices")}
-                </p>
-                <p className="mt-1 text-lg font-semibold tabular-nums text-slate-900">
-                  {t("venue.devices_value", { active: deviceCount, max: maxDevices })}
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                  {t("venue.last_sync")}
-                </p>
-                <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-slate-800">
-                  <RefreshCw className="size-3.5 shrink-0 text-sky-500" />
-                  {lastSyncLabel}
-                </p>
-              </div>
-            </div>
-
-            <p className="mt-4 text-xs leading-relaxed text-slate-500">
-              {t("venue.cloud_hint")}
-            </p>
-
-            <div className="mt-5 rounded-xl border border-slate-200 bg-white p-4">
-              <div className="mb-2 flex items-center gap-2 text-xs font-medium text-slate-600">
-                <KeyRound className="size-3.5" strokeWidth={1.5} />
-                {t("venue.license_key")}
-              </div>
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <code className="min-h-10 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-center font-mono text-xs tracking-wider text-slate-800 sm:text-left sm:text-sm">
-                  {restaurant.licenseKey}
-                </code>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void handleCopy()}
-                  className="h-10 shrink-0 rounded-lg"
+            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {summaryMetrics.map(({ label, value, Icon }) => (
+                <div
+                  key={label}
+                  className="rounded-2xl border border-slate-100 bg-[#f8faff] px-3 py-3"
                 >
-                  {copied ? (
-                    <Check className="size-4 text-emerald-600" />
-                  ) : (
-                    <Copy className="size-4" />
-                  )}
-                </Button>
-              </div>
+                  <span className="flex size-8 items-center justify-center rounded-xl bg-white text-[#1d5ff0] shadow-sm">
+                    <Icon className="size-4" strokeWidth={1.7} />
+                  </span>
+                  <p className="mt-3 text-xl font-bold tabular-nums text-slate-900">{value}</p>
+                  <p className="mt-0.5 text-[11px] font-medium text-slate-400">{label}</p>
+                </div>
+              ))}
             </div>
+
+            <SoftAreaChart
+              points={monthly.points.length ? monthly.points : [2, 4, 3, 6, 5, 8, 7, 9]}
+              ariaLabel={t("overview.sales_trend_aria")}
+            />
           </section>
 
-          <section className={cn(card, cardHover, "flex flex-col p-5 xl:col-span-5")}>
-            <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-              <span className="flex size-11 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-                <HardDriveDownload className="size-5" strokeWidth={1.5} />
+          <section className={cn(card, "flex flex-col p-5 sm:p-6 xl:col-span-5")}>
+            <div className="flex items-center gap-3">
+              <span className="flex size-11 items-center justify-center rounded-2xl bg-[#eef4ff] text-[#1d5ff0]">
+                <HardDriveDownload className="size-5" strokeWidth={1.6} />
               </span>
               <div>
-                <h3 className="text-lg font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-slate-900">
                   {t("install.title")}
                 </h3>
                 <p className="text-xs text-slate-500">{t("install.subtitle")}</p>
               </div>
             </div>
 
-            <div className="mt-4 flex gap-1 rounded-lg bg-slate-100 p-1">
+            <div className="mt-4 flex gap-1 rounded-2xl bg-slate-100/90 p-1">
               {(
                 [
                   { id: "windows" as const, label: t("install.tab_windows"), icon: Monitor },
@@ -618,9 +628,9 @@ export default function DashboardOverviewModern() {
                   type="button"
                   onClick={() => setInstallTab(tab.id)}
                   className={cn(
-                    "flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-2 text-xs font-medium transition-colors",
+                    "flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-semibold transition-colors",
                     installTab === tab.id
-                      ? "bg-white text-slate-900 shadow-sm"
+                      ? "bg-[#1d5ff0] text-white shadow-sm"
                       : "text-slate-500 hover:text-slate-700",
                   )}
                 >
@@ -630,57 +640,95 @@ export default function DashboardOverviewModern() {
               ))}
             </div>
 
-            <div className="flex flex-1 flex-col justify-center gap-3 py-6">
-              {installTab === "windows" ? (
-                <>
-                  <Button
-                    type="button"
-                    onClick={() => openInstallerDownload(installerUrlX64, "x64")}
-                    className="h-11 w-full rounded-xl bg-sky-600 text-white hover:bg-sky-700"
-                  >
-                    <span className="flex items-center justify-center gap-2">
-                      <Download className="size-5" />
-                      {t("install.win_x64")}
-                    </span>
-                  </Button>
-                  <p className="text-center text-xs text-slate-500">
-                    {t("install.win_x64_hint")}
-                  </p>
-                  {installerUrlArm64 ? (
+            <div className="mt-5 grid flex-1 gap-4 sm:grid-cols-[1fr_1fr] sm:items-center">
+              <div className="overflow-hidden rounded-2xl border border-slate-100 bg-[#f8faff]">
+                <img
+                  src="/marketing/register-devices-light.png"
+                  alt=""
+                  className="h-36 w-full object-contain object-center p-2 sm:h-40"
+                />
+              </div>
+              <div className="space-y-3">
+                <dl className="space-y-2 text-xs">
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-slate-400">{t("overview.installer_version")}</dt>
+                    <dd className="font-semibold text-slate-800">v{versionLabel}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-slate-400">{t("overview.installer_size")}</dt>
+                    <dd className="font-semibold text-slate-800">
+                      {t("overview.installer_size_value")}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-slate-400">{t("overview.installer_updated")}</dt>
+                    <dd className="font-semibold text-slate-800">
+                      {installerFileMtime || "—"}
+                    </dd>
+                  </div>
+                </dl>
+
+                {installTab === "windows" ? (
+                  <div className="space-y-2">
                     <Button
                       type="button"
-                      variant="outline"
-                      onClick={() => openInstallerDownload(installerUrlArm64, "arm64")}
-                      className="h-10 w-full rounded-xl"
+                      onClick={() => openInstallerDownload(installerUrlX64, "x64")}
+                      className="h-11 w-full rounded-2xl bg-[#1d5ff0] text-white hover:bg-[#174bdb]"
                     >
-                      {t("install.win_arm")}
+                      <Download className="mr-2 size-4" />
+                      {t("overview.download_for", { os: osLabel })}
                     </Button>
-                  ) : null}
-                </>
-              ) : (
-                <p className="text-center text-sm text-slate-500 py-8">
-                  {installTab === "mac"
-                    ? t("install.tab_mac_soon")
-                    : t("install.tab_android_soon")}
-                </p>
-              )}
+                    {installerUrlArm64 ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => openInstallerDownload(installerUrlArm64, "arm64")}
+                        className="h-10 w-full rounded-2xl"
+                      >
+                        {t("install.win_arm")}
+                      </Button>
+                    ) : null}
+                  </div>
+                ) : (
+                  <p className="rounded-2xl bg-slate-50 px-3 py-6 text-center text-sm text-slate-500">
+                    {installTab === "mac"
+                      ? t("install.tab_mac_soon")
+                      : t("install.tab_android_soon")}
+                  </p>
+                )}
+              </div>
             </div>
+          </section>
+        </div>
 
-            <p className="mt-auto border-t border-slate-100 pt-4 text-center text-[11px] text-slate-500">
-              <span className="font-mono">{t("install.app_version", { version: versionLabel })}</span>
-              {installerFileMtime ? (
-                <>
-                  <span className="text-slate-300"> · </span>
-                  {t("install.file_label")}: {installerFileMtime}
-                </>
-              ) : null}
+        {/* Bottom row */}
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <section className={cn(card, "p-5")}>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+              {t("venue.label")}
             </p>
+            <h3 className="mt-2 text-lg font-semibold text-slate-900">{restaurant.name}</h3>
+            {restaurant.address?.trim() ? (
+              <p className="mt-3 flex items-start gap-2 text-sm text-slate-500">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-[#1d5ff0]" />
+                {restaurant.address}
+              </p>
+            ) : null}
+            <div className="mt-4 flex items-center gap-2 rounded-2xl border border-slate-100 bg-[#f8faff] px-3 py-2.5 text-sm text-slate-600">
+              <Calendar className="size-4 shrink-0 text-[#1d5ff0]" strokeWidth={1.6} />
+              <span>
+                {t("venue.expires")}{" "}
+                <span className="font-semibold text-slate-900">
+                  {formatDate(restaurant.licenseExpiry, dateLocale)}
+                </span>
+              </span>
+            </div>
           </section>
 
-          <section className={cn(card, "p-5 xl:col-span-3")}>
+          <section className={cn(card, "p-5")}>
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-sky-600">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                   {t("setup.title")}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-slate-900">
@@ -689,100 +737,61 @@ export default function DashboardOverviewModern() {
                     : t("overview.setup_on_track")}
                 </p>
               </div>
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-full border-4 border-sky-100 text-xs font-bold text-sky-600">
+              <span className="text-sm font-bold tabular-nums text-[#1d5ff0]">
                 {setup?.percent ?? 0}%
               </span>
             </div>
-            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-100">
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
               <div
-                className="h-full rounded-full bg-sky-500 transition-all duration-500"
+                className="h-full rounded-full bg-[#1d5ff0] transition-all duration-500"
                 style={{ width: `${setup?.percent ?? 0}%` }}
               />
             </div>
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-4 space-y-2.5">
               {(setup?.steps ?? []).map((step, i) => (
                 <li key={step.id} className="flex items-center gap-2.5 text-xs">
                   {step.done ? (
-                    <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
+                    <span className="flex size-5 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                      <CheckCircle2 className="size-3.5" />
+                    </span>
                   ) : (
-                    <Circle className="size-4 shrink-0 text-slate-300" />
+                    <Circle className="size-5 shrink-0 text-slate-300" />
                   )}
                   <span className={step.done ? "text-slate-500" : "font-medium text-slate-800"}>
                     {t(SETUP_STEP_KEYS[i] ?? "setup.install")}
                   </span>
                 </li>
               ))}
-            </ul>
-            <Link
-              to="/dashboard/get-started"
-              className="mt-5 inline-flex text-xs font-medium text-sky-600 hover:text-sky-700"
-            >
-              {t("overview.view_full_guide")} <ArrowRight className="ml-1 size-3.5" />
-            </Link>
-          </section>
-        </div>
-
-        <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-12">
-          <section className={cn(card, "p-5 xl:col-span-3")}>
-            <div className="flex items-center justify-between">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-sky-600">
-                {t("overview.notifications")}
-              </p>
-              <Link to="/dashboard/settings?tab=notifications" className="text-[10px] text-sky-600">
-                {t("overview.view_all")}
-              </Link>
-            </div>
-            <div className="mt-4 space-y-3">
-              {isExpiringSoon ? (
-                <div className="flex gap-3 rounded-xl bg-amber-50 p-3">
-                  <BellRing className="mt-0.5 size-4 shrink-0 text-amber-500" />
-                  <div>
-                    <p className="text-xs font-semibold text-slate-800">
-                      {t("overview.license_expires_in", { count: daysLeft })}
-                    </p>
-                    <p className="mt-0.5 text-[10px] text-slate-500">{t("overview.renew_hint")}</p>
-                  </div>
-                </div>
+              {!setup ? (
+                EMPTY_SETUP_STEP_KEYS.map((key) => (
+                  <li key={key} className="flex items-center gap-2.5 text-xs text-slate-500">
+                    <Circle className="size-5 text-slate-300" />
+                    {t(key)}
+                  </li>
+                ))
               ) : null}
-              <div className="flex gap-3 rounded-xl bg-sky-50 p-3">
-                <PackageCheck className="mt-0.5 size-4 shrink-0 text-sky-500" />
-                <div>
-                  <p className="text-xs font-semibold text-slate-800">{t("overview.pos_up_to_date")}</p>
-                  <p className="mt-0.5 text-[10px] text-slate-500">
-                    {t("overview.version_available", { version: versionLabel })}
-                  </p>
-                </div>
-              </div>
-              <div className="flex gap-3 rounded-xl bg-emerald-50 p-3">
-                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-500" />
-                <div>
-                  <p className="text-xs font-semibold text-slate-800">
-                    {t("overview.cloud_sync_enabled")}
-                  </p>
-                  <p className="mt-0.5 text-[10px] text-slate-500">{lastSyncLabel}</p>
-                </div>
-              </div>
-            </div>
+            </ul>
           </section>
 
-          <section className={cn(card, "p-5 xl:col-span-3")}>
+          <section className={cn(card, "p-5")}>
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-sky-600">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                 {t("activity.title")}
               </p>
-              <Link to="/dashboard/support" className="text-[10px] text-sky-600">
+              <Link
+                to="/dashboard/support"
+                className="text-[11px] font-semibold text-[#1d5ff0] hover:underline"
+              >
                 {t("overview.view_all")}
               </Link>
             </div>
             {activity.length === 0 ? (
               <p className="mt-4 text-xs leading-relaxed text-slate-500">{t("activity.empty")}</p>
             ) : (
-              <ul className="mt-4 space-y-3">
+              <ul className="relative mt-4 space-y-4 before:absolute before:bottom-1 before:left-[7px] before:top-1 before:w-px before:bg-slate-200">
                 {activity.slice(0, 4).map((item) => (
-                  <li key={item.id} className="flex gap-3">
-                    <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-500">
-                      <TrendingUp className="size-3.5" />
-                    </span>
+                  <li key={item.id} className="relative flex gap-3 pl-0">
+                    <span className="relative z-10 mt-1 size-3.5 shrink-0 rounded-full border-2 border-white bg-[#1d5ff0] shadow" />
                     <div className="min-w-0">
                       <p className="truncate text-xs font-semibold capitalize text-slate-800">
                         {item.action.replace(/_/g, " ")}
@@ -797,55 +806,53 @@ export default function DashboardOverviewModern() {
             )}
           </section>
 
-          <section className={cn(card, "p-5 xl:col-span-6")}>
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-sky-600">
-                {t("overview.monthly_title")}
+          <section className={cn(card, "p-5")}>
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+                {t("overview.notifications")}
               </p>
-              <span className="rounded-lg border border-slate-200 px-2.5 py-1 text-[10px] text-slate-500">
-                {t("overview.this_month")}
-              </span>
+              <Link
+                to="/dashboard/settings?tab=notifications"
+                className="text-[11px] font-semibold text-[#1d5ff0] hover:underline"
+              >
+                {t("overview.view_all")}
+              </Link>
             </div>
-            <div className="mt-4 grid grid-cols-3 gap-3">
-              <div>
-                <p className="text-[10px] text-slate-400">{t("overview.sales")}</p>
-                <p className="mt-0.5 text-base font-bold text-slate-900">
-                  {monthly.sales.toLocaleString(dateLocale, { maximumFractionDigits: 2 })}{" "}
-                  {restaurant.currency}
-                </p>
+            <div className="mt-4 space-y-3">
+              <div className="flex gap-3 rounded-2xl bg-[#eef4ff] p-3">
+                <PackageCheck className="mt-0.5 size-4 shrink-0 text-[#1d5ff0]" />
+                <div>
+                  <p className="text-xs font-semibold text-slate-800">
+                    {t("overview.pos_up_to_date")}
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-slate-500">
+                    {t("overview.version_available", { version: versionLabel })}
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-[10px] text-slate-400">{t("overview.orders")}</p>
-                <p className="mt-0.5 text-base font-bold text-slate-900">{monthly.orders}</p>
-              </div>
-              <div>
-                <p className="text-[10px] text-slate-400">{t("overview.avg_order")}</p>
-                <p className="mt-0.5 text-base font-bold text-slate-900">
-                  {monthly.averageOrder.toLocaleString(dateLocale, {
-                    maximumFractionDigits: 2,
-                  })}{" "}
-                  {restaurant.currency}
-                </p>
+              <div className="flex gap-3 rounded-2xl bg-emerald-50 p-3">
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-500" />
+                <div>
+                  <p className="text-xs font-semibold text-slate-800">
+                    {t("overview.cloud_sync_enabled")}
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-slate-500">{lastSyncLabel}</p>
+                </div>
               </div>
             </div>
-            <SalesSparkline
-              points={monthly.points.length ? monthly.points : [0]}
-              ariaLabel={t("overview.sales_trend_aria")}
-            />
           </section>
         </div>
 
-        <section className="mt-4 flex flex-col gap-4 rounded-2xl border border-sky-100 bg-gradient-to-r from-sky-50 to-brand-light px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-brand">
-              <TrendingUp className="size-5" />
-            </span>
-            <div>
-              <p className="text-sm font-semibold text-slate-900">{t("overview.upgrade_title")}</p>
-              <p className="mt-0.5 text-xs text-slate-500">{t("overview.upgrade_hint")}</p>
-            </div>
+        <section className="mt-4 flex flex-col gap-4 rounded-[1.35rem] border border-[#dbe7ff] bg-gradient-to-r from-[#eef4ff] to-[#f8faff] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold text-slate-900">{t("overview.upgrade_title")}</p>
+            <p className="mt-0.5 text-xs text-slate-500">{t("overview.upgrade_hint")}</p>
           </div>
-          <Button asChild variant="outline" className="shrink-0 rounded-xl border-sky-200 bg-white text-sky-700">
+          <Button
+            asChild
+            variant="outline"
+            className="shrink-0 rounded-2xl border-[#c7d7ff] bg-white text-[#1d5ff0] hover:bg-[#eef4ff]"
+          >
             <Link to="/dashboard/settings?tab=billing">
               {t("overview.upgrade_now")} <ArrowRight className="ml-2 size-4" />
             </Link>

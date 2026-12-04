@@ -41,6 +41,43 @@ export type DashboardMonthlyOverview = {
   points: number[];
 };
 
+export type DashboardVenueSummary = {
+  products: number;
+  staff: number;
+  tables: number;
+  printers: number;
+};
+
+export async function fetchDashboardVenueSummary(
+  restaurantId: string,
+): Promise<DashboardVenueSummary> {
+  const [products, staff, tables, printers] = await Promise.all([
+    supabase
+      .from("menu_items")
+      .select("id", { count: "exact", head: true })
+      .eq("restaurant_id", restaurantId),
+    supabase
+      .from("staff")
+      .select("id", { count: "exact", head: true })
+      .eq("restaurant_id", restaurantId),
+    supabase
+      .from("pos_floor_tables")
+      .select("id", { count: "exact", head: true })
+      .eq("restaurant_id", restaurantId),
+    supabase
+      .from("pos_printers")
+      .select("id", { count: "exact", head: true })
+      .eq("restaurant_id", restaurantId),
+  ]);
+
+  return {
+    products: products.count ?? 0,
+    staff: staff.count ?? 0,
+    tables: tables.count ?? 0,
+    printers: printers.count ?? 0,
+  };
+}
+
 export async function fetchDashboardSetupProgress(
   restaurantId: string,
   opts: {
