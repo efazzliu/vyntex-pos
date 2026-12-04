@@ -316,6 +316,12 @@ html.dark[data-marketing-theme="red"] .site-marketing {
     -webkit-tap-highlight-color: color-mix(in srgb, var(--brand-primary) 14%, transparent);
   }
 
+  /* Dashboard shell: kill native browser pull-to-refresh so we can show the logo. */
+  .client-dashboard-shell,
+  .client-dashboard-shell main {
+    overscroll-behavior-y: none;
+  }
+
   /* Phone shell: no pinch / double-tap zoom (native-app feel). */
   html.phone-app,
   html.phone-app body.phone-app {
