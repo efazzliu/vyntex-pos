@@ -1,26 +1,22 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { cn } from "@/lib/utils.ts";
-import { useDashboardRestaurant } from "@/hooks/use-dashboard-restaurant.ts";
+import {
+  setDashboardRestaurantId,
+  useDashboardRestaurant,
+} from "@/hooks/use-dashboard-restaurant.ts";
 import { useDashboardLocale } from "@/pages/dashboard/_components/dashboard-locale-context.tsx";
+import { dashboardDateLocale } from "@/lib/dashboard-i18n.ts";
 import {
-  dashboardDateLocale,
-  dashboardPlanLabel,
-  dashboardTypeLabel,
-} from "@/lib/dashboard-i18n.ts";
-import {
-  fetchDashboardMonthlyOverview,
+  fetchDashboardAccountOverview,
   fetchDashboardRecentActivity,
-  fetchDashboardSetupProgress,
-  fetchDashboardVenueSummary,
+  type DashboardAccountOverview,
   type DashboardActivityItem,
-  type DashboardMonthlyOverview,
-  type DashboardSetupProgress,
-  type DashboardVenueSummary,
 } from "@/lib/dashboard-overview-data.ts";
+import { fetchAllRestaurantsOwnedBySession } from "@/lib/supabase-pos/phone-pos-session.ts";
 import { useUserRole } from "@/hooks/use-user-role.ts";
 import {
   triggerInstallerDownload,
@@ -33,31 +29,28 @@ import {
   formatInstallerDisplayFromIso,
 } from "@/lib/site-constants.ts";
 import { useLiveBuildMeta } from "@/hooks/use-live-build-meta.ts";
+import { checkVyntexServices } from "@/lib/system-status.ts";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowRight,
   Bell,
-  Calendar,
+  Building2,
   CheckCircle2,
   ChevronDown,
-  Circle,
+  ChevronRight,
   Download,
   HardDriveDownload,
   Home,
   Layers,
-  MapPin,
   Monitor,
   Package,
-  PackageCheck,
   Plus,
-  Printer,
-  RefreshCw,
   Search,
+  Settings,
   Shield,
   Smartphone,
   Timer,
   Users,
-  UtensilsCrossed,
 } from "lucide-react";
 
 function formatDate(iso: string, locale: string) {
@@ -84,52 +77,37 @@ function daysUntil(iso: string) {
   return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
 }
 
+function initialsFromName(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "AD";
+  return parts
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
 const shell = "w-full min-w-0 px-4 pb-12 pt-16 sm:px-6 md:px-8 lg:px-10";
 
 const card =
   "rounded-[1.35rem] border border-slate-200/70 bg-white shadow-[0_10px_40px_-28px_rgba(15,23,42,0.35)]";
 
-const SETUP_STEP_KEYS = [
-  "setup.install",
-  "setup.activate",
-  "setup.printer",
-  "setup.tables",
-  "setup.products",
-] as const;
-
-const EMPTY_SETUP_STEP_KEYS = [
-  "overview.setup_step_install",
-  "overview.setup_step_activate",
-  "overview.setup_step_printer",
-  "overview.setup_step_tables",
-  "overview.setup_step_products",
-] as const;
-
-function PremiumStatCard({
+function StatCard({
   label,
   value,
   subtitle,
   icon: Icon,
   badge,
   progress,
-  warn,
 }: {
   label: string;
   value: string;
   subtitle?: string;
   icon: LucideIcon;
-  badge?: { label: string; tone: "success" | "info" };
+  badge?: string;
   progress?: number;
-  warn?: boolean;
 }) {
   return (
-    <div
-      className={cn(
-        card,
-        "flex min-h-[104px] flex-col justify-between gap-3 p-4",
-        warn && "border-amber-200/80 bg-amber-50/40",
-      )}
-    >
+    <div className={cn(card, "flex min-h-[108px] flex-col justify-between gap-3 p-4")}>
       <div className="flex items-start gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#eef4ff] text-[#1d5ff0]">
           <Icon className="size-5" strokeWidth={1.6} />
@@ -143,21 +121,9 @@ function PremiumStatCard({
               {value}
             </p>
             {badge ? (
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                  badge.tone === "success"
-                    ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80"
-                    : "bg-sky-50 text-sky-700 ring-1 ring-sky-200/80",
-                )}
-              >
-                <span
-                  className={cn(
-                    "size-1.5 rounded-full",
-                    badge.tone === "success" ? "bg-emerald-500" : "bg-sky-500",
-                  )}
-                />
-                {badge.label}
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
+                <CheckCircle2 className="size-3" />
+                {badge}
               </span>
             ) : null}
           </div>
@@ -178,129 +144,15 @@ function PremiumStatCard({
   );
 }
 
-function SoftAreaChart({
-  points,
-  ariaLabel,
-}: {
-  points: number[];
-  ariaLabel: string;
-}) {
-  const width = 640;
-  const height = 160;
-  const series = points.length ? points : [0];
-  const max = Math.max(...series, 1);
-  const coords = series.map((value, index) => {
-    const x = series.length <= 1 ? 0 : (index / (series.length - 1)) * width;
-    const y = height - (value / max) * (height - 24) - 12;
-    return { x, y };
-  });
-  const line = coords.map((p) => `${p.x},${p.y}`).join(" ");
-  const area = `0,${height} ${line} ${width},${height}`;
-
-  return (
-    <div className="relative mt-5 h-[168px] overflow-hidden rounded-2xl bg-gradient-to-b from-[#f4f8ff] to-white">
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        preserveAspectRatio="none"
-        className="absolute inset-0 h-full w-full"
-        aria-label={ariaLabel}
-      >
-        <defs>
-          <linearGradient id="premiumAreaFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#1d5ff0" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#1d5ff0" stopOpacity="0.02" />
-          </linearGradient>
-        </defs>
-        <polygon points={area} fill="url(#premiumAreaFill)" />
-        <polyline
-          points={line}
-          fill="none"
-          stroke="#1d5ff0"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </div>
-  );
-}
-
-function TopBar({
-  venueName,
-  venueActive,
-  venueActiveLabel,
-  searchPlaceholder,
-  shortcutLabel,
-}: {
-  venueName: string;
-  venueActive: boolean;
-  venueActiveLabel: string;
-  searchPlaceholder: string;
-  shortcutLabel: string;
-}) {
-  return (
-    <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
-          className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.45)]"
-        >
-          <Home className="size-4 text-[#1d5ff0]" strokeWidth={1.8} />
-          <span className="max-w-[12rem] truncate">{venueName}</span>
-          <ChevronDown className="size-4 text-slate-400" />
-        </button>
-        {venueActive ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
-            <span className="size-1.5 rounded-full bg-emerald-500" />
-            {venueActiveLabel}
-          </span>
-        ) : null}
-      </div>
-
-      <div className="flex items-center gap-2">
-        <label className="relative min-w-0 flex-1 lg:w-[22rem] lg:flex-none">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="search"
-            placeholder={searchPlaceholder}
-            className="h-11 w-full rounded-2xl border border-slate-200/80 bg-white pl-10 pr-14 text-sm text-slate-700 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.4)] outline-none transition focus:border-[#1d5ff0]/40 focus:ring-4 focus:ring-[#1d5ff0]/10"
-          />
-          <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-400 sm:inline">
-            {shortcutLabel}
-          </kbd>
-        </label>
-        <button
-          type="button"
-          className="relative flex size-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 bg-white text-slate-500 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.4)]"
-          aria-label="Notifications"
-        >
-          <Bell className="size-4" />
-          <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-[#1d5ff0] ring-2 ring-white" />
-        </button>
-      </div>
-    </div>
-  );
-}
-
 export default function DashboardOverviewModern() {
-  const { restaurant } = useDashboardRestaurant();
+  const { restaurant, refresh } = useDashboardRestaurant();
   const { user } = useUserRole();
   const { t, lang } = useDashboardLocale();
   const [installTab, setInstallTab] = useState<"windows" | "mac" | "android">("windows");
-  const [setup, setSetup] = useState<DashboardSetupProgress | null>(null);
   const [activity, setActivity] = useState<DashboardActivityItem[]>([]);
-  const [monthly, setMonthly] = useState<DashboardMonthlyOverview>({
-    sales: 0,
-    orders: 0,
-    averageOrder: 0,
-    points: [],
-  });
-  const [summary, setSummary] = useState<DashboardVenueSummary>({
-    products: 0,
-    staff: 0,
-    tables: 0,
-    printers: 0,
-  });
+  const [account, setAccount] = useState<DashboardAccountOverview | null>(null);
+  const [systemOk, setSystemOk] = useState<boolean | null>(null);
+  const [degradedCount, setDegradedCount] = useState(0);
   const live = useLiveBuildMeta();
   const versionLabel = live?.appVersion ?? APP_VERSION_LABEL;
   const installerFileMtime =
@@ -309,162 +161,65 @@ export default function DashboardOverviewModern() {
   const installerUrlX64 = windowsInstallerX64Href(versionLabel);
   const installerUrlArm64 = windowsInstallerArm64Href(versionLabel);
   const dateLocale = dashboardDateLocale(lang);
-  const displayName = user?.name?.trim() || t("overview.welcome_user");
+  const displayName = user?.name?.trim() || user?.email || t("overview.welcome_user");
+  const initials = initialsFromName(displayName);
+  const activeVenueName = restaurant?.name ?? t("overview.no_venue_yet");
+  const licenseActive = restaurant?.licenseStatus === "active";
+  const daysLeft = restaurant?.licenseExpiry ? daysUntil(restaurant.licenseExpiry) : null;
 
   useEffect(() => {
-    if (!restaurant?.id) return;
     let cancelled = false;
     void (async () => {
-      const [progress, logs, monthlyOverview, venueSummary] = await Promise.all([
-        fetchDashboardSetupProgress(restaurant.id, {
-          licenseActive: restaurant.licenseStatus === "active",
-          hasRegisteredDevice: restaurant.registeredDeviceIds.length > 0,
-        }),
-        fetchDashboardRecentActivity(restaurant.id, 5),
-        fetchDashboardMonthlyOverview(restaurant.id),
-        fetchDashboardVenueSummary(restaurant.id),
-      ]);
+      const owned = await fetchAllRestaurantsOwnedBySession();
       if (cancelled) return;
-      setSetup(progress);
-      setActivity(logs);
-      setMonthly(monthlyOverview);
-      setSummary(venueSummary);
+      const overview = await fetchDashboardAccountOverview(owned);
+      if (cancelled) return;
+      setAccount(overview);
+
+      const activeId = restaurant?.id ?? owned[0]?.id;
+      if (activeId) {
+        const logs = await fetchDashboardRecentActivity(activeId, 5);
+        if (!cancelled) setActivity(logs);
+      } else if (!cancelled) {
+        setActivity([]);
+      }
     })();
     return () => {
       cancelled = true;
     };
-  }, [restaurant?.id, restaurant?.licenseStatus, restaurant?.registeredDeviceIds.length]);
+  }, [restaurant?.id]);
 
-  const summaryMetrics = useMemo(
-    () => [
-      { label: t("overview.summary_products"), value: summary.products, Icon: Package },
-      { label: t("overview.summary_staff"), value: summary.staff, Icon: Users },
-      { label: t("overview.summary_tables"), value: summary.tables, Icon: UtensilsCrossed },
-      { label: t("overview.summary_printers"), value: summary.printers, Icon: Printer },
-    ],
-    [summary, t],
-  );
-
-  if (restaurant === undefined) {
-    return (
-      <div className={cn(shell, "space-y-4")}>
-        <Skeleton className="h-12 w-72 rounded-2xl" />
-        <Skeleton className="h-40 w-full rounded-[1.5rem]" />
-        <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-5">
-          <Skeleton className="h-28 rounded-[1.35rem]" />
-          <Skeleton className="h-28 rounded-[1.35rem]" />
-          <Skeleton className="h-28 rounded-[1.35rem]" />
-          <Skeleton className="h-28 rounded-[1.35rem]" />
-          <Skeleton className="h-28 rounded-[1.35rem]" />
-        </div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const services = await checkVyntexServices();
+        if (cancelled) return;
+        const bad = services.filter((s) => !s.operational).length;
+        setDegradedCount(bad);
+        setSystemOk(bad === 0);
+      } catch {
+        if (!cancelled) {
+          setSystemOk(null);
+          setDegradedCount(0);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const openInstallerDownload = (url: string, arch: "x64" | "arm64") => {
     triggerInstallerDownload(url, arch, versionLabel);
     toast.success(t("toast.download_started"));
   };
 
-  if (!restaurant) {
-    return (
-      <div data-dashboard-overview className="min-h-full w-full bg-[#f6f8fc] text-slate-900">
-        <div className={shell}>
-          <TopBar
-            venueName={t("overview.no_venue_yet")}
-            venueActive={false}
-            venueActiveLabel={t("overview.venue_active_badge")}
-            searchPlaceholder={t("overview.search_placeholder")}
-            shortcutLabel={t("overview.search_shortcut")}
-          />
+  const selectVenue = async (id: string) => {
+    setDashboardRestaurantId(id);
+    await refresh();
+  };
 
-          <section className="relative mb-6 overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white p-6 shadow-[0_18px_50px_-34px_rgba(15,23,42,0.4)] sm:p-8">
-            <div
-              className="pointer-events-none absolute -left-10 top-0 h-56 w-[28rem] rounded-full opacity-80"
-              style={{
-                background:
-                  "radial-gradient(circle, rgba(29,95,240,0.16), transparent 68%)",
-              }}
-            />
-            <div className="relative grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1d5ff0]/80">
-                  {t("overview.welcome_eyebrow")}
-                </p>
-                <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                  {t("overview.welcome", { name: displayName })}
-                </h1>
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-500">
-                  {t("overview.empty_subtitle")}
-                </p>
-                <Button
-                  asChild
-                  className="mt-6 h-11 rounded-2xl bg-[#1d5ff0] px-5 text-white hover:bg-[#174bdb]"
-                >
-                  <Link to="/dashboard/get-started">
-                    <Plus className="mr-1.5 size-4" />
-                    {t("overview.activate_license")}
-                  </Link>
-                </Button>
-              </div>
-              <div className="overflow-hidden rounded-[1.35rem]">
-                <img
-                  src="/marketing/home-hero-pos.jpg"
-                  alt=""
-                  className="h-44 w-full object-cover sm:h-52"
-                />
-              </div>
-            </div>
-          </section>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-            <PremiumStatCard
-              label={t("overview.stat_active_license")}
-              value={t("overview.not_activated")}
-              subtitle={t("overview.setup_required")}
-              icon={Shield}
-            />
-            <PremiumStatCard
-              label={t("stat.plan")}
-              value="—"
-              subtitle={t("overview.choose_during_activation")}
-              icon={Layers}
-            />
-            <PremiumStatCard
-              label={t("stat.days_remaining")}
-              value="—"
-              subtitle={t("overview.no_active_license")}
-              icon={Timer}
-            />
-            <PremiumStatCard
-              label={t("devices.title")}
-              value="0"
-              subtitle={t("overview.no_connected_devices")}
-              icon={Monitor}
-            />
-            <PremiumStatCard
-              label={t("venue.last_sync")}
-              value={t("overview.not_yet")}
-              subtitle={t("overview.activate_pos_first")}
-              icon={RefreshCw}
-            />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const daysLeft = daysUntil(restaurant.licenseExpiry);
-  const isExpiringSoon = daysLeft <= 7;
-  const deviceCount = restaurant.registeredDeviceIds.length;
-  const maxDevices = restaurant.maxTerminals;
-  const deviceProgress = maxDevices > 0 ? (deviceCount / maxDevices) * 100 : 0;
-  const typeLabel = dashboardTypeLabel(restaurant.type, lang);
-  const planLabel = dashboardPlanLabel(restaurant.plan, lang);
-  const licenseActive = restaurant.licenseStatus === "active";
-  const lastSyncLabel = restaurant.lastPosSyncAt
-    ? formatDateTime(restaurant.lastPosSyncAt, dateLocale)
-    : t("venue.last_sync_never");
   const osLabel =
     installTab === "windows"
       ? t("install.tab_windows")
@@ -472,16 +227,78 @@ export default function DashboardOverviewModern() {
         ? t("install.tab_mac")
         : t("install.tab_android");
 
+  const deviceCount = account?.deviceCount ?? restaurant?.registeredDeviceIds.length ?? 0;
+  const maxDevices = account?.maxDevices || restaurant?.maxTerminals || 0;
+  const deviceProgress = maxDevices > 0 ? (deviceCount / maxDevices) * 100 : 0;
+
+  if (restaurant === undefined) {
+    return (
+      <div className={cn(shell, "space-y-4")}>
+        <Skeleton className="h-12 w-80 rounded-2xl" />
+        <Skeleton className="h-40 w-full rounded-[1.5rem]" />
+        <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-6">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-28 rounded-[1.35rem]" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div data-dashboard-overview className="min-h-full w-full bg-[#f6f8fc] text-slate-900">
       <div className={shell}>
-        <TopBar
-          venueName={restaurant.name}
-          venueActive={licenseActive}
-          venueActiveLabel={t("overview.venue_active_badge")}
-          searchPlaceholder={t("overview.search_placeholder")}
-          shortcutLabel={t("overview.search_shortcut")}
-        />
+        {/* Top bar */}
+        <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.45)]"
+            >
+              <Home className="size-4 text-[#1d5ff0]" strokeWidth={1.8} />
+              <span className="max-w-[12rem] truncate">{activeVenueName}</span>
+              <ChevronDown className="size-4 text-slate-400" />
+            </button>
+            {licenseActive ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
+                <span className="size-1.5 rounded-full bg-emerald-500" />
+                {t("overview.venue_active_badge")}
+              </span>
+            ) : null}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label className="relative min-w-0 flex-1 lg:w-[22rem] lg:flex-none">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                placeholder={t("overview.search_placeholder")}
+                className="h-11 w-full rounded-2xl border border-slate-200/80 bg-white pl-10 pr-14 text-sm text-slate-700 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.4)] outline-none transition focus:border-[#1d5ff0]/40 focus:ring-4 focus:ring-[#1d5ff0]/10"
+              />
+              <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-400 sm:inline">
+                {t("overview.search_shortcut")}
+              </kbd>
+            </label>
+            <button
+              type="button"
+              className="relative flex size-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 bg-white text-slate-500 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.4)]"
+              aria-label={t("overview.notifications")}
+            >
+              <Bell className="size-4" />
+              <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-[#1d5ff0] ring-2 ring-white" />
+            </button>
+            <Link
+              to="/dashboard/settings"
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white py-1.5 pl-1.5 pr-2.5 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.4)]"
+              aria-label={t("nav.profile_aria")}
+            >
+              <span className="flex size-8 items-center justify-center rounded-full bg-[#1d5ff0] text-xs font-bold text-white">
+                {initials}
+              </span>
+              <ChevronDown className="size-3.5 text-slate-400" />
+            </Link>
+          </div>
+        </div>
 
         {/* Hero */}
         <section className="relative mb-5 overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white shadow-[0_18px_50px_-34px_rgba(15,23,42,0.4)]">
@@ -489,119 +306,96 @@ export default function DashboardOverviewModern() {
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "radial-gradient(ellipse 55% 90% at 8% 20%, rgba(29,95,240,0.14), transparent 60%), radial-gradient(ellipse 40% 70% at 55% 0%, rgba(56,189,248,0.10), transparent 55%)",
+                "radial-gradient(ellipse 55% 90% at 8% 20%, rgba(29,95,240,0.14), transparent 60%), radial-gradient(ellipse 45% 80% at 92% 10%, rgba(56,189,248,0.16), transparent 55%)",
             }}
           />
-          <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10">
+          <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-10">
             <div className="flex flex-col justify-center py-2 lg:py-4">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1d5ff0]/85">
                 {t("overview.welcome_eyebrow")}
               </p>
               <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-[2.5rem] sm:leading-[1.1]">
-                {restaurant.name}
+                {t("overview.dashboard_heading")}
               </h1>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-500 sm:text-[15px]">
                 {t("overview.welcome_hero_subtitle")}
               </p>
+              {!restaurant ? (
+                <Button
+                  asChild
+                  className="mt-6 h-11 w-fit rounded-2xl bg-[#1d5ff0] px-5 text-white hover:bg-[#174bdb]"
+                >
+                  <Link to="/dashboard/get-started">
+                    <Plus className="mr-1.5 size-4" />
+                    {t("overview.activate_license")}
+                  </Link>
+                </Button>
+              ) : null}
             </div>
             <div className="relative overflow-hidden rounded-[1.35rem] shadow-[0_16px_40px_-24px_rgba(15,23,42,0.45)]">
               <img
-                src="/marketing/home-hero-pos.jpg"
+                src="/marketing/register-devices-light.png"
                 alt=""
-                className="h-44 w-full object-cover sm:h-52 lg:h-[11.5rem]"
+                className="h-44 w-full object-contain bg-gradient-to-br from-[#eef4ff] to-white p-4 sm:h-52 lg:h-[11.5rem]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent" />
-              <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold tracking-wide text-slate-800 backdrop-blur">
-                VyntexPOS
-              </span>
             </div>
           </div>
         </section>
 
-        {/* KPI row */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          <PremiumStatCard
-            label={t("overview.stat_active_license")}
-            value={typeLabel}
-            icon={Shield}
+        {/* KPI row — 6 cards */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <StatCard
+            label={t("overview.stat_venues")}
+            value={String(account?.venueCount ?? (restaurant ? 1 : 0))}
+            icon={Building2}
             badge={
-              licenseActive
-                ? { label: t("venue.active"), tone: "success" }
+              (account?.activeVenueCount ?? (licenseActive ? 1 : 0)) > 0
+                ? t("overview.stat_active_count", {
+                    count: account?.activeVenueCount ?? (licenseActive ? 1 : 0),
+                  })
                 : undefined
             }
           />
-          <PremiumStatCard
-            label={t("stat.plan")}
-            value={planLabel}
-            subtitle={t("overview.device_limit", { count: maxDevices })}
-            icon={Layers}
-          />
-          <PremiumStatCard
-            label={t("stat.days_remaining")}
-            value={t("stat.days_value", { count: daysLeft })}
-            subtitle={t("overview.until_date", {
-              date: formatDate(restaurant.licenseExpiry, dateLocale),
-            })}
-            icon={Timer}
-            warn={isExpiringSoon}
-          />
-          <PremiumStatCard
-            label={t("devices.title")}
-            value={`${deviceCount} / ${maxDevices}`}
-            subtitle={t("overview.active_devices")}
+          <StatCard
+            label={t("overview.stat_devices")}
+            value={`${deviceCount} / ${maxDevices || "—"}`}
             icon={Monitor}
-            progress={deviceProgress}
+            progress={maxDevices > 0 ? deviceProgress : undefined}
           />
-          <PremiumStatCard
-            label={t("venue.last_sync")}
+          <StatCard
+            label={t("overview.stat_staff")}
+            value={String(account?.staffCount ?? 0)}
+            icon={Users}
+          />
+          <StatCard
+            label={t("overview.stat_products")}
+            value={String(account?.productCount ?? 0)}
+            icon={Package}
+          />
+          <StatCard
+            label={t("overview.stat_license")}
+            value={licenseActive ? t("venue.active") : t("overview.not_activated")}
+            icon={Shield}
+            badge={licenseActive ? t("venue.active") : undefined}
+          />
+          <StatCard
+            label={t("stat.days_remaining")}
             value={
-              restaurant.lastPosSyncAt
-                ? formatDateTime(restaurant.lastPosSyncAt, dateLocale)
-                : t("overview.not_yet")
+              daysLeft != null ? t("stat.days_value", { count: daysLeft }) : "—"
             }
-            icon={RefreshCw}
-            badge={
-              restaurant.lastPosSyncAt
-                ? { label: t("overview.synced_badge"), tone: "success" }
-                : undefined
+            subtitle={
+              restaurant?.licenseExpiry
+                ? t("overview.until_date", {
+                    date: formatDate(restaurant.licenseExpiry, dateLocale),
+                  })
+                : t("overview.no_active_license")
             }
+            icon={Timer}
           />
         </div>
 
-        {/* Middle: summary + setup */}
+        {/* Middle row */}
         <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-12">
-          <section className={cn(card, "p-5 sm:p-6 xl:col-span-7")}>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-base font-semibold text-slate-900">
-                {t("overview.summary_title")}
-              </h2>
-              <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-medium text-slate-500">
-                {t("overview.summary_range")}
-                <ChevronDown className="size-3.5" />
-              </span>
-            </div>
-
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {summaryMetrics.map(({ label, value, Icon }) => (
-                <div
-                  key={label}
-                  className="rounded-2xl border border-slate-100 bg-[#f8faff] px-3 py-3"
-                >
-                  <span className="flex size-8 items-center justify-center rounded-xl bg-white text-[#1d5ff0] shadow-sm">
-                    <Icon className="size-4" strokeWidth={1.7} />
-                  </span>
-                  <p className="mt-3 text-xl font-bold tabular-nums text-slate-900">{value}</p>
-                  <p className="mt-0.5 text-[11px] font-medium text-slate-400">{label}</p>
-                </div>
-              ))}
-            </div>
-
-            <SoftAreaChart
-              points={monthly.points.length ? monthly.points : [2, 4, 3, 6, 5, 8, 7, 9]}
-              ariaLabel={t("overview.sales_trend_aria")}
-            />
-          </section>
-
           <section className={cn(card, "flex flex-col p-5 sm:p-6 xl:col-span-5")}>
             <div className="flex items-center gap-3">
               <span className="flex size-11 items-center justify-center rounded-2xl bg-[#eef4ff] text-[#1d5ff0]">
@@ -609,7 +403,7 @@ export default function DashboardOverviewModern() {
               </span>
               <div>
                 <h3 className="text-base font-semibold text-slate-900">
-                  {t("install.title")}
+                  {t("overview.setup_card_title")}
                 </h3>
                 <p className="text-xs text-slate-500">{t("install.subtitle")}</p>
               </div>
@@ -699,90 +493,158 @@ export default function DashboardOverviewModern() {
               </div>
             </div>
           </section>
-        </div>
 
-        {/* Bottom row */}
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <section className={cn(card, "p-5")}>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-              {t("venue.label")}
-            </p>
-            <h3 className="mt-2 text-lg font-semibold text-slate-900">{restaurant.name}</h3>
-            {restaurant.address?.trim() ? (
-              <p className="mt-3 flex items-start gap-2 text-sm text-slate-500">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-[#1d5ff0]" />
-                {restaurant.address}
-              </p>
-            ) : null}
-            <div className="mt-4 flex items-center gap-2 rounded-2xl border border-slate-100 bg-[#f8faff] px-3 py-2.5 text-sm text-slate-600">
-              <Calendar className="size-4 shrink-0 text-[#1d5ff0]" strokeWidth={1.6} />
-              <span>
-                {t("venue.expires")}{" "}
-                <span className="font-semibold text-slate-900">
-                  {formatDate(restaurant.licenseExpiry, dateLocale)}
-                </span>
-              </span>
+          <section className={cn(card, "p-5 sm:p-6 xl:col-span-4")}>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-base font-semibold text-slate-900">
+                {t("overview.my_venues")}
+              </h3>
+              <Link
+                to="/dashboard/business-settings"
+                className="inline-flex items-center text-[11px] font-semibold text-[#1d5ff0] hover:underline"
+              >
+                {t("overview.view_all")}
+                <ArrowRight className="ml-1 size-3.5" />
+              </Link>
             </div>
-          </section>
-
-          <section className={cn(card, "p-5")}>
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-                  {t("setup.title")}
-                </p>
-                <p className="mt-1 text-sm font-semibold text-slate-900">
-                  {setup?.percent === 100
-                    ? t("overview.setup_complete")
-                    : t("overview.setup_on_track")}
-                </p>
-              </div>
-              <span className="text-sm font-bold tabular-nums text-[#1d5ff0]">
-                {setup?.percent ?? 0}%
-              </span>
-            </div>
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="h-full rounded-full bg-[#1d5ff0] transition-all duration-500"
-                style={{ width: `${setup?.percent ?? 0}%` }}
-              />
-            </div>
-            <ul className="mt-4 space-y-2.5">
-              {(setup?.steps ?? []).map((step, i) => (
-                <li key={step.id} className="flex items-center gap-2.5 text-xs">
-                  {step.done ? (
-                    <span className="flex size-5 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-                      <CheckCircle2 className="size-3.5" />
+            <ul className="mt-4 space-y-2">
+              {(account?.venues ?? []).slice(0, 5).map((venue) => (
+                <li key={venue.id}>
+                  <button
+                    type="button"
+                    onClick={() => void selectVenue(venue.id)}
+                    className={cn(
+                      "flex w-full items-center gap-3 rounded-2xl border px-3 py-3 text-left transition-colors",
+                      restaurant?.id === venue.id
+                        ? "border-[#c7d7ff] bg-[#eef4ff]"
+                        : "border-slate-100 bg-[#f8faff] hover:border-slate-200",
+                    )}
+                  >
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#1d5ff0] shadow-sm">
+                      <Building2 className="size-4" strokeWidth={1.7} />
                     </span>
-                  ) : (
-                    <Circle className="size-5 shrink-0 text-slate-300" />
-                  )}
-                  <span className={step.done ? "text-slate-500" : "font-medium text-slate-800"}>
-                    {t(SETUP_STEP_KEYS[i] ?? "setup.install")}
-                  </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-slate-900">
+                        {venue.name}
+                      </span>
+                      {venue.active ? (
+                        <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                          <CheckCircle2 className="size-3" />
+                          {t("venue.active")}
+                        </span>
+                      ) : null}
+                    </span>
+                    <ChevronRight className="size-4 shrink-0 text-slate-300" />
+                  </button>
                 </li>
               ))}
-              {!setup ? (
-                EMPTY_SETUP_STEP_KEYS.map((key) => (
-                  <li key={key} className="flex items-center gap-2.5 text-xs text-slate-500">
-                    <Circle className="size-5 text-slate-300" />
-                    {t(key)}
-                  </li>
-                ))
+              {(account?.venues.length ?? 0) === 0 ? (
+                <li className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
+                  {t("overview.no_venues_list")}
+                </li>
               ) : null}
             </ul>
           </section>
 
-          <section className={cn(card, "p-5")}>
+          <section className={cn(card, "p-5 sm:p-6 xl:col-span-3")}>
+            <h3 className="text-base font-semibold text-slate-900">
+              {t("overview.quick_actions")}
+            </h3>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              {(
+                [
+                  {
+                    label: t("overview.quick_download_pos"),
+                    icon: Download,
+                    to: "/dashboard/downloads",
+                  },
+                  {
+                    label: t("overview.quick_manage_venues"),
+                    icon: Building2,
+                    to: "/dashboard/business-settings",
+                  },
+                  {
+                    label: t("overview.quick_manage_team"),
+                    icon: Users,
+                    to: "/dashboard/team-access",
+                  },
+                  {
+                    label: t("overview.quick_settings"),
+                    icon: Settings,
+                    to: "/dashboard/settings",
+                  },
+                ] as const
+              ).map((action) => (
+                <Link
+                  key={action.to}
+                  to={action.to}
+                  className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-100 bg-[#f8faff] px-3 py-4 text-center transition-colors hover:border-[#c7d7ff] hover:bg-[#eef4ff]"
+                >
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-white text-[#1d5ff0] shadow-sm">
+                    <action.icon className="size-4" strokeWidth={1.7} />
+                  </span>
+                  <span className="text-[11px] font-semibold leading-tight text-slate-700">
+                    {action.label}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        {/* Bottom row */}
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <section className={cn(card, "p-5 sm:p-6")}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex size-11 items-center justify-center rounded-full bg-[#eef4ff] text-sm font-bold text-[#1d5ff0]">
+                  v{versionLabel}
+                </span>
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+                    {t("overview.latest_update")}
+                  </p>
+                  <p className="mt-0.5 text-sm font-semibold text-slate-900">
+                    {t("overview.whats_new")}
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700 ring-1 ring-emerald-200/80">
+                {t("overview.update_new_badge")}
+              </span>
+            </div>
+            <ul className="mt-4 space-y-2.5">
+              {[
+                t("overview.update_changelog_1"),
+                t("overview.update_changelog_2"),
+                t("overview.update_changelog_3"),
+              ].map((line) => (
+                <li key={line} className="flex items-start gap-2 text-xs text-slate-600">
+                  <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-500" />
+                  {line}
+                </li>
+              ))}
+            </ul>
+            <Link
+              to="/dashboard/downloads"
+              className="mt-5 inline-flex items-center text-[11px] font-semibold text-[#1d5ff0] hover:underline"
+            >
+              {t("overview.update_history")}
+              <ArrowRight className="ml-1 size-3.5" />
+            </Link>
+          </section>
+
+          <section className={cn(card, "p-5 sm:p-6")}>
             <div className="flex items-center justify-between">
               <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                 {t("activity.title")}
               </p>
               <Link
                 to="/dashboard/support"
-                className="text-[11px] font-semibold text-[#1d5ff0] hover:underline"
+                className="inline-flex items-center text-[11px] font-semibold text-[#1d5ff0] hover:underline"
               >
                 {t("overview.view_all")}
+                <ArrowRight className="ml-1 size-3.5" />
               </Link>
             </div>
             {activity.length === 0 ? (
@@ -790,7 +652,7 @@ export default function DashboardOverviewModern() {
             ) : (
               <ul className="relative mt-4 space-y-4 before:absolute before:bottom-1 before:left-[7px] before:top-1 before:w-px before:bg-slate-200">
                 {activity.slice(0, 4).map((item) => (
-                  <li key={item.id} className="relative flex gap-3 pl-0">
+                  <li key={item.id} className="relative flex gap-3">
                     <span className="relative z-10 mt-1 size-3.5 shrink-0 rounded-full border-2 border-white bg-[#1d5ff0] shadow" />
                     <div className="min-w-0">
                       <p className="truncate text-xs font-semibold capitalize text-slate-800">
@@ -806,58 +668,56 @@ export default function DashboardOverviewModern() {
             )}
           </section>
 
-          <section className={cn(card, "p-5")}>
-            <div className="flex items-center justify-between">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-                {t("overview.notifications")}
+          <section className={cn(card, "p-5 sm:p-6")}>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+              {t("overview.system_status")}
+            </p>
+            <div
+              className={cn(
+                "mt-4 flex flex-col items-center rounded-[1.25rem] px-4 py-8 text-center",
+                systemOk === false
+                  ? "bg-amber-50"
+                  : systemOk === true
+                    ? "bg-emerald-50"
+                    : "bg-slate-50",
+              )}
+            >
+              <span
+                className={cn(
+                  "flex size-14 items-center justify-center rounded-full",
+                  systemOk === false
+                    ? "bg-amber-100 text-amber-600"
+                    : systemOk === true
+                      ? "bg-emerald-100 text-emerald-600"
+                      : "bg-slate-100 text-slate-400",
+                )}
+              >
+                <CheckCircle2 className="size-7" strokeWidth={1.7} />
+              </span>
+              <p className="mt-4 text-sm font-semibold text-slate-900">
+                {systemOk === null
+                  ? t("overview.system_checking")
+                  : systemOk
+                    ? t("overview.system_ok_title")
+                    : t("overview.system_degraded_title")}
+              </p>
+              <p className="mt-1 max-w-xs text-xs text-slate-500">
+                {systemOk === null
+                  ? "…"
+                  : systemOk
+                    ? t("overview.system_ok_body")
+                    : t("overview.system_degraded_body", { count: degradedCount })}
               </p>
               <Link
-                to="/dashboard/settings?tab=notifications"
-                className="text-[11px] font-semibold text-[#1d5ff0] hover:underline"
+                to="/dashboard/system-status"
+                className="mt-4 inline-flex items-center text-[11px] font-semibold text-[#1d5ff0] hover:underline"
               >
                 {t("overview.view_all")}
+                <ArrowRight className="ml-1 size-3.5" />
               </Link>
-            </div>
-            <div className="mt-4 space-y-3">
-              <div className="flex gap-3 rounded-2xl bg-[#eef4ff] p-3">
-                <PackageCheck className="mt-0.5 size-4 shrink-0 text-[#1d5ff0]" />
-                <div>
-                  <p className="text-xs font-semibold text-slate-800">
-                    {t("overview.pos_up_to_date")}
-                  </p>
-                  <p className="mt-0.5 text-[10px] text-slate-500">
-                    {t("overview.version_available", { version: versionLabel })}
-                  </p>
-                </div>
-              </div>
-              <div className="flex gap-3 rounded-2xl bg-emerald-50 p-3">
-                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-500" />
-                <div>
-                  <p className="text-xs font-semibold text-slate-800">
-                    {t("overview.cloud_sync_enabled")}
-                  </p>
-                  <p className="mt-0.5 text-[10px] text-slate-500">{lastSyncLabel}</p>
-                </div>
-              </div>
             </div>
           </section>
         </div>
-
-        <section className="mt-4 flex flex-col gap-4 rounded-[1.35rem] border border-[#dbe7ff] bg-gradient-to-r from-[#eef4ff] to-[#f8faff] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-sm font-semibold text-slate-900">{t("overview.upgrade_title")}</p>
-            <p className="mt-0.5 text-xs text-slate-500">{t("overview.upgrade_hint")}</p>
-          </div>
-          <Button
-            asChild
-            variant="outline"
-            className="shrink-0 rounded-2xl border-[#c7d7ff] bg-white text-[#1d5ff0] hover:bg-[#eef4ff]"
-          >
-            <Link to="/dashboard/settings?tab=billing">
-              {t("overview.upgrade_now")} <ArrowRight className="ml-2 size-4" />
-            </Link>
-          </Button>
-        </section>
       </div>
     </div>
   );
