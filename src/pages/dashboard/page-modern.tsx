@@ -309,36 +309,27 @@ export default function DashboardOverviewModern() {
                 "radial-gradient(ellipse 55% 90% at 8% 20%, rgba(29,95,240,0.14), transparent 60%), radial-gradient(ellipse 45% 80% at 92% 10%, rgba(56,189,248,0.16), transparent 55%)",
             }}
           />
-          <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-10">
-            <div className="flex flex-col justify-center py-2 lg:py-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1d5ff0]/85">
-                {t("overview.welcome_eyebrow")}
-              </p>
-              <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-[2.5rem] sm:leading-[1.1]">
-                {t("overview.dashboard_heading")}
-              </h1>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-500 sm:text-[15px]">
-                {t("overview.welcome_hero_subtitle")}
-              </p>
-              {!restaurant ? (
-                <Button
-                  asChild
-                  className="mt-6 h-11 w-fit rounded-2xl bg-[#1d5ff0] px-5 text-white hover:bg-[#174bdb]"
-                >
-                  <Link to="/dashboard/get-started">
-                    <Plus className="mr-1.5 size-4" />
-                    {t("overview.activate_license")}
-                  </Link>
-                </Button>
-              ) : null}
-            </div>
-            <div className="relative overflow-hidden rounded-[1.35rem] shadow-[0_16px_40px_-24px_rgba(15,23,42,0.45)]">
-              <img
-                src="/marketing/register-devices-light.png"
-                alt=""
-                className="h-44 w-full object-contain bg-gradient-to-br from-[#eef4ff] to-white p-4 sm:h-52 lg:h-[11.5rem]"
-              />
-            </div>
+          <div className="relative flex flex-col justify-center p-6 sm:p-8 lg:py-10">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1d5ff0]/85">
+              {t("overview.welcome_eyebrow")}
+            </p>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-[2.5rem] sm:leading-[1.1]">
+              {t("overview.dashboard_heading")}
+            </h1>
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-500 sm:text-[15px]">
+              {t("overview.welcome_hero_subtitle")}
+            </p>
+            {!restaurant ? (
+              <Button
+                asChild
+                className="mt-6 h-11 w-fit rounded-2xl bg-[#1d5ff0] px-5 text-white hover:bg-[#174bdb]"
+              >
+                <Link to="/dashboard/get-started">
+                  <Plus className="mr-1.5 size-4" />
+                  {t("overview.activate_license")}
+                </Link>
+              </Button>
+            ) : null}
           </div>
         </section>
 
@@ -434,63 +425,54 @@ export default function DashboardOverviewModern() {
               ))}
             </div>
 
-            <div className="mt-5 grid flex-1 gap-4 sm:grid-cols-[1fr_1fr] sm:items-center">
-              <div className="overflow-hidden rounded-2xl border border-slate-100 bg-[#f8faff]">
-                <img
-                  src="/marketing/register-devices-light.png"
-                  alt=""
-                  className="h-36 w-full object-contain object-center p-2 sm:h-40"
-                />
-              </div>
-              <div className="space-y-3">
-                <dl className="space-y-2 text-xs">
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-slate-400">{t("overview.installer_version")}</dt>
-                    <dd className="font-semibold text-slate-800">v{versionLabel}</dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-slate-400">{t("overview.installer_size")}</dt>
-                    <dd className="font-semibold text-slate-800">
-                      {t("overview.installer_size_value")}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-slate-400">{t("overview.installer_updated")}</dt>
-                    <dd className="font-semibold text-slate-800">
-                      {installerFileMtime || "—"}
-                    </dd>
-                  </div>
-                </dl>
+            <div className="mt-5 space-y-4">
+              <dl className="space-y-2 rounded-2xl border border-slate-100 bg-[#f8faff] px-4 py-3 text-xs">
+                <div className="flex justify-between gap-3">
+                  <dt className="text-slate-400">{t("overview.installer_version")}</dt>
+                  <dd className="font-semibold text-slate-800">v{versionLabel}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-slate-400">{t("overview.installer_size")}</dt>
+                  <dd className="font-semibold text-slate-800">
+                    {t("overview.installer_size_value")}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-slate-400">{t("overview.installer_updated")}</dt>
+                  <dd className="font-semibold text-slate-800">
+                    {installerFileMtime || "—"}
+                  </dd>
+                </div>
+              </dl>
 
-                {installTab === "windows" ? (
-                  <div className="space-y-2">
+              {installTab === "windows" ? (
+                <div className="space-y-2">
+                  <Button
+                    type="button"
+                    onClick={() => openInstallerDownload(installerUrlX64, "x64")}
+                    className="h-11 w-full rounded-2xl bg-[#1d5ff0] text-white hover:bg-[#174bdb]"
+                  >
+                    <Download className="mr-2 size-4" />
+                    {t("overview.download_for", { os: osLabel })}
+                  </Button>
+                  {installerUrlArm64 ? (
                     <Button
                       type="button"
-                      onClick={() => openInstallerDownload(installerUrlX64, "x64")}
-                      className="h-11 w-full rounded-2xl bg-[#1d5ff0] text-white hover:bg-[#174bdb]"
+                      variant="outline"
+                      onClick={() => openInstallerDownload(installerUrlArm64, "arm64")}
+                      className="h-10 w-full rounded-2xl"
                     >
-                      <Download className="mr-2 size-4" />
-                      {t("overview.download_for", { os: osLabel })}
+                      {t("install.win_arm")}
                     </Button>
-                    {installerUrlArm64 ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => openInstallerDownload(installerUrlArm64, "arm64")}
-                        className="h-10 w-full rounded-2xl"
-                      >
-                        {t("install.win_arm")}
-                      </Button>
-                    ) : null}
-                  </div>
-                ) : (
-                  <p className="rounded-2xl bg-slate-50 px-3 py-6 text-center text-sm text-slate-500">
-                    {installTab === "mac"
-                      ? t("install.tab_mac_soon")
-                      : t("install.tab_android_soon")}
-                  </p>
-                )}
-              </div>
+                  ) : null}
+                </div>
+              ) : (
+                <p className="rounded-2xl bg-slate-50 px-3 py-6 text-center text-sm text-slate-500">
+                  {installTab === "mac"
+                    ? t("install.tab_mac_soon")
+                    : t("install.tab_android_soon")}
+                </p>
+              )}
             </div>
           </section>
 
