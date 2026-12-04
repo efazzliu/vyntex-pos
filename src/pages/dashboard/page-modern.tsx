@@ -48,9 +48,9 @@ import {
   Plus,
   Search,
   Settings,
+  Calendar,
   Shield,
   Smartphone,
-  Timer,
   Users,
 } from "lucide-react";
 
@@ -90,26 +90,62 @@ function initialsFromName(name: string): string {
 const shell = "w-full min-w-0 px-4 pb-12 pt-16 sm:px-6 md:px-8 lg:px-10";
 
 const card =
-  "rounded-[1.35rem] border border-slate-200/70 bg-white shadow-[0_10px_40px_-28px_rgba(15,23,42,0.35)]";
+  "rounded-[1.35rem] border border-slate-200/80 bg-white shadow-[0_14px_40px_-24px_rgba(15,23,42,0.45)]";
 
 function HeroLaptop() {
   return (
-    <div className="relative mx-auto w-full max-w-[28rem]">
-      <div className="relative mx-auto w-[88%]">
-        <div className="overflow-hidden rounded-[1.1rem] border border-slate-300/80 bg-slate-900 shadow-[0_24px_50px_-28px_rgba(15,23,42,0.55)] ring-1 ring-black/5">
-          <div className="flex items-center justify-center bg-gradient-to-br from-[#1d5ff0] via-[#2563eb] to-[#0ea5e9] px-6 py-10 sm:py-12">
+    <div className="relative mx-auto w-full max-w-[26rem]">
+      {/* Soft blue waves behind the laptop — matches mockup card art */}
+      <svg
+        className="pointer-events-none absolute -right-6 -top-8 h-[120%] w-[120%] text-[#7eb6ff]/45"
+        viewBox="0 0 420 280"
+        fill="none"
+        aria-hidden
+      >
+        <path
+          d="M20 180C70 110 130 80 200 95C270 110 310 70 400 40"
+          stroke="currentColor"
+          strokeWidth="28"
+          strokeLinecap="round"
+          opacity="0.55"
+        />
+        <path
+          d="M10 220C80 160 140 140 210 155C280 170 330 130 410 90"
+          stroke="currentColor"
+          strokeWidth="22"
+          strokeLinecap="round"
+          opacity="0.4"
+        />
+        <path
+          d="M40 250C100 200 160 185 230 195C300 205 350 175 420 140"
+          stroke="#93c5fd"
+          strokeWidth="16"
+          strokeLinecap="round"
+          opacity="0.35"
+        />
+      </svg>
+
+      <div className="relative mx-auto w-[86%]" style={{ perspective: "1100px" }}>
+        <div
+          className="overflow-hidden rounded-[1.05rem] border border-slate-300/90 bg-slate-800 shadow-[0_28px_55px_-22px_rgba(15,23,42,0.55)] ring-1 ring-white/40"
+          style={{ transform: "rotateX(4deg) rotateY(-4deg)" }}
+        >
+          <div className="flex items-center justify-center bg-gradient-to-br from-[#1d5ff0] via-[#2b6cf5] to-[#38bdf8] px-6 py-11 sm:py-12">
             <div className="flex flex-col items-center text-center text-white">
               <img
                 src={VYNTEX_APP_LOGO_SRC}
                 alt=""
-                className="size-14 rounded-2xl bg-white/15 p-2 shadow-lg shadow-black/10 sm:size-16"
+                className="size-14 rounded-2xl bg-white/20 p-2 shadow-lg shadow-black/15 sm:size-16"
               />
               <p className="mt-3 text-lg font-bold tracking-tight sm:text-xl">VyntexPOS</p>
             </div>
           </div>
         </div>
-        <div className="relative mx-auto -mt-px h-2.5 w-[102%] rounded-b-xl bg-gradient-to-b from-slate-300 to-slate-400 shadow-sm" />
-        <div className="mx-auto h-1.5 w-[38%] rounded-b-md bg-slate-400/90" />
+        <div
+          className="relative mx-auto -mt-px h-3 w-[104%] rounded-b-[0.85rem] bg-gradient-to-b from-slate-200 via-slate-300 to-slate-400 shadow-[0_10px_20px_-8px_rgba(15,23,42,0.45)]"
+          style={{ transform: "rotateX(4deg) rotateY(-4deg)" }}
+        />
+        <div className="mx-auto mt-0.5 h-1.5 w-[40%] rounded-b-md bg-slate-400/85" />
       </div>
     </div>
   );
@@ -122,6 +158,7 @@ function StatCard({
   icon: Icon,
   badge,
   progress,
+  badgeOnly,
 }: {
   label: string;
   value: string;
@@ -129,30 +166,46 @@ function StatCard({
   icon: LucideIcon;
   badge?: string;
   progress?: number;
+  /** When true, show the badge as the primary value (license card in mockup). */
+  badgeOnly?: boolean;
 }) {
   return (
-    <div className={cn(card, "flex min-h-[108px] flex-col justify-between gap-3 p-4")}>
+    <div
+      className={cn(
+        card,
+        "flex min-h-[118px] flex-col justify-between gap-3 p-4 ring-1 ring-slate-100/80",
+      )}
+    >
       <div className="flex items-start gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#eef4ff] text-[#1d5ff0]">
           <Icon className="size-5" strokeWidth={1.6} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+          <p className="text-[10px] font-semibold uppercase leading-snug tracking-[0.06em] text-slate-400">
             {label}
           </p>
-          <div className="mt-1 flex flex-wrap items-center gap-2">
-            <p className="truncate text-lg font-semibold tracking-tight text-slate-900">
-              {value}
-            </p>
-            {badge ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
-                <CheckCircle2 className="size-3" />
+          {badgeOnly && badge ? (
+            <div className="mt-2">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
+                <CheckCircle2 className="size-3.5" />
                 {badge}
               </span>
-            ) : null}
-          </div>
+            </div>
+          ) : (
+            <>
+              <p className="mt-1.5 truncate text-[1.35rem] font-bold leading-none tracking-tight text-slate-900">
+                {value}
+              </p>
+              {badge ? (
+                <span className="mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
+                  <CheckCircle2 className="size-3" />
+                  {badge}
+                </span>
+              ) : null}
+            </>
+          )}
           {subtitle ? (
-            <p className="mt-0.5 truncate text-[11px] text-slate-400">{subtitle}</p>
+            <p className="mt-1.5 truncate text-[11px] text-slate-400">{subtitle}</p>
           ) : null}
         </div>
       </div>
@@ -324,21 +377,21 @@ export default function DashboardOverviewModern() {
           </div>
         </div>
 
-        {/* Hero */}
-        <section className="relative mb-5 overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white shadow-[0_18px_50px_-34px_rgba(15,23,42,0.4)]">
+        {/* Hero — white card with laptop (mockup) */}
+        <section className="relative mb-5 overflow-hidden rounded-[1.85rem] border border-slate-200/90 bg-white shadow-[0_22px_55px_-28px_rgba(15,23,42,0.5)] ring-1 ring-slate-100">
           <div
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "radial-gradient(ellipse 55% 90% at 8% 20%, rgba(29,95,240,0.14), transparent 60%), radial-gradient(ellipse 45% 80% at 92% 10%, rgba(56,189,248,0.16), transparent 55%)",
+                "radial-gradient(ellipse 50% 85% at 6% 18%, rgba(29,95,240,0.12), transparent 58%), radial-gradient(ellipse 48% 75% at 94% 12%, rgba(56,189,248,0.18), transparent 52%), linear-gradient(180deg, rgba(248,250,255,0.9) 0%, rgba(255,255,255,0) 55%)",
             }}
           />
-          <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-8 lg:py-9">
+          <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-6 lg:py-10 lg:pl-10 lg:pr-8">
             <div className="flex flex-col justify-center">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1d5ff0]/85">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1d5ff0]/90">
                 {t("overview.welcome_eyebrow")}
               </p>
-              <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-[2.5rem] sm:leading-[1.1]">
+              <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-[2.55rem] sm:leading-[1.08]">
                 {t("overview.dashboard_heading")}
               </h1>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-500 sm:text-[15px]">
@@ -356,7 +409,7 @@ export default function DashboardOverviewModern() {
                 </Button>
               ) : null}
             </div>
-            <div className="flex items-center justify-center py-2 lg:justify-end lg:pr-2">
+            <div className="flex min-h-[11rem] items-center justify-center py-3 lg:min-h-[13rem] lg:justify-end lg:pr-1">
               <HeroLaptop />
             </div>
           </div>
@@ -397,6 +450,7 @@ export default function DashboardOverviewModern() {
             value={licenseActive ? t("venue.active") : t("overview.not_activated")}
             icon={Shield}
             badge={licenseActive ? t("venue.active") : undefined}
+            badgeOnly={licenseActive}
           />
           <StatCard
             label={t("stat.days_remaining")}
@@ -410,7 +464,7 @@ export default function DashboardOverviewModern() {
                   })
                 : t("overview.no_active_license")
             }
-            icon={Timer}
+            icon={Calendar}
           />
         </div>
 
