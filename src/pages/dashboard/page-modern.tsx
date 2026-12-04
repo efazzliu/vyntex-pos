@@ -377,16 +377,9 @@ export default function DashboardOverviewModern() {
           </div>
         </div>
 
-        {/* Hero — white card with laptop (mockup) */}
-        <section className="relative mb-5 overflow-hidden rounded-[1.85rem] border border-slate-200/90 bg-white shadow-[0_22px_55px_-28px_rgba(15,23,42,0.5)] ring-1 ring-slate-100">
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse 50% 85% at 6% 18%, rgba(29,95,240,0.12), transparent 58%), radial-gradient(ellipse 48% 75% at 94% 12%, rgba(56,189,248,0.18), transparent 52%), linear-gradient(180deg, rgba(248,250,255,0.9) 0%, rgba(255,255,255,0) 55%)",
-            }}
-          />
-          <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-6 lg:py-10 lg:pl-10 lg:pr-8">
+        {/* Hero — open header (no card): copy left, laptop right */}
+        <section className="relative mb-6">
+          <div className="relative grid gap-6 py-2 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-6 lg:py-4">
             <div className="flex flex-col justify-center">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1d5ff0]/90">
                 {t("overview.welcome_eyebrow")}
@@ -409,7 +402,7 @@ export default function DashboardOverviewModern() {
                 </Button>
               ) : null}
             </div>
-            <div className="flex min-h-[11rem] items-center justify-center py-3 lg:min-h-[13rem] lg:justify-end lg:pr-1">
+            <div className="flex min-h-[11rem] items-center justify-center py-2 lg:min-h-[13rem] lg:justify-end lg:pr-1">
               <HeroLaptop />
             </div>
           </div>
