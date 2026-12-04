@@ -27,7 +27,6 @@ import {
   APP_VERSION_LABEL,
   formattedInstallerMtime,
   formatInstallerDisplayFromIso,
-  VYNTEX_APP_LOGO_SRC,
 } from "@/lib/site-constants.ts";
 import { useLiveBuildMeta } from "@/hooks/use-live-build-meta.ts";
 import { checkVyntexServices } from "@/lib/system-status.ts";
@@ -92,60 +91,87 @@ const shell = "w-full min-w-0 px-4 pb-12 pt-16 sm:px-6 md:px-8 lg:px-10";
 const card =
   "rounded-[1.35rem] border border-slate-200/80 bg-white shadow-[0_14px_40px_-24px_rgba(15,23,42,0.45)]";
 
+/** Soft blue wave hills from the mockup — open hero, not a card. */
+function HeroWaves() {
+  return (
+    <svg
+      className="pointer-events-none absolute -inset-x-8 -top-4 bottom-0 h-[118%] w-[calc(100%+4rem)]"
+      viewBox="0 0 1200 360"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden
+    >
+      <path
+        d="M-40 200C160 130 300 110 460 145C620 180 700 80 860 65C1020 50 1120 95 1240 70"
+        stroke="url(#heroStrokeA)"
+        strokeWidth="70"
+        strokeLinecap="round"
+        opacity="0.45"
+      />
+      <path
+        d="M-20 250C180 185 340 165 500 190C660 215 760 140 920 125C1080 110 1160 155 1240 140"
+        stroke="url(#heroStrokeB)"
+        strokeWidth="58"
+        strokeLinecap="round"
+        opacity="0.4"
+      />
+      <path
+        d="M520 210C680 130 780 115 920 145C1060 175 1160 130 1240 120"
+        stroke="url(#heroStrokeC)"
+        strokeWidth="64"
+        strokeLinecap="round"
+        opacity="0.5"
+      />
+      <defs>
+        <linearGradient id="heroStrokeA" x1="0" y1="80" x2="1200" y2="260" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#93c5fd" stopOpacity="0.55" />
+          <stop offset="0.55" stopColor="#60a5fa" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#38bdf8" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="heroStrokeB" x1="100" y1="140" x2="1200" y2="280" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#bfdbfe" stopOpacity="0.6" />
+          <stop offset="1" stopColor="#7dd3fc" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="heroStrokeC" x1="400" y1="160" x2="1200" y2="240" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#60a5fa" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#38bdf8" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
+/** 3D silver laptop — three-quarter angle, solid blue screen + white V (mockup). */
 function HeroLaptop() {
   return (
-    <div className="relative mx-auto w-full max-w-[26rem]">
-      {/* Soft blue waves behind the laptop — matches mockup card art */}
-      <svg
-        className="pointer-events-none absolute -right-6 -top-8 h-[120%] w-[120%] text-[#7eb6ff]/45"
-        viewBox="0 0 420 280"
-        fill="none"
-        aria-hidden
+    <div className="relative mx-auto w-full max-w-[27rem]">
+      <div
+        className="relative mx-auto w-[90%]"
+        style={{ perspective: "1200px" }}
       >
-        <path
-          d="M20 180C70 110 130 80 200 95C270 110 310 70 400 40"
-          stroke="currentColor"
-          strokeWidth="28"
-          strokeLinecap="round"
-          opacity="0.55"
-        />
-        <path
-          d="M10 220C80 160 140 140 210 155C280 170 330 130 410 90"
-          stroke="currentColor"
-          strokeWidth="22"
-          strokeLinecap="round"
-          opacity="0.4"
-        />
-        <path
-          d="M40 250C100 200 160 185 230 195C300 205 350 175 420 140"
-          stroke="#93c5fd"
-          strokeWidth="16"
-          strokeLinecap="round"
-          opacity="0.35"
-        />
-      </svg>
-
-      <div className="relative mx-auto w-[86%]" style={{ perspective: "1100px" }}>
         <div
-          className="overflow-hidden rounded-[1.05rem] border border-slate-300/90 bg-slate-800 shadow-[0_28px_55px_-22px_rgba(15,23,42,0.55)] ring-1 ring-white/40"
-          style={{ transform: "rotateX(4deg) rotateY(-4deg)" }}
+          className="origin-bottom"
+          style={{ transform: "rotateX(10deg) rotateY(-26deg) rotateZ(2deg)" }}
         >
-          <div className="flex items-center justify-center bg-gradient-to-br from-[#1d5ff0] via-[#2b6cf5] to-[#38bdf8] px-6 py-11 sm:py-12">
-            <div className="flex flex-col items-center text-center text-white">
-              <img
-                src={VYNTEX_APP_LOGO_SRC}
-                alt=""
-                className="size-14 rounded-2xl bg-white/20 p-2 shadow-lg shadow-black/15 sm:size-16"
-              />
-              <p className="mt-3 text-lg font-bold tracking-tight sm:text-xl">VyntexPOS</p>
+          {/* Lid / screen bezel */}
+          <div className="overflow-hidden rounded-[0.85rem] border border-slate-400/50 bg-gradient-to-b from-slate-200 via-slate-300 to-slate-400 p-[7px] shadow-[0_30px_60px_-24px_rgba(15,23,42,0.55)]">
+            <div className="overflow-hidden rounded-[0.55rem] bg-[#1d5ff0]">
+              <div className="flex min-h-[9.5rem] flex-col items-center justify-center bg-gradient-to-br from-[#1d5ff0] via-[#2563eb] to-[#0ea5e9] px-6 py-10 sm:min-h-[11rem] sm:py-11">
+                <span className="select-none text-[3.25rem] font-black leading-none tracking-tight text-white sm:text-[3.75rem]">
+                  V
+                </span>
+                <p className="mt-2 text-base font-semibold tracking-tight text-white sm:text-lg">
+                  VyntexPOS
+                </p>
+              </div>
             </div>
           </div>
+          {/* Base / keyboard deck */}
+          <div className="relative mx-auto -mt-px h-3.5 w-[108%] rounded-b-[0.65rem] bg-gradient-to-b from-slate-200 via-slate-300 to-slate-400 shadow-[0_12px_24px_-10px_rgba(15,23,42,0.5)]">
+            <div className="absolute inset-x-[28%] top-0 h-1 rounded-b-md bg-slate-400/50" />
+          </div>
+          <div className="mx-auto h-1.5 w-[42%] rounded-b-md bg-slate-400/80" />
         </div>
-        <div
-          className="relative mx-auto -mt-px h-3 w-[104%] rounded-b-[0.85rem] bg-gradient-to-b from-slate-200 via-slate-300 to-slate-400 shadow-[0_10px_20px_-8px_rgba(15,23,42,0.45)]"
-          style={{ transform: "rotateX(4deg) rotateY(-4deg)" }}
-        />
-        <div className="mx-auto mt-0.5 h-1.5 w-[40%] rounded-b-md bg-slate-400/85" />
       </div>
     </div>
   );
@@ -205,7 +231,7 @@ function StatCard({
             </>
           )}
           {subtitle ? (
-            <p className="mt-1.5 truncate text-[11px] text-slate-400">{subtitle}</p>
+            <p className="mt-1.5 text-[11px] leading-snug text-slate-400">{subtitle}</p>
           ) : null}
         </div>
       </div>
@@ -377,16 +403,10 @@ export default function DashboardOverviewModern() {
           </div>
         </div>
 
-        {/* Hero — white card with laptop (mockup) */}
-        <section className="relative mb-5 overflow-hidden rounded-[1.85rem] border border-slate-200/90 bg-white shadow-[0_22px_55px_-28px_rgba(15,23,42,0.5)] ring-1 ring-slate-100">
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse 50% 85% at 6% 18%, rgba(29,95,240,0.12), transparent 58%), radial-gradient(ellipse 48% 75% at 94% 12%, rgba(56,189,248,0.18), transparent 52%), linear-gradient(180deg, rgba(248,250,255,0.9) 0%, rgba(255,255,255,0) 55%)",
-            }}
-          />
-          <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-6 lg:py-10 lg:pl-10 lg:pr-8">
+        {/* Hero — open header (no card): soft waves + copy + laptop */}
+        <section className="relative mb-6 min-h-[14rem] overflow-visible sm:min-h-[16rem]">
+          <HeroWaves />
+          <div className="relative grid gap-6 py-3 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-4 lg:py-6">
             <div className="flex flex-col justify-center">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1d5ff0]/90">
                 {t("overview.welcome_eyebrow")}
@@ -409,7 +429,7 @@ export default function DashboardOverviewModern() {
                 </Button>
               ) : null}
             </div>
-            <div className="flex min-h-[11rem] items-center justify-center py-3 lg:min-h-[13rem] lg:justify-end lg:pr-1">
+            <div className="flex min-h-[12rem] items-center justify-center py-2 lg:min-h-[14rem] lg:justify-end lg:pr-2">
               <HeroLaptop />
             </div>
           </div>
