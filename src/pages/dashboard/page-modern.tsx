@@ -389,10 +389,11 @@ export default function DashboardOverviewModern() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1d5ff0]/90">
                 {t("overview.welcome_eyebrow")}
               </p>
-              <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-[2.55rem] sm:leading-[1.08]">
-                {t("overview.dashboard_heading")}
+              <h1 className="mt-3 max-w-xl text-3xl font-bold tracking-tight text-slate-900 sm:text-[2.55rem] sm:leading-[1.12]">
+                {t("overview.dashboard_heading")}{" "}
+                <span className="text-[#1d5ff0]">{t("overview.dashboard_heading_accent")}</span>
               </h1>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-500 sm:text-[15px]">
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-slate-500 sm:text-[15px]">
                 {t("overview.welcome_hero_subtitle")}
               </p>
               {!restaurant ? (
