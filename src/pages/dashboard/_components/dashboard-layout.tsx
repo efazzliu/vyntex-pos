@@ -12,7 +12,6 @@ import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { cn } from "@/lib/utils.ts";
 import { isPlatformAdminEmail } from "@/lib/platform-admin.ts";
 import SetupForm from "./setup-form.tsx";
-import { DashboardLicenseExpiredBanner } from "./expired-license.tsx";
 import { DashboardLocaleProvider, useDashboardLocale } from "./dashboard-locale-context.tsx";
 import { useDashboardRestaurant } from "@/hooks/use-dashboard-restaurant.ts";
 import { dashboardTypeLabel } from "@/lib/dashboard-i18n.ts";
@@ -777,11 +776,6 @@ function DashboardContent() {
       profileName={profileName}
       profileTargetPath={profileTargetPath}
       onSignOut={() => void handleHeaderSignOut()}
-      expiredBanner={
-        expired ? (
-          <DashboardLicenseExpiredBanner licenseExpiry={restaurant.licenseExpiry} />
-        ) : null
-      }
     >
       <Outlet />
     </DashboardShell>
