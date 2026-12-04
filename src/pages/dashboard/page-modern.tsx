@@ -27,6 +27,7 @@ import {
   APP_VERSION_LABEL,
   formattedInstallerMtime,
   formatInstallerDisplayFromIso,
+  VYNTEX_APP_LOGO_SRC,
 } from "@/lib/site-constants.ts";
 import { useLiveBuildMeta } from "@/hooks/use-live-build-meta.ts";
 import { checkVyntexServices } from "@/lib/system-status.ts";
@@ -90,6 +91,29 @@ const shell = "w-full min-w-0 px-4 pb-12 pt-16 sm:px-6 md:px-8 lg:px-10";
 
 const card =
   "rounded-[1.35rem] border border-slate-200/70 bg-white shadow-[0_10px_40px_-28px_rgba(15,23,42,0.35)]";
+
+function HeroLaptop() {
+  return (
+    <div className="relative mx-auto w-full max-w-[28rem]">
+      <div className="relative mx-auto w-[88%]">
+        <div className="overflow-hidden rounded-[1.1rem] border border-slate-300/80 bg-slate-900 shadow-[0_24px_50px_-28px_rgba(15,23,42,0.55)] ring-1 ring-black/5">
+          <div className="flex items-center justify-center bg-gradient-to-br from-[#1d5ff0] via-[#2563eb] to-[#0ea5e9] px-6 py-10 sm:py-12">
+            <div className="flex flex-col items-center text-center text-white">
+              <img
+                src={VYNTEX_APP_LOGO_SRC}
+                alt=""
+                className="size-14 rounded-2xl bg-white/15 p-2 shadow-lg shadow-black/10 sm:size-16"
+              />
+              <p className="mt-3 text-lg font-bold tracking-tight sm:text-xl">VyntexPOS</p>
+            </div>
+          </div>
+        </div>
+        <div className="relative mx-auto -mt-px h-2.5 w-[102%] rounded-b-xl bg-gradient-to-b from-slate-300 to-slate-400 shadow-sm" />
+        <div className="mx-auto h-1.5 w-[38%] rounded-b-md bg-slate-400/90" />
+      </div>
+    </div>
+  );
+}
 
 function StatCard({
   label,
@@ -309,27 +333,32 @@ export default function DashboardOverviewModern() {
                 "radial-gradient(ellipse 55% 90% at 8% 20%, rgba(29,95,240,0.14), transparent 60%), radial-gradient(ellipse 45% 80% at 92% 10%, rgba(56,189,248,0.16), transparent 55%)",
             }}
           />
-          <div className="relative flex flex-col justify-center p-6 sm:p-8 lg:py-10">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1d5ff0]/85">
-              {t("overview.welcome_eyebrow")}
-            </p>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-[2.5rem] sm:leading-[1.1]">
-              {t("overview.dashboard_heading")}
-            </h1>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-500 sm:text-[15px]">
-              {t("overview.welcome_hero_subtitle")}
-            </p>
-            {!restaurant ? (
-              <Button
-                asChild
-                className="mt-6 h-11 w-fit rounded-2xl bg-[#1d5ff0] px-5 text-white hover:bg-[#174bdb]"
-              >
-                <Link to="/dashboard/get-started">
-                  <Plus className="mr-1.5 size-4" />
-                  {t("overview.activate_license")}
-                </Link>
-              </Button>
-            ) : null}
+          <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-8 lg:py-9">
+            <div className="flex flex-col justify-center">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1d5ff0]/85">
+                {t("overview.welcome_eyebrow")}
+              </p>
+              <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-[2.5rem] sm:leading-[1.1]">
+                {t("overview.dashboard_heading")}
+              </h1>
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-500 sm:text-[15px]">
+                {t("overview.welcome_hero_subtitle")}
+              </p>
+              {!restaurant ? (
+                <Button
+                  asChild
+                  className="mt-6 h-11 w-fit rounded-2xl bg-[#1d5ff0] px-5 text-white hover:bg-[#174bdb]"
+                >
+                  <Link to="/dashboard/get-started">
+                    <Plus className="mr-1.5 size-4" />
+                    {t("overview.activate_license")}
+                  </Link>
+                </Button>
+              ) : null}
+            </div>
+            <div className="flex items-center justify-center py-2 lg:justify-end lg:pr-2">
+              <HeroLaptop />
+            </div>
           </div>
         </section>
 
