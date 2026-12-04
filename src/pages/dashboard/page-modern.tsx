@@ -141,14 +141,14 @@ function HeroWaves() {
   );
 }
 
-/** Laptop photo from the dashboard mockup (replaces CSS monitor). */
+/** POS terminal photo for the open dashboard hero. */
 function HeroLaptop() {
   return (
-    <div className="relative mx-auto w-full max-w-[36rem] lg:max-w-[40rem]">
+    <div className="relative mx-auto w-full max-w-[28rem] sm:max-w-[32rem] lg:max-w-[36rem]">
       <img
-        src="/marketing/dashboard-hero-laptop.png"
+        src="/marketing/dashboard-hero-pos.png"
         alt="VyntexPOS"
-        className="mx-auto h-auto w-full object-contain [mask-image:radial-gradient(ellipse_85%_90%_at_60%_50%,#000_55%,transparent_100%)]"
+        className="mx-auto h-auto w-full object-contain object-right"
         draggable={false}
       />
     </div>
@@ -381,10 +381,10 @@ export default function DashboardOverviewModern() {
           </div>
         </div>
 
-        {/* Hero — open header (no card): copy + mockup laptop photo */}
-        <section className="relative mb-6 min-h-[14rem] overflow-visible sm:min-h-[16rem]">
+        {/* Hero — open header (no card): copy + POS terminal photo */}
+        <section className="relative mb-6 min-h-[16rem] overflow-visible sm:min-h-[18rem]">
           <HeroWaves />
-          <div className="relative grid gap-4 py-3 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-2 lg:py-5">
+          <div className="relative grid gap-4 py-3 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-4 lg:py-5">
             <div className="flex flex-col justify-center">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1d5ff0]/90">
                 {t("overview.welcome_eyebrow")}
