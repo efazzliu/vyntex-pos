@@ -50,7 +50,6 @@ import {
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { VYNTEX_APP_LOGO_SRC } from "@/lib/site-constants.ts";
-import { PullToRefresh } from "./pull-to-refresh.tsx";
 
 const sidebarGroups = [
   {
@@ -440,20 +439,6 @@ function DashboardShell({
 }) {
   const { t } = useDashboardLocale();
 
-  // Suppress Chrome/Safari native pull-to-refresh so the logo indicator can own the gesture.
-  useEffect(() => {
-    const html = document.documentElement;
-    const body = document.body;
-    const prevHtml = html.style.overscrollBehaviorY;
-    const prevBody = body.style.overscrollBehaviorY;
-    html.style.overscrollBehaviorY = "none";
-    body.style.overscrollBehaviorY = "none";
-    return () => {
-      html.style.overscrollBehaviorY = prevHtml;
-      body.style.overscrollBehaviorY = prevBody;
-    };
-  }, []);
-
   const iconBtn =
     "inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/40 dark:text-sky-200/75 dark:hover:bg-white/[0.06] dark:hover:text-white";
 
@@ -529,13 +514,10 @@ function DashboardShell({
           </div>
         </div>
 
-        <PullToRefresh
-          label={t("layout.pull_refresh")}
-          className="min-h-0 min-w-0 w-full max-w-full flex-1 overflow-x-hidden overflow-y-auto bg-transparent"
-        >
+        <main className="relative min-h-0 min-w-0 w-full max-w-full flex-1 overflow-x-hidden overflow-y-auto bg-transparent">
           {expiredBanner}
           {children}
-        </PullToRefresh>
+        </main>
       </div>
     </div>
   );

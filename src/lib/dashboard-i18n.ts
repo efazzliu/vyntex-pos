@@ -427,7 +427,6 @@ const DICT: Record<DashboardLang, Record<string, string>> = {
     "layout.active_license": "Active license",
     "layout.brand": "Vyntex POS",
     "layout.lang_toggle": "Language",
-    "layout.pull_refresh": "Pull to refresh",
     "license_expired.banner_line1": "Ended on {{date}}.",
     "license_expired.banner_line2":
       "This website stays available so you can renew, open Billing, and copy your license key. The Windows POS program is blocked until the license is active again — it does not use this web login.",
@@ -1290,7 +1289,6 @@ const DICT: Record<DashboardLang, Record<string, string>> = {
     "layout.active_license": "Licenca aktive",
     "layout.brand": "Vyntex POS",
     "layout.lang_toggle": "Gjuha",
-    "layout.pull_refresh": "Tërhiq për të rifreskuar",
     "license_expired.banner_line1": "Mbaroi më {{date}}.",
     "license_expired.banner_line2":
       "Kjo faqe në web mbetet e hapur për të rinovuar, për Faturimin dhe për të kopjuar çelësin e licencës. Programi POS për Windows mbetet i bllokuar derisa licenca të jetë përsëri aktive — ai nuk përdor kyçjen e web-it.",
