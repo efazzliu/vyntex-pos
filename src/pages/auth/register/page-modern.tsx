@@ -5,6 +5,7 @@ import { useTheme } from "next-themes";
 import { ArrowRight, Building2, Eye, EyeOff, Headphones, Layers, Lock, Mail, MapPin, Phone, Rocket, UserRound, Zap } from "lucide-react";
 import { Input } from "@/components/ui/input.tsx";
 import { SiteLanguageToggle } from "@/components/site-language-toggle.tsx";
+import { getPublicAppOrigin } from "@/lib/auth-redirects.ts";
 import { supabase } from "@/lib/supabase.ts";
 import { isEmailBanned } from "@/lib/supabase-pos/admin-ops.ts";
 import { toast } from "sonner";
@@ -138,10 +139,11 @@ export default function RegisterPageModern() {
     };
     if (planChoice === "free") userData[USER_META_APP_TRIAL] = FREE_TRIAL_QUERY_VALUE;
 
+    const emailRedirectTo = `${getPublicAppOrigin()}/login`;
     const { error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { data: userData, emailRedirectTo: `${window.location.origin}/login` },
+      options: { data: userData, emailRedirectTo },
     });
     setLoading(false);
     if (error) {
@@ -154,7 +156,7 @@ export default function RegisterPageModern() {
           const { error: resendError } = await supabase.auth.resend({
             type: "signup",
             email: email.trim(),
-            options: { emailRedirectTo: `${window.location.origin}/login` },
+            options: { emailRedirectTo },
           });
           if (resendError) return void toast.error(resendError.message);
           return void toast.success(t("auth.register.toastAlreadyRegistered"));
@@ -175,7 +177,7 @@ export default function RegisterPageModern() {
   const continueWith = async (provider: "google" | "apple") => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
-      options: { redirectTo: `${window.location.origin}/login` },
+      options: { redirectTo: `${getPublicAppOrigin()}/login` },
     });
     if (error) toast.error(error.message);
   };

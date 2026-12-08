@@ -17,15 +17,23 @@ This project now supports shipping the existing phone experience as native Andro
 
 ## Supabase Auth Redirects
 
-Add this redirect URL in Supabase Authentication settings:
+Add these redirect URLs in Supabase Authentication settings:
 
+- `https://www.vyntexpos.net/**`
+- `https://www.vyntexpos.net/update-password`
+- `https://www.vyntexpos.net/phone.html`
 - `com.vyntex.phone://auth/callback`
+
+Set **Site URL** to `https://www.vyntexpos.net` (not localhost). Password-reset
+emails always redirect to the public site origin so clients never open
+`http://localhost:…` links.
 
 Notes:
 
 - Android deep link handler is configured in `android/app/src/main/AndroidManifest.xml`.
 - iOS URL scheme is configured in `ios/App/App/Info.plist`.
 - The app listens for incoming deep links and forwards auth URLs to `#/auth/callback`.
+- After a recovery email, the phone shell routes to `#/update-password`.
 
 ## Build commands
 

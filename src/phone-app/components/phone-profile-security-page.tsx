@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ChevronLeft, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button.tsx";
+import { getPhonePasswordResetRedirectTo } from "@/lib/auth-redirects.ts";
 import { supabase } from "@/lib/supabase.ts";
 import { cn } from "@/lib/utils.ts";
 
@@ -26,11 +27,6 @@ export default function PhoneProfileSecurityPage() {
     };
   }, []);
 
-  const redirectTo =
-    typeof window !== "undefined"
-      ? `${window.location.origin}${window.location.pathname}#/login`
-      : undefined;
-
   const sendReset = async () => {
     if (!email?.trim()) {
       toast.error(t("phone.profile.resetEmailErr"));
@@ -39,7 +35,7 @@ export default function PhoneProfileSecurityPage() {
     setSending(true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo,
+        redirectTo: getPhonePasswordResetRedirectTo(),
       });
       if (error) {
         toast.error(error.message);

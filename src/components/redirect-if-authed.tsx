@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase.ts";
+import { isPasswordRecoveryPending } from "@/lib/password-recovery.ts";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 
 type RedirectIfAuthedProps = {
@@ -15,25 +16,38 @@ function safeNextPath(raw: string | null, fallback: string): string {
 
 /**
  * For /login and /register: if already signed in, send user to the dashboard.
+ * Password-recovery sessions go to /update-password instead.
  */
 export function RedirectIfAuthed({ redirectTo = "/dashboard" }: RedirectIfAuthedProps) {
   const [params] = useSearchParams();
   const destination = safeNextPath(params.get("next"), redirectTo);
-  const [state, setState] = useState<"loading" | "authed" | "anon">("loading");
+  const [state, setState] = useState<"loading" | "authed" | "anon" | "recovery">("loading");
 
   useEffect(() => {
     let mounted = true;
 
-    void supabase.auth.getSession().then(({ data: { session } }) => {
+    const resolve = (session: { user?: unknown } | null) => {
       if (!mounted) return;
+      if (isPasswordRecoveryPending()) {
+        setState("recovery");
+        return;
+      }
       setState(session?.user ? "authed" : "anon");
+    };
+
+    void supabase.auth.getSession().then(({ data: { session } }) => {
+      resolve(session);
     });
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
-      setState(session?.user ? "authed" : "anon");
+      if (event === "PASSWORD_RECOVERY" || isPasswordRecoveryPending()) {
+        setState("recovery");
+        return;
+      }
+      resolve(session);
     });
 
     return () => {
@@ -51,6 +65,10 @@ export function RedirectIfAuthed({ redirectTo = "/dashboard" }: RedirectIfAuthed
         </div>
       </div>
     );
+  }
+
+  if (state === "recovery") {
+    return <Navigate to="/update-password" replace />;
   }
 
   if (state === "authed") {
