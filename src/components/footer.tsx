@@ -12,12 +12,12 @@ import { Button } from "@/components/ui/button.tsx";
 import { Input } from "@/components/ui/input.tsx";
 import { SiteLanguageToggle } from "@/components/site-language-toggle.tsx";
 import { useMarketingPrimaryCtaHref } from "@/hooks/use-marketing-primary-cta-href.ts";
+import { useMarketingLogoSrc } from "@/lib/marketing-theme.ts";
 import { useSiteLanguage } from "@/components/providers/site-locale-provider.tsx";
 import { submitContactForm } from "@/lib/supabase-pos/contact-ops.ts";
 import { isSupabaseConfigured } from "@/lib/supabase.ts";
 import {
   APP_VERSION_LABEL,
-  VYNTEX_APP_LOGO_SRC,
   VYNTEX_INSTAGRAM_URL,
   VYNTEX_TIKTOK_URL,
 } from "@/lib/site-constants.ts";
@@ -330,6 +330,7 @@ function NewsletterBlock() {
 
 export default function Footer() {
   const { t } = useTranslation("site");
+  const logoSrc = useMarketingLogoSrc();
   const { language } = useSiteLanguage();
   const year = new Date().getFullYear();
   const { pathname } = useLocation();
@@ -353,7 +354,7 @@ export default function Footer() {
         >
           <div className="sm:col-span-2 lg:col-span-1">
             <Link to="/" className="inline-flex items-center gap-2">
-              <img src={VYNTEX_APP_LOGO_SRC} alt="Vyntex POS" className="size-8" />
+              <img src={logoSrc} alt="Vyntex POS" className="size-8 object-contain" />
               <span className="text-lg font-bold text-neutral-950 dark:text-foreground">VyntexPOS</span>
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-neutral-500 dark:text-neutral-400">

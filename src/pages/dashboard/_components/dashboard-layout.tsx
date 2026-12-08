@@ -5,7 +5,12 @@ import { isAuthEmailVerified } from "@/lib/auth-email-verified.ts";
 import { supabase } from "@/lib/supabase.ts";
 import {
   clearDashboardRestaurantId,
+  setDashboardRestaurantId,
 } from "@/hooks/use-dashboard-restaurant.ts";
+import {
+  fetchAllRestaurantsOwnedBySession,
+  type OwnedRestaurantRow,
+} from "@/lib/supabase-pos/phone-pos-session.ts";
 import { useUserRole } from "@/hooks/use-user-role.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
@@ -13,268 +18,421 @@ import { cn } from "@/lib/utils.ts";
 import SetupForm from "./setup-form.tsx";
 import { DashboardLocaleProvider, useDashboardLocale } from "./dashboard-locale-context.tsx";
 import { useDashboardRestaurant } from "@/hooks/use-dashboard-restaurant.ts";
-import { dashboardTypeLabel } from "@/lib/dashboard-i18n.ts";
+import { dashboardDateLocale } from "@/lib/dashboard-i18n.ts";
 import {
   LayoutDashboard,
-  LogOut,
+  LayoutGrid,
   Menu,
+  ChevronDown,
   ChevronLeft,
   Mail,
-  ShieldAlert,
+  MapPin,
   ShieldCheck,
   Sparkles,
   KeyRound,
-  Download,
   Users,
   Building2,
-  Monitor,
+  MonitorSmartphone,
   CreditCard,
-  CircleHelp,
-  MessageCircle,
-  Activity,
+  ArrowRight,
+  LifeBuoy,
+  BookOpen,
+  ReceiptText,
   Settings,
+  LogOut,
+  type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import { VYNTEX_APP_LOGO_SRC } from "@/lib/site-constants.ts";
+import { VYNTEX_RED_LOGO_SRC } from "@/lib/marketing-theme.ts";
 
-const sidebarGroups = [
+type NavLocation = { pathname: string; search: string; hash: string };
+
+type PortalNavItem = {
+  i18nKey: string;
+  icon: LucideIcon;
+  to: (venueId?: string) => string;
+  match: (loc: NavLocation) => boolean;
+  venuesSubmenu?: boolean;
+};
+
+const searchTab = (loc: NavLocation) => new URLSearchParams(loc.search).get("tab");
+
+const portalNavSections: Array<{ i18nKey: string; items: PortalNavItem[] }> = [
   {
-    labelKey: "nav.section_main",
-    links: [
-      { i18nKey: "nav.restaurant_pos", href: "/dashboard/restaurant-pos", icon: LayoutDashboard },
+    i18nKey: "portal.nav_sec_main",
+    items: [
+      {
+        i18nKey: "portal.nav_dashboard",
+        icon: LayoutDashboard,
+        to: () => "/dashboard/restaurant-pos",
+        match: (loc) => loc.pathname === "/dashboard" || loc.pathname === "/dashboard/restaurant-pos",
+      },
+      {
+        i18nKey: "portal.nav_overview",
+        icon: LayoutGrid,
+        to: () => "/dashboard/overview",
+        match: (loc) => loc.pathname.startsWith("/dashboard/overview"),
+      },
+      {
+        i18nKey: "portal.nav_venues",
+        icon: MapPin,
+        to: () => "/dashboard/business-settings",
+        match: (loc) => loc.pathname.startsWith("/dashboard/business-settings") && searchTab(loc) !== "settings",
+        venuesSubmenu: true,
+      },
+      {
+        i18nKey: "nav.devices",
+        icon: MonitorSmartphone,
+        to: () => "/dashboard/devices",
+        match: (loc) => loc.pathname.startsWith("/dashboard/devices"),
+      },
+      {
+        i18nKey: "portal.nav_licenses_subs",
+        icon: KeyRound,
+        to: () => "/dashboard/licenses",
+        match: (loc) => loc.pathname.startsWith("/dashboard/licenses"),
+      },
+      {
+        i18nKey: "nav.team",
+        icon: Users,
+        to: () => "/dashboard/team-access",
+        match: (loc) => loc.pathname.startsWith("/dashboard/team-access"),
+      },
     ],
   },
   {
-    labelKey: "nav.section_business",
-    links: [
-      { i18nKey: "nav.business", href: "/dashboard/business-settings", icon: Building2 },
-      { i18nKey: "nav.devices", href: "/dashboard/devices", icon: Monitor },
-      { i18nKey: "nav.team", href: "/dashboard/team-access", icon: Users },
-      { i18nKey: "nav.license", href: "/dashboard/licenses", icon: KeyRound },
+    i18nKey: "portal.nav_sec_finance",
+    items: [
+      {
+        i18nKey: "portal.nav_billing_invoices",
+        icon: CreditCard,
+        to: () => "/dashboard/settings?tab=billing",
+        match: (loc) =>
+          loc.pathname.startsWith("/dashboard/billing") ||
+          (loc.pathname === "/dashboard/settings" && searchTab(loc) === "billing" && loc.hash !== "#payment-method"),
+      },
+      {
+        i18nKey: "portal.nav_company",
+        icon: Building2,
+        to: (venueId) => (venueId ? `/dashboard/business-settings/${venueId}?tab=settings` : "/dashboard/business-settings"),
+        match: (loc) => loc.pathname.startsWith("/dashboard/business-settings/") && searchTab(loc) === "settings",
+      },
+      {
+        i18nKey: "portal.nav_payment_methods",
+        icon: ReceiptText,
+        to: () => "/dashboard/settings?tab=billing#payment-method",
+        match: (loc) => loc.pathname === "/dashboard/settings" && loc.hash === "#payment-method",
+      },
     ],
   },
   {
-    labelKey: "nav.section_subscription",
-    links: [
-      { i18nKey: "nav.billing", href: "/dashboard/billing", icon: CreditCard },
-      { i18nKey: "nav.downloads", href: "/dashboard/downloads", icon: Download },
+    i18nKey: "portal.nav_sec_help",
+    items: [
+      {
+        i18nKey: "portal.nav_support_tickets",
+        icon: LifeBuoy,
+        to: () => "/dashboard/support",
+        match: (loc) => loc.pathname.startsWith("/dashboard/support"),
+      },
+      {
+        i18nKey: "portal.nav_resources",
+        icon: BookOpen,
+        to: () => "/dashboard/downloads",
+        match: (loc) => loc.pathname.startsWith("/dashboard/downloads"),
+      },
+      {
+        i18nKey: "portal.nav_account_settings",
+        icon: Settings,
+        to: () => "/dashboard/settings",
+        match: (loc) => loc.pathname === "/dashboard/settings" && searchTab(loc) !== "billing",
+      },
     ],
   },
-  {
-    labelKey: "nav.section_support",
-    links: [
-      { i18nKey: "nav.help_center", href: "/dashboard/support", icon: CircleHelp },
-      { i18nKey: "nav.support_direct", href: "/contact", icon: MessageCircle },
-      { i18nKey: "nav.system_status", href: "/dashboard/system-status", icon: Activity },
-    ],
-  },
-] as const;
+];
+
+function portalPlanName(plan: string | null | undefined, label: (key: string) => string) {
+  const id = (plan ?? "").toLowerCase();
+  if (id === "professional" || id === "pro") return "VyntexPOS Pro";
+  if (id === "enterprise") return `VyntexPOS ${label("plan.enterprise")}`;
+  if (id === "starter") return `VyntexPOS ${label("plan.starter")}`;
+  if (!id) return "VyntexPOS";
+  return `VyntexPOS ${plan}`;
+}
 
 function DashboardSidebar({
   collapsed,
   onToggle,
   mobile,
-  vynType,
   licenseActive,
   isAdmin,
+  hasVenue,
+  plan,
+  licenseExpiry,
+  venueId,
 }: {
   collapsed: boolean;
   onToggle: () => void;
   mobile?: boolean;
-  vynType?: string;
   licenseActive?: boolean;
   isAdmin?: boolean;
+  hasVenue?: boolean;
+  plan?: string | null;
+  licenseExpiry?: string | null;
+  venueId?: string;
 }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user } = useUserRole();
   const { t, lang } = useDashboardLocale();
+  const [ownedVenues, setOwnedVenues] = useState<OwnedRestaurantRow[]>([]);
+  const onVenuesPage = location.pathname.startsWith("/dashboard/business-settings");
+  const [venuesOpen, setVenuesOpen] = useState(onVenuesPage);
 
-  const handleSignOut = async () => {
-    clearDashboardRestaurantId();
-    await supabase.auth.signOut();
-    navigate("/login", { replace: true });
+  useEffect(() => {
+    let cancelled = false;
+    void fetchAllRestaurantsOwnedBySession()
+      .then((rows) => !cancelled && setOwnedVenues(rows))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (onVenuesPage) setVenuesOpen(true);
+  }, [onVenuesPage]);
+
+  const signOut = () => {
+    void (async () => {
+      clearDashboardRestaurantId();
+      await supabase.auth.signOut();
+      navigate("/login", { replace: true });
+    })();
   };
 
-  const displayName = user?.name?.trim() || user?.email || "User";
-  const displayEmail = user?.email ?? "";
-  const initial = (displayName || "?").charAt(0).toUpperCase();
-
-  const isActive = (href: string) => {
-    if (href === "/dashboard/restaurant-pos") {
-      return (
-        location.pathname === "/dashboard" ||
-        location.pathname === "/dashboard/restaurant-pos"
-      );
-    }
-    const target = new URL(href, window.location.origin);
-    const path = target.pathname;
-    if (path === "/dashboard/settings") {
-      if (location.pathname !== "/dashboard/settings") return false;
-      const tab = new URLSearchParams(location.search).get("tab");
-      const expectedTab = target.searchParams.get("tab");
-      if (!expectedTab) return !tab || tab === "account";
-      return tab === expectedTab;
-    }
-    if (target.hash) {
-      return location.pathname === path && location.hash === target.hash;
-    }
-    if (
-      (path === "/dashboard/licenses" || path === "/dashboard/support") &&
-      location.hash
-    ) {
-      return false;
-    }
-    return location.pathname.startsWith(path);
-  };
+  const expiryLabel =
+    licenseExpiry && Number.isFinite(new Date(licenseExpiry).getTime())
+      ? new Date(licenseExpiry).toLocaleDateString(dashboardDateLocale(lang), {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })
+      : null;
 
   return (
     <aside
       className={cn(
-        "relative flex h-full flex-col border-r border-slate-200 bg-white text-slate-800 transition-all duration-300",
-        "dark:border-sky-500/20 dark:bg-gradient-to-b dark:from-[#050c16] dark:to-[#02040a] dark:text-zinc-100 dark:shadow-[inset_-1px_0_0_0_rgba(0,198,255,0.08)]",
-        mobile ? "w-full" : collapsed ? "w-[72px]" : "w-[230px]",
+        "relative flex h-full flex-col border-r border-slate-200/80 bg-white text-slate-800",
+        mobile ? "w-full" : collapsed ? "w-[88px]" : "w-[248px]",
       )}
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 hidden h-40 bg-gradient-to-b from-sky-500/12 via-brand/5 to-transparent dark:block" />
-      <div className="pointer-events-none absolute inset-0 hidden bg-[radial-gradient(ellipse_80%_60%_at_0%_0%,rgba(0,198,255,0.08),transparent_55%)] opacity-80 dark:block" />
-      {/* Header */}
-      <div className="relative z-10 flex items-center justify-between border-b border-slate-200 bg-slate-50/90 p-4 backdrop-blur-sm dark:border-sky-500/15 dark:bg-black/20">
-        <Link to="/" className="flex items-center gap-2.5 min-w-0">
-          <img src={VYNTEX_APP_LOGO_SRC} alt={t("layout.brand")} className="h-7 w-7 shrink-0" />
-          {!collapsed && (
-            <span className="text-lg font-bold bg-gradient-to-r from-brand to-brand-accent bg-clip-text text-transparent truncate">
-              {t("layout.brand")}
+      <div className={cn("flex items-center gap-2.5 px-4 pb-3 pt-5", collapsed && "justify-between gap-1 px-2")}>
+        {collapsed && !mobile ? (
+          <>
+            <button
+              type="button"
+              onClick={onToggle}
+              className="flex size-9 shrink-0 items-center justify-center"
+              aria-label={t("nav.menu_aria")}
+              title={t("nav.menu_aria")}
+            >
+              <img src={VYNTEX_RED_LOGO_SRC} alt="" className="size-9 object-contain" />
+            </button>
+            <button
+              type="button"
+              onClick={onToggle}
+              className="flex size-6 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm hover:text-[#ef2436]"
+              aria-label={t("nav.menu_aria")}
+              title={t("nav.menu_aria")}
+            >
+              <ChevronLeft className="size-3.5 rotate-180" />
+            </button>
+          </>
+        ) : (
+        <Link to="/dashboard/restaurant-pos" className="flex min-w-0 items-center gap-2.5">
+          <img src={VYNTEX_RED_LOGO_SRC} alt="" className="size-9 shrink-0 object-contain" />
+          {!collapsed ? (
+            <span className="min-w-0">
+              <span className="block truncate text-[15px] font-bold leading-tight text-slate-900">
+                VyntexPOS
+              </span>
+              <span className="block truncate text-[11px] font-medium text-slate-400">
+                {t("portal.customer")}
+              </span>
             </span>
-          )}
+          ) : null}
         </Link>
-        {!mobile && (
-          <button
-            onClick={onToggle}
-            className="hidden cursor-pointer rounded-lg border border-transparent p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-sky-200/70 dark:hover:border-sky-500/25 dark:hover:bg-sky-500/10 dark:hover:text-white lg:block"
-          >
-            <ChevronLeft
-              className={cn(
-                "size-4 transition-transform",
-                collapsed && "rotate-180"
-              )}
-            />
-          </button>
         )}
+        {!mobile && !collapsed ? (
+          <button
+            type="button"
+            onClick={onToggle}
+            className="ml-auto hidden rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 lg:inline-flex"
+            aria-label={t("nav.menu_aria")}
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+        ) : null}
       </div>
 
-      {/* License type badge */}
-      {!collapsed && vynType && (
-        <div className="relative z-10 border-b border-slate-200 bg-slate-50/80 px-4 py-3 backdrop-blur-sm dark:border-sky-500/15 dark:bg-black/15">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-sky-200/45">
-            {t("layout.active_license")}
-          </p>
-          <p className="truncate text-sm font-medium text-slate-900 dark:text-white">
-            {vynType ? dashboardTypeLabel(vynType, lang) : vynType}
-          </p>
-        </div>
-      )}
-
-      {/* Nav links */}
-      <nav className="relative z-10 flex-1 space-y-5 overflow-y-auto px-2 py-4">
-        {sidebarGroups.map((group) => (
-          <div key={group.labelKey}>
+      <nav className="modern-scrollbar flex-1 overflow-y-auto px-3 py-2">
+        {portalNavSections.map((section, sectionIndex) => (
+          <div
+            key={section.i18nKey}
+            className={cn(sectionIndex > 0 && "mt-3 border-t border-slate-100 pt-3")}
+          >
             {!collapsed ? (
-              <p className="mb-1.5 px-3 text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-400 dark:text-sky-200/40">
-                {t(group.labelKey)}
+              <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+                {t(section.i18nKey)}
               </p>
             ) : null}
             <div className="space-y-0.5">
-              {group.links.map((link) => (
-                <Link
-                  key={link.href}
-                  to={link.href}
-                  className={cn(
-                    "flex items-center gap-3 rounded-lg border border-transparent px-3 py-2 text-[13px] font-medium transition-colors",
-                    isActive(link.href)
-                      ? "border-sky-100 bg-sky-50 text-sky-700 dark:border-sky-400/30 dark:bg-sky-500/10 dark:text-white"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-white/55 dark:hover:bg-white/[0.06] dark:hover:text-white",
-                    collapsed && "justify-center px-0",
-                  )}
-                  title={collapsed ? t(link.i18nKey) : undefined}
-                >
-                  <link.icon className="size-4 shrink-0" />
-                  {!collapsed ? t(link.i18nKey) : null}
-                </Link>
-              ))}
+              {section.items.map((item) => {
+                const active = item.match(location);
+                const to = item.to(venueId);
+                const rowClass = cn(
+                  "flex items-center rounded-xl text-[13.5px] font-medium transition-colors",
+                  active
+                    ? "bg-[#ef2436] text-white shadow-[0_10px_18px_-12px_rgba(239,36,54,0.95)]"
+                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-800",
+                );
+                if (item.venuesSubmenu && !collapsed) {
+                  return (
+                    <div key={item.i18nKey}>
+                      <div className={rowClass}>
+                        <Link to={to} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5">
+                          <item.icon className="size-[18px] shrink-0" strokeWidth={1.8} />
+                          <span className="min-w-0 flex-1 truncate">{t(item.i18nKey)}</span>
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setVenuesOpen((open) => !open)}
+                          aria-expanded={venuesOpen}
+                          aria-label={t(item.i18nKey)}
+                          className="mr-1.5 flex size-7 shrink-0 items-center justify-center rounded-lg"
+                        >
+                          <ChevronDown
+                            className={cn(
+                              "size-3.5 transition-transform",
+                              venuesOpen && "rotate-180",
+                              active ? "text-white/80" : "text-slate-300",
+                            )}
+                          />
+                        </button>
+                      </div>
+                      {venuesOpen ? (
+                        <ul className="mt-1 space-y-0.5 pl-5">
+                          {[{ id: "", name: t("portal.nav_all_venues") }, ...ownedVenues].map((venue) => {
+                            const subActive = venue.id
+                              ? location.pathname === `/dashboard/business-settings/${venue.id}`
+                              : location.pathname === "/dashboard/business-settings";
+                            return (
+                              <li key={venue.id || "all"}>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (venue.id) {
+                                      setDashboardRestaurantId(venue.id);
+                                      navigate(`/dashboard/business-settings/${venue.id}`);
+                                    } else {
+                                      navigate("/dashboard/business-settings");
+                                    }
+                                    if (mobile) onToggle();
+                                  }}
+                                  className={cn(
+                                    "flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left text-[12.5px] transition-colors",
+                                    subActive
+                                      ? "bg-rose-50 font-semibold text-slate-900"
+                                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
+                                  )}
+                                >
+                                  <span className="size-1.5 shrink-0 rounded-full bg-[#ef2436]" />
+                                  <span className="truncate">{venue.name}</span>
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : null}
+                    </div>
+                  );
+                }
+                return (
+                  <Link
+                    key={item.i18nKey}
+                    to={to}
+                    title={collapsed ? t(item.i18nKey) : undefined}
+                    className={cn(rowClass, "gap-3 px-3 py-2.5", collapsed && "justify-center px-0")}
+                  >
+                    <item.icon className="size-[18px] shrink-0" strokeWidth={1.8} />
+                    {!collapsed ? <span className="min-w-0 flex-1 truncate">{t(item.i18nKey)}</span> : null}
+                  </Link>
+                );
+              })}
             </div>
           </div>
         ))}
-
-        <div className="border-t border-slate-200 pt-4 dark:border-white/10">
-          <Link
-            to="/dashboard/settings"
+        <div className="mt-3 border-t border-slate-100 pt-3">
+          <button
+            type="button"
+            onClick={signOut}
+            title={collapsed ? t("portal.nav_logout") : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-lg border border-transparent px-3 py-2 text-[13px] font-medium transition-colors",
-              isActive("/dashboard/settings")
-                ? "border-sky-100 bg-sky-50 text-sky-700 dark:border-sky-400/30 dark:bg-sky-500/10 dark:text-white"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-white/55 dark:hover:bg-white/[0.06] dark:hover:text-white",
+              "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium text-slate-500 transition-colors hover:bg-rose-50 hover:text-[#ef2436]",
               collapsed && "justify-center px-0",
             )}
-            title={collapsed ? t("nav.settings") : undefined}
           >
-            <Settings className="size-4 shrink-0" />
-            {!collapsed ? t("nav.settings") : null}
-          </Link>
+            <LogOut className="size-[18px] shrink-0" strokeWidth={1.8} />
+            {!collapsed ? <span className="truncate">{t("portal.nav_logout")}</span> : null}
+          </button>
         </div>
-
-        {/* Expired indicator in sidebar */}
-        {!licenseActive && !collapsed && (
-          <div className="mt-3 mx-1 p-3 rounded-lg bg-red-500/10 border border-red-500/20">
-            <div className="flex items-center gap-2 text-red-400 text-xs font-medium">
-              <ShieldAlert className="size-4 shrink-0" />
-              {t("nav.license_expired")}
-            </div>
-          </div>
-        )}
       </nav>
 
-      {/* Admin panel link */}
-      {isAdmin && !collapsed && (
-        <div className="px-3 pb-2">
+      {isAdmin ? (
+        <div className="px-3 pb-1">
           <Link
             to="/admin"
             state={{ from: "/dashboard/settings" }}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"
+            title={collapsed ? t("nav.admin_panel") : undefined}
+            className={cn(
+              "flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium text-[#ef2436] hover:bg-rose-50",
+              collapsed && "justify-center px-0",
+            )}
           >
-            <ShieldCheck className="size-4" />
-            {t("nav.admin_panel")}
+            <ShieldCheck className="size-4 shrink-0" />
+            {!collapsed ? t("nav.admin_panel") : null}
           </Link>
         </div>
-      )}
+      ) : null}
 
-      {/* User section */}
-      {!collapsed && (
-        <div className="relative z-10 border-t border-slate-200 bg-slate-50/90 p-4 backdrop-blur-sm dark:border-sky-500/15 dark:bg-black/20">
-          <div className="mb-3 flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm dark:border-sky-500/20 dark:bg-black/35 dark:shadow-[0_0_24px_-12px_rgba(0,198,255,0.15)]">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-accent text-xs font-bold text-white">
-              {initial}
-            </div>
+      {!collapsed ? (
+        <div className="m-3 rounded-2xl border border-slate-100 bg-white p-3.5 shadow-[0_10px_28px_-18px_rgba(15,23,42,0.35)]">
+          <div className="flex items-center gap-2.5">
+            <img src={VYNTEX_RED_LOGO_SRC} alt="" className="size-9 shrink-0 object-contain" />
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-slate-900 dark:text-zinc-100">
-                {displayName}
+              <p className="truncate text-[13px] font-semibold text-slate-900">
+                {portalPlanName(plan, t)}
               </p>
-              <p className="truncate text-xs text-slate-500 dark:text-sky-200/40">
-                {displayEmail}
+              <p className={cn("mt-0.5 flex items-center gap-1.5 text-[11px] font-medium", hasVenue && licenseActive ? "text-emerald-600" : "text-slate-400")}>
+                <span className={cn("size-1.5 rounded-full", hasVenue && licenseActive ? "bg-emerald-500" : "bg-slate-300")} />
+                {hasVenue && licenseActive ? t("portal.subscription_active") : t("portal.subscription_inactive")}
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="w-full justify-start rounded-lg border border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-white/60 dark:hover:border-sky-500/20 dark:hover:bg-sky-500/10 dark:hover:text-white"
-            onClick={() => void handleSignOut()}
+          {expiryLabel ? (
+            <p className="mt-3 text-[11px] text-slate-400">
+              {t("portal.until")}: <span className="font-semibold text-slate-700">{expiryLabel}</span>
+            </p>
+          ) : null}
+          <Link
+            to={hasVenue ? "/dashboard/billing" : "/dashboard/get-started"}
+            className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1 rounded-xl bg-[#ef2436] text-[12px] font-semibold text-white shadow-[0_8px_16px_-10px_rgba(239,36,54,0.9)] hover:bg-[#d31028]"
           >
-            <LogOut className="size-4 mr-2" />
-            {t("nav.sign_out")}
-          </Button>
+            {t("portal.manage_subscription")}
+            <ArrowRight className="size-3.5" />
+          </Link>
         </div>
-      )}
+      ) : null}
     </aside>
   );
 }
@@ -296,20 +454,26 @@ function DashboardShell({
   onToggleSidebar,
   mobileOpen,
   onMobileOpenChange,
-  vynType,
   licenseActive,
   isAdmin,
   expiredBanner,
+  hasVenue,
+  plan,
+  licenseExpiry,
+  venueId,
 }: {
   children: ReactNode;
   sidebarCollapsed: boolean;
   onToggleSidebar: () => void;
   mobileOpen: boolean;
   onMobileOpenChange: (open: boolean) => void;
-  vynType?: string;
   licenseActive?: boolean;
   isAdmin?: boolean;
   expiredBanner?: ReactNode;
+  hasVenue?: boolean;
+  plan?: string | null;
+  licenseExpiry?: string | null;
+  venueId?: string;
 }) {
   const { t } = useDashboardLocale();
 
@@ -317,14 +481,17 @@ function DashboardShell({
     "inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/40 dark:text-sky-200/75 dark:hover:bg-white/[0.06] dark:hover:text-white";
 
   return (
-    <div className="client-dashboard-shell flex h-dvh overflow-hidden bg-slate-50 text-slate-900 dark:bg-[#02040a] dark:text-zinc-100">
+    <div className="client-dashboard-shell flex h-dvh overflow-hidden bg-[#f4f6fb] text-slate-900">
       <div className="hidden md:block shrink-0">
         <DashboardSidebar
           collapsed={sidebarCollapsed}
           onToggle={onToggleSidebar}
-          vynType={vynType}
           licenseActive={licenseActive}
           isAdmin={isAdmin}
+          hasVenue={hasVenue}
+          plan={plan}
+          licenseExpiry={licenseExpiry}
+          venueId={venueId}
         />
       </div>
 
@@ -339,9 +506,12 @@ function DashboardShell({
               collapsed={false}
               onToggle={() => onMobileOpenChange(false)}
               mobile
-              vynType={vynType}
               licenseActive={licenseActive}
               isAdmin={isAdmin}
+              hasVenue={hasVenue}
+              plan={plan}
+              licenseExpiry={licenseExpiry}
+              venueId={venueId}
             />
           </div>
         </div>
@@ -370,7 +540,7 @@ function DashboardShell({
           </div>
         </div>
 
-        <main className="relative min-h-0 min-w-0 w-full max-w-full flex-1 overflow-x-hidden overflow-y-auto bg-transparent">
+        <main className="modern-scrollbar relative min-h-0 min-w-0 w-full max-w-full flex-1 overflow-x-hidden overflow-y-auto bg-transparent">
           {expiredBanner}
           {children}
         </main>
@@ -389,7 +559,7 @@ function DashboardContent() {
   const location = useLocation();
   const navigate = useNavigate();
   const { restaurant, refresh: refreshDashboardRestaurant } = useDashboardRestaurant();
-  const { isAdmin, user } = useUserRole();
+  const { isAdmin } = useUserRole();
 
   /*
    * After license setup, localStorage is updated but this layout keeps the pre-setup
@@ -591,9 +761,12 @@ function DashboardContent() {
       onToggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)}
       mobileOpen={mobileOpen}
       onMobileOpenChange={setMobileOpen}
-      vynType={restaurant.type}
       licenseActive={!expired}
       isAdmin={isAdmin}
+      hasVenue
+      plan={restaurant.plan}
+      licenseExpiry={restaurant.licenseExpiry}
+      venueId={restaurant.id}
     >
       <Outlet />
     </DashboardShell>

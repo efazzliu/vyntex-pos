@@ -12,8 +12,8 @@ import { registerUrlWithFreeTrial } from "@/lib/free-trial.ts";
 import { toast } from "sonner";
 import { SiteLanguageToggle } from "@/components/site-language-toggle.tsx";
 import Navbar from "@/components/navbar.tsx";
-import { APP_VERSION_LABEL, VYNTEX_APP_LOGO_SRC } from "@/lib/site-constants.ts";
-import { MARKETING_DEVICE_ART, useMarketingAppearance } from "@/lib/marketing-theme.ts";
+import { APP_VERSION_LABEL } from "@/lib/site-constants.ts";
+import { MARKETING_DEVICE_ART, useMarketingAppearance, useMarketingLogoSrc } from "@/lib/marketing-theme.ts";
 
 const REMEMBER_EMAIL_KEY = "vyntex.login.email";
 
@@ -58,6 +58,7 @@ export default function LoginPageModern({
   const [sendingVerification, setSendingVerification] = useState(false);
   const [remember, setRemember] = useState(true);
   const appearance = useMarketingAppearance();
+  const logoSrc = useMarketingLogoSrc();
 
   useEffect(() => {
     try {
@@ -276,7 +277,7 @@ export default function LoginPageModern({
       <main className="relative z-10 grid w-full flex-1 items-center gap-10 px-6 pb-12 pt-24 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(24rem,28rem)] lg:gap-16 lg:px-16 lg:pb-10 lg:pt-28 xl:px-24">
         <section className="hidden min-w-0 lg:block">
           <div className="flex items-center gap-2.5">
-            <img src={VYNTEX_APP_LOGO_SRC} alt="" className="h-10 w-10" />
+            <img src={logoSrc} alt="" className="h-10 w-10 object-contain" />
             <span className="text-2xl font-extrabold tracking-tight">
               Vyntex<span className="text-mkt">POS</span>
             </span>
@@ -310,7 +311,7 @@ export default function LoginPageModern({
 
         <section className="mx-auto w-full max-w-md rounded-[1.7rem] border border-neutral-200/80 bg-white px-6 py-8 shadow-[0_24px_70px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-[#12141a] dark:shadow-[0_0_80px_var(--mkt-glow)] sm:px-8 sm:py-9">
           <div className="flex items-center justify-center gap-2">
-            <img src={VYNTEX_APP_LOGO_SRC} alt="" className="h-8 w-8" />
+            <img src={logoSrc} alt="" className="h-8 w-8 object-contain" />
             <span className="text-xl font-extrabold tracking-tight">
               Vyntex<span className="text-mkt">POS</span>
             </span>

@@ -965,6 +965,36 @@ html[data-dashboard-reduced-motion] *::after {
   height: 0;
 }
 
+/* Thin modern scrollbar for portal / dashboard surfaces. */
+.modern-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.modern-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.modern-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.modern-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.modern-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #94a3b8;
+}
+.modern-scrollbar::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.modern-scrollbar::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 .waiter-cat-scroll {
   overflow-x: auto !important;
   overflow-y: hidden;

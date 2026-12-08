@@ -211,71 +211,63 @@ export default function DashboardTeamAccessPage() {
   }
 
   return (
-    <div className="min-h-full bg-gradient-to-br from-slate-50 via-white to-sky-50/50 px-4 pb-12 pt-16 text-slate-900 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl space-y-6">
-        <header className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_24px_70px_-48px_rgba(14,116,202,0.4)]">
-          <div className="flex flex-col gap-5 bg-gradient-to-r from-sky-50 via-white to-violet-50/60 p-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-4">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-sky-600 text-white shadow-lg shadow-sky-200">
-                <Users className="size-6" />
-              </span>
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-600">
-                  {t("nav.team")}
-                </p>
-                <h1 className="mt-1 text-2xl font-bold tracking-tight">
-                  {t("nav.team_access")}
-                </h1>
-                <p className="mt-1 max-w-2xl text-sm text-slate-500">
-                  {t("team.page_subtitle")}
-                </p>
-              </div>
+    <div className="min-h-full w-full bg-[#f3f5f9] px-4 pb-10 pt-4 text-slate-900 sm:px-5 lg:px-6">
+      <div className="w-full space-y-4">
+        <header className="flex flex-col gap-4 rounded-[1.35rem] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.04)] sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-[#ef2436] ring-1 ring-rose-100">
+              <Users className="size-5" strokeWidth={1.8} />
+            </span>
+            <div>
+              <h1 className="text-[1.2rem] font-semibold tracking-[-0.03em] text-slate-900">
+                {t("nav.team_access")}
+              </h1>
+              <p className="mt-0.5 max-w-2xl text-[13px] text-slate-500">
+                {t("team.page_subtitle")}
+              </p>
             </div>
-            <Button
-              onClick={() => void createInvite()}
-              disabled={creatingInvite}
-              className="shrink-0 rounded-xl bg-sky-600 text-white hover:bg-sky-700"
-            >
-              {creatingInvite ? (
-                <Loader2 className="mr-2 size-4 animate-spin" />
-              ) : (
-                <MailPlus className="mr-2 size-4" />
-              )}
-              {t("team.invite_member")}
-            </Button>
           </div>
+          <Button
+            onClick={() => void createInvite()}
+            disabled={creatingInvite}
+            className="h-10 shrink-0 rounded-xl bg-[#ef2436] px-4 text-[13px] font-semibold text-white shadow-sm shadow-rose-200 hover:bg-[#d31028]"
+          >
+            {creatingInvite ? (
+              <Loader2 className="mr-2 size-4 animate-spin" />
+            ) : (
+              <MailPlus className="mr-2 size-4" />
+            )}
+            {t("team.invite_member")}
+          </Button>
         </header>
 
-        <section className="grid gap-4 sm:grid-cols-3">
+        <section className="grid gap-3 sm:grid-cols-3">
           <SummaryCard
             label={t("team.metric_active_members")}
             value={`${1 + managers.length}`}
             hint={t("team.metric_active_hint")}
             icon={Users}
-            tone="sky"
           />
           <SummaryCard
             label={t("team.metric_pending_invites")}
             value={`${pendingInvites.length}`}
             hint={t("team.metric_pending_hint")}
             icon={Clock3}
-            tone="amber"
           />
           <SummaryCard
             label={t("team.metric_access_level")}
             value={t("team.metric_protected")}
             hint={t("team.metric_access_hint")}
             icon={ShieldCheck}
-            tone="emerald"
           />
         </section>
 
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+          <section className="overflow-hidden rounded-[1.35rem] border border-slate-200/80 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.04)]">
             <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-sm font-semibold">{t("team.members_title")}</h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <h2 className="text-[15px] font-semibold tracking-[-0.02em] text-slate-900">{t("team.members_title")}</h2>
+                <p className="mt-0.5 text-[12.5px] text-slate-400">
                   {t("team.members_subtitle")}
                 </p>
               </div>
@@ -285,7 +277,7 @@ export default function DashboardTeamAccessPage() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={t("team.search_placeholder")}
-                  className="h-9 w-full rounded-xl pl-9 sm:w-56"
+                  className="h-10 w-full rounded-xl border-slate-200 pl-9 text-[13px] shadow-none sm:w-60"
                 />
               </div>
             </div>
@@ -333,11 +325,11 @@ export default function DashboardTeamAccessPage() {
             </div>
           </section>
 
-          <aside className="space-y-4">
-            <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+          <aside className="space-y-3">
+            <section className="rounded-[1.35rem] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.04)]">
               <div className="flex items-center gap-2">
-                <KeyRound className="size-4 text-sky-600" />
-                <h2 className="text-sm font-semibold">{t("team.access_roles")}</h2>
+                <KeyRound className="size-4 text-[#ef2436]" strokeWidth={1.8} />
+                <h2 className="text-[14px] font-semibold text-slate-900">{t("team.access_roles")}</h2>
               </div>
               <div className="mt-4 space-y-3">
                 <RoleCard
@@ -356,21 +348,21 @@ export default function DashboardTeamAccessPage() {
             </section>
 
             {pendingInvites.length > 0 && (
-              <section className="rounded-3xl border border-amber-200 bg-amber-50 p-5">
-                <div className="flex items-center gap-2 text-sm font-semibold text-amber-900">
-                  <Clock3 className="size-4" />
+              <section className="rounded-[1.35rem] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.04)]">
+                <div className="flex items-center gap-2 text-[14px] font-semibold text-slate-900">
+                  <Clock3 className="size-4 text-[#ef2436]" strokeWidth={1.8} />
                   {t("team.pending_invitations")}
                 </div>
                 <div className="mt-3 space-y-2">
                   {pendingInvites.slice(0, 3).map((pending) => (
                     <div
                       key={pending.id}
-                      className="flex items-center justify-between rounded-xl bg-white/80 px-3 py-2"
+                      className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5"
                     >
-                      <code className="text-xs font-bold tracking-wider text-amber-900">
+                      <code className="text-[12px] font-semibold tracking-wider text-slate-800">
                         {pending.code}
                       </code>
-                      <span className="text-[10px] text-amber-700">
+                      <span className="text-[11px] text-slate-400">
                         {formatExpiry(pending.expiresAt, t)}
                       </span>
                     </div>
@@ -379,12 +371,12 @@ export default function DashboardTeamAccessPage() {
               </section>
             )}
 
-            <section className="rounded-3xl border border-emerald-100 bg-emerald-50 p-4">
-              <p className="flex items-center gap-2 text-xs font-semibold text-emerald-800">
-                <ShieldCheck className="size-4" />
+            <section className="rounded-[1.35rem] border border-slate-200/70 bg-white p-4">
+              <p className="flex items-center gap-2 text-[12.5px] font-semibold text-slate-800">
+                <ShieldCheck className="size-4 text-[#ef2436]" strokeWidth={1.8} />
                 {t("team.access_policy")}
               </p>
-              <p className="mt-1.5 text-[11px] leading-5 text-emerald-700">
+              <p className="mt-1.5 text-[12px] leading-5 text-slate-500">
                 {t("team.access_policy_text")}
               </p>
             </section>
@@ -403,15 +395,15 @@ export default function DashboardTeamAccessPage() {
               <button
                 type="button"
                 onClick={() => void copyInvite()}
-                className="flex w-full items-center justify-between rounded-2xl border border-sky-200 bg-sky-50 px-5 py-4"
+                className="flex w-full items-center justify-between rounded-2xl border border-rose-100 bg-rose-50/60 px-5 py-4"
               >
-                <code className="text-xl font-bold tracking-[0.22em] text-sky-800">
+                <code className="text-xl font-bold tracking-[0.22em] text-slate-900">
                   {invite.code}
                 </code>
                 {copied ? (
                   <Check className="size-5 text-emerald-600" />
                 ) : (
-                  <Copy className="size-5 text-sky-600" />
+                  <Copy className="size-5 text-[#ef2436]" />
                 )}
               </button>
               <p className="mt-3 text-center text-xs text-slate-500">
@@ -425,7 +417,7 @@ export default function DashboardTeamAccessPage() {
             <Button variant="outline" onClick={() => setInvite(null)}>
               {t("team.done")}
             </Button>
-            <Button onClick={() => void copyInvite()}>
+            <Button onClick={() => void copyInvite()} className="bg-[#ef2436] text-white hover:bg-[#d31028]">
               <Copy className="mr-2 size-4" />
               {t("team.copy_code")}
             </Button>
@@ -452,7 +444,7 @@ export default function DashboardTeamAccessPage() {
                 event.preventDefault();
                 void revoke();
               }}
-              className="bg-red-600 text-white hover:bg-red-700"
+              className="bg-[#ef2436] text-white hover:bg-[#d31028]"
             >
               {working && <Loader2 className="mr-2 size-4 animate-spin" />}
               {t("team.remove_access")}
@@ -486,28 +478,21 @@ function MemberRow({
   const initial = (name || email || "?").charAt(0).toUpperCase();
   return (
     <div className="flex items-center gap-4 px-5 py-4">
-      <span
-        className={cn(
-          "flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold",
-          owner ? "bg-amber-50 text-amber-700" : "bg-sky-50 text-sky-700",
-        )}
-      >
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-[13px] font-semibold text-[#ef2436]">
         {initial}
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <p className="truncate text-sm font-semibold text-slate-800">{name}</p>
-          {owner && <Crown className="size-3.5 shrink-0 text-amber-500" />}
+          <p className="truncate text-[13.5px] font-semibold text-slate-900">{name}</p>
+          {owner && <Crown className="size-3.5 shrink-0 text-[#ef2436]" />}
         </div>
-        <p className="truncate text-xs text-slate-500">{email}</p>
+        <p className="truncate text-[12px] text-slate-400">{email}</p>
       </div>
       <div className="hidden text-right sm:block">
         <span
           className={cn(
             "inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold",
-            owner
-              ? "bg-amber-50 text-amber-700"
-              : "bg-sky-50 text-sky-700",
+            owner ? "bg-rose-50 text-[#ef2436]" : "bg-slate-100 text-slate-600",
           )}
         >
           {role}
@@ -540,29 +525,22 @@ function SummaryCard({
   value,
   hint,
   icon: Icon,
-  tone,
 }: {
   label: string;
   value: string;
   hint: string;
   icon: typeof Users;
-  tone: "sky" | "amber" | "emerald";
 }) {
-  const tones = {
-    sky: "bg-sky-50 text-sky-600",
-    amber: "bg-amber-50 text-amber-600",
-    emerald: "bg-emerald-50 text-emerald-600",
-  };
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-start justify-between">
+    <div className="rounded-[1.35rem] border border-slate-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.04)]">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-medium text-slate-500">{label}</p>
-          <p className="mt-2 text-2xl font-bold">{value}</p>
-          <p className="mt-1 text-[11px] text-slate-400">{hint}</p>
+          <p className="text-[12.5px] font-medium text-slate-500">{label}</p>
+          <p className="mt-1.5 text-[1.65rem] font-bold tracking-[-0.03em] text-slate-900">{value}</p>
+          <p className="mt-1 text-[12px] text-slate-400">{hint}</p>
         </div>
-        <span className={cn("flex size-10 items-center justify-center rounded-xl", tones[tone])}>
-          <Icon className="size-5" />
+        <span className="flex size-10 items-center justify-center rounded-xl bg-rose-50 text-[#ef2436]">
+          <Icon className="size-[18px]" strokeWidth={1.8} />
         </span>
       </div>
     </div>
@@ -573,7 +551,6 @@ function RoleCard({
   icon: Icon,
   title,
   description,
-  tone,
 }: {
   icon: typeof Crown;
   title: string;
@@ -581,20 +558,13 @@ function RoleCard({
   tone: "amber" | "sky";
 }) {
   return (
-    <div className="flex gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-3">
-      <span
-        className={cn(
-          "flex size-8 shrink-0 items-center justify-center rounded-lg",
-          tone === "amber"
-            ? "bg-amber-100 text-amber-700"
-            : "bg-sky-100 text-sky-700",
-        )}
-      >
-        <Icon className="size-4" />
+    <div className="flex gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 p-3">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#ef2436] ring-1 ring-rose-100">
+        <Icon className="size-4" strokeWidth={1.8} />
       </span>
       <div>
-        <p className="text-xs font-semibold text-slate-800">{title}</p>
-        <p className="mt-1 text-[11px] leading-4 text-slate-500">{description}</p>
+        <p className="text-[12.5px] font-semibold text-slate-900">{title}</p>
+        <p className="mt-0.5 text-[11.5px] leading-4 text-slate-500">{description}</p>
       </div>
     </div>
   );

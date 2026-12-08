@@ -1987,6 +1987,11 @@ export async function payOrder(args: Record<string, unknown>) {
 
   const isFinal = portion >= fullRemaining - eps;
 
+  await assertStaffPermission({
+    licenseKey,
+    staffId: args.staffId as string | undefined,
+    permission: "canTakePayment",
+  });
   if (paymentType === "debt") {
     await assertStaffPermission({
       licenseKey,

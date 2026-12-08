@@ -47,6 +47,7 @@ type OrderHistoryProps = {
   staffId: string;
   staffName: string;
   staffRole: string;
+  canEditPaidOrders?: boolean;
 };
 
 type ClosedOrder = {
@@ -131,6 +132,7 @@ export default function OrderHistory({
   staffId,
   staffName,
   staffRole,
+  canEditPaidOrders = false,
 }: OrderHistoryProps) {
   const { t, formatPrice } = usePosLocale();
   const closedOrders = useQuery('pos.orders.getClosedOrders', { licenseKey });
@@ -140,7 +142,8 @@ export default function OrderHistory({
   const [selectedDisplaySequence, setSelectedDisplaySequence] = useState<number | null>(null);
 
   const isLoading = closedOrders === undefined;
-  const canManage = staffRole === "admin" || staffRole === "manager";
+  const canManage =
+    canEditPaidOrders || staffRole === "admin" || staffRole === "manager";
 
   const todayOrders = useMemo(() => {
     if (!closedOrders) return [];

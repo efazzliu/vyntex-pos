@@ -58,8 +58,10 @@ import {
 import type { StaffRole } from "../_lib/types.ts";
 import {
   Ban,
+  Banknote,
   BarChart3,
   Calculator,
+  CreditCard,
   Check,
   ChefHat,
   ChevronLeft,
@@ -165,6 +167,12 @@ const PERM_ICONS: Record<StaffPermissionKey, LucideIcon> = {
   canChargeDebt: Wallet,
   canMarkComplimentary: Gift,
   canViewAuditLog: ClipboardList,
+  canCloseDay: ClipboardCheck,
+  canManageStaff: Users,
+  canRefund: Wallet,
+  canOpenCashDrawer: Banknote,
+  canEditPaidOrders: Pencil,
+  canTakePayment: CreditCard,
 };
 
 const AVATAR_COLORS = [
@@ -242,19 +250,36 @@ function visiblePermissionKeys(plan: string): StaffPermissionKey[] {
       "canManageMenu",
       "canManageStock",
       "canLogStaffConsumption",
+      "canTakePayment",
+      "canManageStaff",
+      "canOpenCashDrawer",
+      "canEditPaidOrders",
     ];
   }
   const keys: StaffPermissionKey[] = [
+    "canTakePayment",
     "canVoidItems",
     "canGiveDiscount",
     "canTransferTables",
     "canMergeTables",
   ];
   if (hasSplitBills(plan)) keys.push("canSplitBills");
-  keys.push("canViewReports", "canManageMenu", "canManageStock", "canLogStaffConsumption");
+  keys.push(
+    "canViewReports",
+    "canManageMenu",
+    "canManageStock",
+    "canLogStaffConsumption",
+  );
   if (canAccessView(plan, "debt-ledger")) keys.push("canChargeDebt");
   keys.push("canMarkComplimentary");
   if (canAccessView(plan, "audit-log")) keys.push("canViewAuditLog");
+  keys.push(
+    "canCloseDay",
+    "canManageStaff",
+    "canRefund",
+    "canOpenCashDrawer",
+    "canEditPaidOrders",
+  );
   return keys;
 }
 
@@ -1033,6 +1058,12 @@ const PERM_SHORT: Record<StaffPermissionKey, string> = {
   canChargeDebt: "debt_label",
   canMarkComplimentary: "complimentary_label",
   canViewAuditLog: "audit_label",
+  canCloseDay: "close_day_label",
+  canManageStaff: "manage_staff_label",
+  canRefund: "refund_label",
+  canOpenCashDrawer: "cash_drawer_label",
+  canEditPaidOrders: "edit_paid_label",
+  canTakePayment: "take_payment_label",
 };
 
 function permShort(key: StaffPermissionKey): string {

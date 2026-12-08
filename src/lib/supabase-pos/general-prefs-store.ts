@@ -10,10 +10,12 @@ import { clearRestaurantCache, getRestaurantByLicense } from "./restaurant.ts";
 export const FLOOR_ROOMS_PREF_KEY = "floorRooms";
 export const VARIANT_GROUPS_PREF_KEY = "variantGroups";
 export const MODIFIER_GROUPS_PREF_KEY = "modifierGroups";
+export const VENUE_COVER_PREF_KEY = "venueCoverUrl";
 export const PRESERVED_PREF_KEYS = [
   FLOOR_ROOMS_PREF_KEY,
   VARIANT_GROUPS_PREF_KEY,
   MODIFIER_GROUPS_PREF_KEY,
+  VENUE_COVER_PREF_KEY,
 ] as const;
 
 /** Thrown when the database has no `pos_general_prefs` column (migration 044 not applied). */

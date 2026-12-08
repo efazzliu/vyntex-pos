@@ -177,6 +177,7 @@ type ZReportProps = {
   staffId: string;
   staffName: string;
   plan?: string;
+  canCloseDay?: boolean;
 };
 
 type ViewMode = "live" | "history" | "history-detail";
@@ -186,6 +187,7 @@ export default function ZReport({
   staffId,
   staffName,
   plan = "professional",
+  canCloseDay = false,
 }: ZReportProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("live");
   const [selectedReportIdx, setSelectedReportIdx] = useState<number | null>(
@@ -224,6 +226,7 @@ export default function ZReport({
       staffId={staffId}
       staffName={staffName}
       showHistory={allowHistory}
+      canCloseDay={canCloseDay}
       onShowHistory={() => setViewMode("history")}
     />
   );
@@ -236,12 +239,14 @@ function LiveZReport({
   staffId,
   staffName,
   showHistory = true,
+  canCloseDay = false,
   onShowHistory,
 }: {
   licenseKey: string;
   staffId: string;
   staffName: string;
   showHistory?: boolean;
+  canCloseDay?: boolean;
   onShowHistory: () => void;
 }) {
   const { t, formatPrice, language } = usePosLocale();
@@ -510,10 +515,12 @@ function LiveZReport({
         </section>
 
         <section className="relative flex flex-col rounded-[22px] border border-[#e6edf5] bg-white p-5">
-          <span className="absolute right-4 top-4 inline-flex items-center gap-1 text-[12px] font-medium text-[#d97706]">
-            <TriangleAlert className="size-3.5" />
-            {t("zreport.admin_required")}
-          </span>
+          {!canCloseDay ? (
+            <span className="absolute right-4 top-4 inline-flex items-center gap-1 text-[12px] font-medium text-[#d97706]">
+              <TriangleAlert className="size-3.5" />
+              {t("zreport.admin_required")}
+            </span>
+          ) : null}
           <span className="flex size-11 items-center justify-center rounded-2xl bg-[#f4f7fb] text-[#334155]">
             <ShieldCheck className="size-5" strokeWidth={1.75} />
           </span>
@@ -526,11 +533,13 @@ function LiveZReport({
           ) : (
             <button
               type="button"
+              disabled={!canCloseDay}
               onClick={() => {
+                if (!canCloseDay) return;
                 setSelectedShiftForClose(null);
                 setShowCloseDialog(true);
               }}
-              className="mt-5 h-11 w-full shrink-0 rounded-xl text-sm font-semibold"
+              className="mt-5 h-11 w-full shrink-0 rounded-xl text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
               style={{ backgroundColor: "#0f172a", color: "#ffffff" }}
             >
               {t("zreport.close_day")}

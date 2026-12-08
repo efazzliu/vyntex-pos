@@ -590,7 +590,9 @@ export default function OrderScreen({
     (companyQuery as { paymentSettings?: unknown } | undefined)?.paymentSettings,
   );
   const canProcessPayment =
-    paymentAccess?.take === true || posTerminalCanProcessPayment(staffRole, paymentSettings);
+    paymentAccess?.take === false
+      ? false
+      : paymentAccess?.take === true || posTerminalCanProcessPayment(staffRole, paymentSettings);
   const canRefund = paymentAccess?.refund === true || roleCanRefund(staffRole, paymentSettings);
   const availabilityRules = resolveOrderAvailabilityRulesFromCompany(
     companyQuery as

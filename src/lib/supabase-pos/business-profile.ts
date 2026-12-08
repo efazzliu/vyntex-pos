@@ -97,6 +97,7 @@ export async function saveDashboardBusinessProfile(
   const optional = (value: string) => value.trim() || null;
   const fullPatch = {
     name,
+    type: profile.type.trim() || "restaurant",
     legal_name: optional(profile.legalName),
     address: optional(profile.address),
     city: optional(profile.city),

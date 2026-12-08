@@ -106,7 +106,7 @@ export function AdminSidebar({
         </Link>
       </div>
 
-      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
+      <nav className="modern-scrollbar flex-1 space-y-6 overflow-y-auto px-3 py-4">
         <div>
           {!collapsed ? (
             <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">

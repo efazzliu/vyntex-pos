@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
+import { VYNTEX_APP_LOGO_SRC } from "@/lib/site-constants.ts";
 
 /**
  * Marketing accent theme for public site pages (hero, pricing, plan comparison).
@@ -89,6 +90,16 @@ export function useMarketingAppearance(): MarketingAppearance {
   if (red && dark) return "dark-red";
   if (red) return "light-red";
   return dark ? "dark" : "light";
+}
+
+/** Red V mark for Light Red and Dark Red. Light and Dark keep the blue logo. */
+export const VYNTEX_RED_LOGO_SRC = `${import.meta.env.BASE_URL}vyntex-logo-red.png`;
+
+export function useMarketingLogoSrc(): string {
+  const appearance = useMarketingAppearance();
+  return appearance === "light-red" || appearance === "dark-red"
+    ? VYNTEX_RED_LOGO_SRC
+    : VYNTEX_APP_LOGO_SRC;
 }
 
 /** Restore a previously saved preference (call once at app boot if desired). */

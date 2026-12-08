@@ -7,7 +7,7 @@ import { ArrowRight, Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { supabase } from "@/lib/supabase.ts";
 import { SiteAppearanceMenu } from "@/components/site-appearance-menu.tsx";
-import { VYNTEX_APP_LOGO_SRC } from "@/lib/site-constants.ts";
+import { useMarketingLogoSrc } from "@/lib/marketing-theme.ts";
 
 const navItems = [
   { key: "home", href: "/" },
@@ -45,6 +45,7 @@ const navPill =
   "inline-flex h-10 cursor-pointer items-center justify-center rounded-full px-5 text-sm font-semibold transition-colors";
 
 export default function Navbar() {
+  const logoSrc = useMarketingLogoSrc();
   const { t } = useTranslation("site");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isAuthed, setIsAuthed] = useState(false);
@@ -100,7 +101,7 @@ export default function Navbar() {
       <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24">
         <div className="flex h-[72px] items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
-            <img src={VYNTEX_APP_LOGO_SRC} alt="Vyntex POS" className="h-9 w-9" />
+            <img src={logoSrc} alt="Vyntex POS" className="h-9 w-9 object-contain" />
             <span className="text-xl font-bold bg-gradient-to-r from-brand to-brand-accent bg-clip-text text-transparent">
               Vyntex POS
             </span>

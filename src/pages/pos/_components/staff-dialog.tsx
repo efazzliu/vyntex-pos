@@ -59,6 +59,12 @@ type Permissions = {
   canChargeDebt?: boolean;
   canMarkComplimentary?: boolean;
   canViewAuditLog?: boolean;
+  canCloseDay?: boolean;
+  canManageStaff?: boolean;
+  canRefund?: boolean;
+  canOpenCashDrawer?: boolean;
+  canEditPaidOrders?: boolean;
+  canTakePayment?: boolean;
 };
 
 const DEFAULT_PERMISSIONS: Permissions = {
@@ -74,6 +80,12 @@ const DEFAULT_PERMISSIONS: Permissions = {
   canChargeDebt: false,
   canMarkComplimentary: false,
   canViewAuditLog: false,
+  canCloseDay: false,
+  canManageStaff: false,
+  canRefund: false,
+  canOpenCashDrawer: false,
+  canEditPaidOrders: false,
+  canTakePayment: false,
 };
 
 export default function StaffDialog({
@@ -151,6 +163,11 @@ export default function StaffDialog({
       if (normalizePlan(plan) === "starter") {
         return [
           {
+            key: "canTakePayment",
+            label: t("staff.perm_take_payment_label"),
+            description: t("staff.perm_take_payment_desc"),
+          },
+          {
             key: "canVoidItems",
             label: t("staff.perm_void_label"),
             description: t("staff.perm_void_desc"),
@@ -185,10 +202,30 @@ export default function StaffDialog({
             label: t("staff.perm_consumption_label"),
             description: t("staff.perm_consumption_desc"),
           },
+          {
+            key: "canManageStaff",
+            label: t("staff.perm_manage_staff_label"),
+            description: t("staff.perm_manage_staff_desc"),
+          },
+          {
+            key: "canOpenCashDrawer",
+            label: t("staff.perm_cash_drawer_label"),
+            description: t("staff.perm_cash_drawer_desc"),
+          },
+          {
+            key: "canEditPaidOrders",
+            label: t("staff.perm_edit_paid_label"),
+            description: t("staff.perm_edit_paid_desc"),
+          },
         ];
       }
 
       const rows: { key: keyof Permissions; label: string; description: string }[] = [
+        {
+          key: "canTakePayment",
+          label: t("staff.perm_take_payment_label"),
+          description: t("staff.perm_take_payment_desc"),
+        },
         {
           key: "canVoidItems",
           label: t("staff.perm_void_label"),
@@ -263,6 +300,34 @@ export default function StaffDialog({
           description: t("staff.perm_audit_desc"),
         });
       }
+
+      rows.push(
+        {
+          key: "canCloseDay",
+          label: t("staff.perm_close_day_label"),
+          description: t("staff.perm_close_day_desc"),
+        },
+        {
+          key: "canManageStaff",
+          label: t("staff.perm_manage_staff_label"),
+          description: t("staff.perm_manage_staff_desc"),
+        },
+        {
+          key: "canRefund",
+          label: t("staff.perm_refund_label"),
+          description: t("staff.perm_refund_desc"),
+        },
+        {
+          key: "canOpenCashDrawer",
+          label: t("staff.perm_cash_drawer_label"),
+          description: t("staff.perm_cash_drawer_desc"),
+        },
+        {
+          key: "canEditPaidOrders",
+          label: t("staff.perm_edit_paid_label"),
+          description: t("staff.perm_edit_paid_desc"),
+        },
+      );
       return rows;
     },
     [t, plan],

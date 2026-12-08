@@ -62,7 +62,7 @@ export async function assertStaffCanManageStaff(args: {
   const staff = await loadStaffMember(args.licenseKey, actorId);
   if (!staff) throw new Error(STAFF_PERMISSION_DENIED);
   if (staff.isActive === false) throw new Error(STAFF_INACTIVE_DENIED);
-  if (!staffCan(staff, "staff", "edit")) {
+  if (!staffHasPermission(staff, "canManageStaff") && !staffCan(staff, "staff", "edit")) {
     throw new Error(STAFF_PERMISSION_DENIED);
   }
 }

@@ -13,6 +13,7 @@ import { getTables, isOpenSaleStatus } from "./tables-ops.ts";
 import { isLocalDevicePosAdmin, uuidOrNull } from "./uuid.ts";
 import { normalizeReportSchedules } from "@/lib/dashboard-custom-reports.ts";
 import { assertStaffPermission } from "./staff-auth.ts";
+import { staffHasPermission } from "@/lib/staff-permissions.ts";
 import {
   effectiveLowStockThreshold,
   parsePosStockRules,
@@ -2330,7 +2331,7 @@ export async function closeDay(args: Record<string, unknown>) {
   if (pinHash.length >= 64) {
     const { data: pinRows, error: pinErr } = await supabase
       .from("staff")
-      .select("id, name, role")
+      .select("id, name, role, permissions, is_active")
       .eq("restaurant_id", r.id)
       .eq("pin_hash", pinHash)
       .eq("is_active", true)
@@ -2338,7 +2339,15 @@ export async function closeDay(args: Record<string, unknown>) {
     if (!pinErr && pinRows?.length) {
       const hit = pinRows.find((row) => {
         const rl = String(row.role ?? "").toLowerCase();
-        return rl === "admin" || rl === "manager";
+        if (rl === "admin") return true;
+        return staffHasPermission(
+          {
+            role: String(row.role ?? ""),
+            isActive: row.is_active !== false,
+            permissions: (row.permissions as Record<string, unknown> | null) ?? null,
+          },
+          "canCloseDay",
+        );
       });
       if (hit) {
         authorizedId = String(hit.id);
@@ -2377,13 +2386,23 @@ export async function closeDay(args: Record<string, unknown>) {
   if (!authorizedId && staffUuid) {
     const { data: roleRow, error: roleErr } = await supabase
       .from("staff")
-      .select("id, name, role")
+      .select("id, name, role, permissions, is_active")
       .eq("id", staffUuid)
       .eq("restaurant_id", r.id)
       .maybeSingle();
     if (!roleErr && roleRow) {
       const role = String(roleRow.role ?? "").toLowerCase();
-      if (role === "admin" || role === "manager") {
+      const allowed =
+        role === "admin" ||
+        staffHasPermission(
+          {
+            role: String(roleRow.role ?? ""),
+            isActive: roleRow.is_active !== false,
+            permissions: (roleRow.permissions as Record<string, unknown> | null) ?? null,
+          },
+          "canCloseDay",
+        );
+      if (allowed) {
         authorizedId = staffUuid;
         authorizedName = String(roleRow.name ?? authorizedName);
       }

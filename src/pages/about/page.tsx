@@ -18,7 +18,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { VYNTEX_APP_LOGO_SRC } from "@/lib/site-constants.ts";
+import { useMarketingLogoSrc } from "@/lib/marketing-theme.ts";
 import { useMarketingPrimaryCtaHref } from "@/hooks/use-marketing-primary-cta-href.ts";
 
 const HERO_IMAGE =
@@ -92,6 +92,7 @@ function PillarCard({
 
 export default function AboutPage() {
   const { t } = useTranslation("site");
+  const logoSrc = useMarketingLogoSrc();
   const primaryCtaHref = useMarketingPrimaryCtaHref();
   const timeline = t("about.timeline", { returnObjects: true }) as {
     date: string;
@@ -270,7 +271,7 @@ export default function AboutPage() {
             />
             <div className="absolute inset-0 bg-gradient-to-r from-white/60 via-white/10 to-transparent dark:from-background/75 dark:via-background/20" />
             <img
-              src={VYNTEX_APP_LOGO_SRC}
+              src={logoSrc}
               alt="VyntexPOS"
               className="absolute left-5 top-1/2 h-14 w-auto -translate-y-1/2 rounded-xl bg-white/90 p-2.5 shadow-lg backdrop-blur-sm sm:h-16"
               decoding="async"

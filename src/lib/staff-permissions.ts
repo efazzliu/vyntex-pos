@@ -12,11 +12,18 @@ export type StaffPermissionKey =
   | "canLogStaffConsumption"
   | "canChargeDebt"
   | "canMarkComplimentary"
-  | "canViewAuditLog";
+  | "canViewAuditLog"
+  | "canCloseDay"
+  | "canManageStaff"
+  | "canRefund"
+  | "canOpenCashDrawer"
+  | "canEditPaidOrders"
+  | "canTakePayment";
 
 export type StaffPermissions = Record<StaffPermissionKey, boolean>;
 
 export const STAFF_PERMISSION_KEYS: StaffPermissionKey[] = [
+  "canTakePayment",
   "canVoidItems",
   "canGiveDiscount",
   "canTransferTables",
@@ -29,6 +36,11 @@ export const STAFF_PERMISSION_KEYS: StaffPermissionKey[] = [
   "canChargeDebt",
   "canMarkComplimentary",
   "canViewAuditLog",
+  "canCloseDay",
+  "canManageStaff",
+  "canRefund",
+  "canOpenCashDrawer",
+  "canEditPaidOrders",
 ];
 
 const ALL_ON: StaffPermissions = {
@@ -44,6 +56,12 @@ const ALL_ON: StaffPermissions = {
   canChargeDebt: true,
   canMarkComplimentary: true,
   canViewAuditLog: true,
+  canCloseDay: true,
+  canManageStaff: true,
+  canRefund: true,
+  canOpenCashDrawer: true,
+  canEditPaidOrders: true,
+  canTakePayment: true,
 };
 
 const ALL_OFF: StaffPermissions = {
@@ -59,24 +77,41 @@ const ALL_OFF: StaffPermissions = {
   canChargeDebt: false,
   canMarkComplimentary: false,
   canViewAuditLog: false,
+  canCloseDay: false,
+  canManageStaff: false,
+  canRefund: false,
+  canOpenCashDrawer: false,
+  canEditPaidOrders: false,
+  canTakePayment: false,
 };
 
 /** Default permission set applied when a staff role is selected. */
 export const ROLE_PERMISSION_TEMPLATES: Record<StaffRole, StaffPermissions> = {
   admin: { ...ALL_ON },
-  manager: { ...ALL_ON },
+  manager: {
+    ...ALL_ON,
+    canViewAuditLog: false,
+  },
   cashier: {
     ...ALL_OFF,
+    canTakePayment: true,
     canSplitBills: true,
+    canGiveDiscount: true,
+    canChargeDebt: true,
+    canOpenCashDrawer: true,
+    canRefund: true,
   },
   waiter: {
     ...ALL_OFF,
+    canTakePayment: true,
     canTransferTables: true,
+    canSplitBills: true,
   },
   kitchen: { ...ALL_OFF },
   inventory: {
     ...ALL_OFF,
     canManageStock: true,
+    canLogStaffConsumption: true,
   },
   accountant: {
     ...ALL_OFF,
@@ -155,6 +190,12 @@ export const PERMISSION_LABEL_KEYS: Record<StaffPermissionKey, string> = {
   canChargeDebt: "staff.perm_debt_label",
   canMarkComplimentary: "staff.perm_complimentary_label",
   canViewAuditLog: "staff.perm_audit_label",
+  canCloseDay: "staff.perm_close_day_label",
+  canManageStaff: "staff.perm_manage_staff_label",
+  canRefund: "staff.perm_refund_label",
+  canOpenCashDrawer: "staff.perm_cash_drawer_label",
+  canEditPaidOrders: "staff.perm_edit_paid_label",
+  canTakePayment: "staff.perm_take_payment_label",
 };
 
 /** Only admin is locked to every permission in the role editor. */
@@ -246,7 +287,7 @@ export const STAFF_MODULE_CELLS: Record<
   StaffModuleId,
   Partial<Record<StaffModuleAction, StaffPermissionKey | "access">>
 > = {
-  orders: { view: "access", delete: "canVoidItems" },
+  orders: { view: "access", edit: "canEditPaidOrders", delete: "canVoidItems" },
   tables: {
     view: "access",
     create: "access",
@@ -255,16 +296,16 @@ export const STAFF_MODULE_CELLS: Record<
   },
   payments: {
     view: "canChargeDebt",
-    create: "access",
+    create: "canTakePayment",
     edit: "canSplitBills",
-    delete: "access",
+    delete: "canRefund",
   },
   discounts: { create: "canGiveDiscount" },
   menu: { view: "access", edit: "canManageMenu" },
   stock: { view: "access", create: "canLogStaffConsumption", edit: "canManageStock" },
-  reports: { view: "canViewReports" },
+  reports: { view: "canViewReports", create: "canCloseDay" },
   house: { create: "canMarkComplimentary" },
-  staff: { view: "access", edit: "access" },
+  staff: { view: "access", edit: "canManageStaff" },
   settings: { view: "access" },
   fiscal: { view: "canViewAuditLog" },
 };
@@ -274,10 +315,9 @@ type AccessDefaults = Partial<Record<StaffModuleId, Partial<Record<StaffModuleAc
 const ALL_ACCESS: AccessDefaults = {
   orders: { view: true },
   tables: { view: true, create: true },
-  payments: { create: true, delete: true },
   menu: { view: true },
   stock: { view: true },
-  staff: { view: true, edit: true },
+  staff: { view: true },
   settings: { view: true },
 };
 
@@ -285,7 +325,7 @@ const ALL_ACCESS: AccessDefaults = {
 const ROLE_ACCESS_DEFAULTS: Record<StaffRole, AccessDefaults> = {
   admin: ALL_ACCESS,
   manager: ALL_ACCESS,
-  cashier: { tables: { view: true }, payments: { create: true } },
+  cashier: { tables: { view: true } },
   waiter: { tables: { view: true } },
   kitchen: {},
   inventory: { stock: { view: true } },

@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import {
   ArrowRightLeft,
   BadgeEuro,
@@ -9,6 +10,7 @@ import {
   FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
+import { cn } from "@/lib/utils.ts";
 import type { DashboardRestaurant } from "@/hooks/use-dashboard-restaurant.ts";
 import { KeyRound } from "lucide-react";
 import { dashboardDateLocale, dashboardPlanLabel, dashboardTypeLabel } from "@/lib/dashboard-i18n.ts";
@@ -26,7 +28,13 @@ type Props = {
 
 export function DashboardBillingSection({ restaurant, billingCheckoutUrl }: Props) {
   const { t, lang } = useDashboardLocale();
+  const { hash } = useLocation();
+  const paymentFocused = hash === "#payment-method";
   const trialDaysLeft = daysUntil(restaurant.licenseExpiry);
+
+  useEffect(() => {
+    if (paymentFocused) document.getElementById("payment-method")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [paymentFocused]);
   const planLabel = dashboardPlanLabel(restaurant.plan, lang);
 
   const formatDate = (iso: string) =>
@@ -77,7 +85,13 @@ export function DashboardBillingSection({ restaurant, billingCheckoutUrl }: Prop
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-600 dark:bg-slate-950/80">
+          <div
+            id="payment-method"
+            className={cn(
+              "scroll-mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-600 dark:bg-slate-950/80",
+              paymentFocused && "border-[#ef2436]/40 ring-4 ring-[#ef2436]/10",
+            )}
+          >
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               {t("settings.billing.payment_method")}
             </p>

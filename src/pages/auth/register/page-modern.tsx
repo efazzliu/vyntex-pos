@@ -12,8 +12,7 @@ import { toast } from "sonner";
 import { FREE_TRIAL_QUERY_VALUE, USER_META_APP_TRIAL, USER_META_SIGNUP_PLAN } from "@/lib/free-trial.ts";
 import { TIER_ORDER, TIER_PRICES, type TierId } from "@/lib/tier-prices.ts";
 import { SiteAppearanceMenu } from "@/components/site-appearance-menu.tsx";
-import { MARKETING_DEVICE_ART, useMarketingAppearance } from "@/lib/marketing-theme.ts";
-import { VYNTEX_APP_LOGO_SRC } from "@/lib/site-constants.ts";
+import { MARKETING_DEVICE_ART, useMarketingAppearance, useMarketingLogoSrc } from "@/lib/marketing-theme.ts";
 import { cn } from "@/lib/utils.ts";
 
 const NAV = [
@@ -58,10 +57,10 @@ export default function RegisterPageModern() {
   const { t } = useTranslation("site");
   const { resolvedTheme } = useTheme();
   const appearance = useMarketingAppearance();
+  const logoSrc = useMarketingLogoSrc();
   const [themeReady, setThemeReady] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const trialSignup = searchParams.get("trial") === FREE_TRIAL_QUERY_VALUE;
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -206,7 +205,7 @@ export default function RegisterPageModern() {
       <header className="relative z-20 border-b border-neutral-200 dark:border-white/5">
         <div className="flex h-16 w-full items-center justify-between gap-4 px-6 sm:px-10 lg:px-16 xl:px-24">
           <Link to="/" className="flex shrink-0 items-center gap-2">
-            <img src={VYNTEX_APP_LOGO_SRC} alt="" className="h-8 w-8" />
+            <img src={logoSrc} alt="" className="h-8 w-8 object-contain" />
             <span className="text-lg font-extrabold tracking-tight">
               Vyntex<span className="text-mkt">POS</span>
             </span>
@@ -246,8 +245,9 @@ export default function RegisterPageModern() {
         </div>
       </header>
 
-      <main className="relative z-10 grid w-full flex-1 content-start items-start gap-8 px-6 py-8 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(28rem,36rem)] lg:gap-12 lg:px-16 lg:py-10 xl:px-24">
-        <section className="flex min-w-0 flex-col">
+      <main className="relative z-10 grid w-full flex-1 content-start items-start gap-8 px-6 py-8 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(28rem,36rem)] lg:items-stretch lg:gap-12 lg:px-16 lg:py-10 xl:px-24">
+        <section className="relative flex min-w-0 flex-col lg:min-h-[calc(100svh-7.5rem)]">
+          <div className="relative z-10">
           <span
             className="inline-flex w-fit items-center gap-1.5 rounded-full border border-mkt/30 bg-mkt/10 px-3 py-1 text-xs font-semibold text-mkt"
           >
@@ -262,12 +262,6 @@ export default function RegisterPageModern() {
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-neutral-500 dark:text-white/60 sm:text-[15px]">
             {t("auth.register.lead")}
           </p>
-          {trialSignup ? (
-            <p className="mt-4 max-w-md rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-700 dark:border-white/10 dark:bg-white/5 dark:text-white/80">
-              <strong className="font-semibold text-neutral-950 dark:text-white">{t("auth.register.trialBold")}</strong>{" "}
-              {t("auth.register.trialRest")}
-            </p>
-          ) : null}
           <ul className="mt-8 space-y-5">
             {PERKS.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex items-start gap-3">
@@ -283,29 +277,32 @@ export default function RegisterPageModern() {
               </li>
             ))}
           </ul>
-          <div className="relative mt-8 hidden w-full max-w-3xl lg:block">
-            {isDark ? (
-              <div
-                aria-hidden
-                className="pointer-events-none absolute bottom-[8%] left-1/2 h-28 w-[78%] -translate-x-1/2 rounded-full blur-3xl"
+          </div>
+          <div className="pointer-events-none absolute inset-0 hidden items-center lg:flex">
+            <div className="relative w-full max-w-3xl">
+              {isDark ? (
+                <div
+                  aria-hidden
+                  className="absolute bottom-[8%] left-1/2 h-28 w-[78%] -translate-x-1/2 rounded-full blur-3xl"
+                  style={{
+                    background: marketingRed
+                      ? "radial-gradient(circle, rgba(255,45,53,0.42), transparent 70%)"
+                      : "radial-gradient(circle, rgba(0,121,235,0.42), transparent 70%)",
+                  }}
+                />
+              ) : null}
+              <img
+                src={heroSrc}
+                alt=""
+                draggable={false}
+                className="relative block h-auto w-full select-none"
                 style={{
-                  background: marketingRed
-                    ? "radial-gradient(circle, rgba(255,45,53,0.42), transparent 70%)"
-                    : "radial-gradient(circle, rgba(0,121,235,0.42), transparent 70%)",
+                  filter: isDark
+                    ? "drop-shadow(0 26px 22px rgba(0,0,0,0.5))"
+                    : "drop-shadow(0 12px 14px rgba(15,23,42,0.08))",
                 }}
               />
-            ) : null}
-            <img
-              src={heroSrc}
-              alt=""
-              draggable={false}
-              className="relative z-10 block h-auto w-full select-none"
-              style={{
-                filter: isDark
-                  ? "drop-shadow(0 26px 22px rgba(0,0,0,0.5))"
-                  : "drop-shadow(0 12px 14px rgba(15,23,42,0.08))",
-              }}
-            />
+            </div>
           </div>
         </section>
 

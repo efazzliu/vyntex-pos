@@ -215,6 +215,10 @@ function PosAppInner({
   const canViewReports = staffHasPermission(permissionHolder, "canViewReports");
   const canManageStock = staffHasPermission(permissionHolder, "canManageStock");
   const canManageMenu = staffHasPermission(permissionHolder, "canManageMenu");
+  const canCloseDay = staffHasPermission(permissionHolder, "canCloseDay");
+  const canEditPaidOrders = staffHasPermission(permissionHolder, "canEditPaidOrders");
+  const canRefundOrders = staffHasPermission(permissionHolder, "canRefund");
+  const canTakePayment = staffHasPermission(permissionHolder, "canTakePayment");
 
   const can = (module: StaffModuleId, action: StaffModuleAction) =>
     staffCan(permissionHolder, module, action);
@@ -289,12 +293,15 @@ function PosAppInner({
       .some(viewAllowed);
 
   const paymentAccess = {
-    take: (["create", "view", "edit", "delete"] as const).some(
-      (action) => staffModuleExplicit(permissionHolder, "payments", action) === true,
-    )
+    take: canTakePayment
       ? true
-      : undefined,
-    refund: staffModuleExplicit(permissionHolder, "payments", "delete") === true ? true : undefined,
+      : staffModuleExplicit(permissionHolder, "payments", "create") === true
+        ? true
+        : false,
+    refund:
+      canRefundOrders || staffModuleExplicit(permissionHolder, "payments", "delete") === true
+        ? true
+        : undefined,
   };
 
   const defaultView: PosView = useMemo(() => {
@@ -760,6 +767,7 @@ function PosAppInner({
                   staffId={activeStaff.id}
                   staffName={activeStaff.name}
                   staffRole={activeStaff.role}
+                  canEditPaidOrders={canEditPaidOrders}
                 />
               </div>
             ))}
@@ -772,6 +780,7 @@ function PosAppInner({
                   staffId={activeStaff.id}
                   staffName={activeStaff.name}
                   plan={activation.plan}
+                  canCloseDay={canCloseDay}
                 />
               </div>
             ))}
@@ -904,6 +913,7 @@ function PosAppInner({
                   staffId={activeStaff.id}
                   staffName={activeStaff.name}
                   plan={activation.plan}
+                  canCloseDay={canCloseDay}
                 />
               </div>
             )}

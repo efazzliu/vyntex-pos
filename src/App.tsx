@@ -23,6 +23,7 @@ import LegalTerms from "./pages/legal/terms/page.tsx";
 import LegalPrivacy from "./pages/legal/privacy/page.tsx";
 import DashboardLayout from "./pages/dashboard/_components/dashboard-layout.tsx";
 import DashboardOverview from "./pages/dashboard/page-modern.tsx";
+import DashboardVenueOverviewPage from "./pages/dashboard/overview/page.tsx";
 import DashboardSettings from "./pages/dashboard/settings/page-modern.tsx";
 import DashboardGetStartedPage from "./pages/dashboard/get-started/page.tsx";
 import DashboardLicensesPage from "./pages/dashboard/licenses/page.tsx";
@@ -159,6 +160,7 @@ export default function App() {
             <Route path="/dashboard" element={<DashboardLayout />}>
               <Route index element={<Navigate to="restaurant-pos" replace />} />
               <Route path="restaurant-pos" element={<DashboardOverview />} />
+              <Route path="overview" element={<DashboardVenueOverviewPage />} />
               <Route path="get-started" element={<DashboardGetStartedPage />} />
               <Route path="settings" element={<DashboardSettings />} />
               <Route path="licenses" element={<DashboardLicensesPage />} />
@@ -168,6 +170,7 @@ export default function App() {
               <Route path="team-access" element={<DashboardTeamAccessPage />} />
               <Route path="business-settings" element={<DashboardBusinessSettingsPage />} />
               <Route path="business-settings/:restaurantId" element={<DashboardBusinessSettingsPage />} />
+              <Route path="business-settings/:restaurantId/:section" element={<DashboardBusinessSettingsPage />} />
               <Route path="security" element={<DashboardSecurityPage />} />
               <Route path="support" element={<DashboardSupportPage />} />
               <Route path="system-status" element={<DashboardSystemStatusPage />} />
