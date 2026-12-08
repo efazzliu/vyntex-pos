@@ -1014,7 +1014,7 @@
       "finishingSignIn": "Duke përfunduar hyrjen…",
       "emailFallbackTitle": "Hyr me email në vend të anonimit",
       "emailFallbackHint": "Hyrja anonime është e fikur ose e bllokuar. Përdor emailin — do të dërgojmë një lidhje magjike.",
-      "emailFallbackBody": "Shto saktë këtë URL te Supabase → Authentication → URL Configuration → Redirect URLs: faqja e telefonit të aplikacionit (p.sh. http://localhost:5173/phone.html). Pastaj hap lidhjen nga posta dhe fut përsëri kodin 8-shkronjësh.",
+      "emailFallbackBody": "Shto saktë këtë URL te Supabase → Authentication → URL Configuration → Redirect URLs: https://www.vyntexpos.net/phone.html (dhe https://www.vyntexpos.net/update-password për rivendosjen e fjalëkalimit). Pastaj hap lidhjen nga posta dhe fut përsëri kodin 8-shkronjësh.",
       "emailLabel": "Emaili yt",
       "emailPlaceholder": "ti@shembull.com",
       "sendMagicLink": "Dërgo lidhjen magjike",
@@ -1444,6 +1444,24 @@
       "remember": "Më mbaj mend",
       "or": "ose",
       "footerCopy": "VyntexPOS v{{version}}  |  © {{year}} Vyntex. Të gjitha të drejtat e rezervuara."
+    },
+    "updatePassword": {
+      "secureBadge": "Rivendosje e sigurt",
+      "heading": "Vendos fjalëkalim të ri",
+      "subtitle": "Zgjidh një fjalëkalim të ri për llogarinë tënde Vyntex POS.",
+      "newPasswordLabel": "Fjalëkalimi i ri",
+      "confirmPasswordLabel": "Konfirmo fjalëkalimin",
+      "submit": "Ruaj fjalëkalimin e ri",
+      "submitLoading": "Duke ruajtur…",
+      "loading": "Duke kontrolluar lidhjen…",
+      "missingSession": "Kjo lidhje rivendosjeje është e pavlefshme ose ka skaduar. Kërko një të re nga faqja e hyrjes.",
+      "backToLogin": "Kthehu te hyrja",
+      "successToast": "Fjalëkalimi u përditësua. Je i kyçur.",
+      "errorLength": "Fjalëkalimi duhet të ketë të paktën 8 karaktere.",
+      "errorMismatch": "Fjalëkalimet nuk përputhen.",
+      "signedInHint": "Je i kyçur. Ruajtja do të ndryshojë fjalëkalimin e llogarisë.",
+      "showPassword": "Shfaq fjalëkalimin",
+      "hidePassword": "Fshih fjalëkalimin"
     },
     "register": {
       "quickBadge": "Regjistrim i shpejtë",

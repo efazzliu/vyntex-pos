@@ -8,6 +8,7 @@ import { RequireSupabaseAuth } from "./components/require-supabase-auth.tsx";
 import AuthCallback from "./pages/auth/Callback.tsx";
 import LoginPage from "./pages/auth/login/page-modern.tsx";
 import RegisterPage from "./pages/auth/register/page-modern.tsx";
+import UpdatePasswordPage from "./pages/auth/update-password/page.tsx";
 import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import PublicLayout from "./components/public-layout.tsx";
@@ -137,6 +138,7 @@ export default function App() {
           ) : (
             <>
           <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/update-password" element={<UpdatePasswordPage />} />
           <Route element={<RedirectIfAuthed />}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />

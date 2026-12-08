@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Input } from "@/components/ui/input.tsx";
 import { Label } from "@/components/ui/label.tsx";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase.ts";
+import { getPasswordResetRedirectTo, getPublicAppOrigin } from "@/lib/auth-redirects.ts";
 import { isEmailBanned } from "@/lib/supabase-pos/admin-ops.ts";
 import { registerUrlWithFreeTrial } from "@/lib/free-trial.ts";
 import { toast } from "sonner";
@@ -113,7 +114,9 @@ export default function LoginPageModern({
     if (!emailNorm) return void toast.error(t("auth.login.enterEmailFirst"));
     setSendingReset(true);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(emailNorm);
+      const { error } = await supabase.auth.resetPasswordForEmail(emailNorm, {
+        redirectTo: getPasswordResetRedirectTo(),
+      });
       if (error) return void toast.error(error.message);
       toast.success(t("auth.login.resetEmailSent"));
     } finally {
@@ -130,7 +133,7 @@ export default function LoginPageModern({
         type: "signup",
         email: emailNorm,
         options: {
-          emailRedirectTo: `${window.location.origin}/login`,
+          emailRedirectTo: `${getPublicAppOrigin()}/login`,
         },
       });
       if (error) return void toast.error(error.message);

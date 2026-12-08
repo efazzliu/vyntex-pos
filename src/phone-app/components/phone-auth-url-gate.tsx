@@ -4,12 +4,14 @@ import { useTranslation } from "react-i18next";
 import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { supabase } from "@/lib/supabase.ts";
+import { isPasswordRecoveryPending, markPasswordRecoveryPending } from "@/lib/password-recovery.ts";
 
 /**
  * HashRouter + PKCE/magic-link: Supabase redirects to `phone.html?code=...` without a hash.
  * If we rendered routes immediately, `/` would send the user to `/login` before `getSession()`
  * finishes exchanging the code. This gate waits for URL recovery, then optionally navigates
  * to the path stored by the redeem page before `signInWithOtp`.
+ * Password-recovery links navigate to `#/update-password`.
  */
 function hasPendingAuthUrl(): boolean {
   if (typeof window === "undefined") return false;
@@ -59,8 +61,23 @@ export function PhoneAuthUrlGate({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        markPasswordRecoveryPending();
+        navigate("/update-password", { replace: true });
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [navigate]);
+
+  useEffect(() => {
     const pendingAuth = hasPendingAuthUrl();
     if (!pendingAuth) {
+      if (isPasswordRecoveryPending()) {
+        navigate("/update-password", { replace: true });
+      }
       setReady(true);
       return;
     }
@@ -69,6 +86,11 @@ export function PhoneAuthUrlGate({ children }: { children: React.ReactNode }) {
     void (async () => {
       await supabase.auth.getSession();
       if (cancelled) return;
+      if (isPasswordRecoveryPending()) {
+        navigate("/update-password", { replace: true });
+        setReady(true);
+        return;
+      }
       const next = sessionStorage.getItem("vyntex_post_auth_hash");
       if (next) {
         sessionStorage.removeItem("vyntex_post_auth_hash");

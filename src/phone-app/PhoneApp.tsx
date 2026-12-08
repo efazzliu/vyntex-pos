@@ -5,6 +5,7 @@ import { RedirectIfAuthed } from "@/components/redirect-if-authed.tsx";
 import { RequireSupabaseAuth } from "@/components/require-supabase-auth.tsx";
 import AuthCallback from "@/pages/auth/Callback.tsx";
 import LoginPage from "@/pages/auth/login/page-modern.tsx";
+import UpdatePasswordPage from "@/pages/auth/update-password/page.tsx";
 import NotFound from "@/pages/NotFound.tsx";
 import PhoneDashboard from "@/phone-app/components/phone-dashboard.tsx";
 import PhoneVenueHome from "@/phone-app/components/phone-venue-home.tsx";
@@ -57,6 +58,10 @@ export default function PhoneApp() {
           <Routes>
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route
+            path="/update-password"
+            element={<UpdatePasswordPage afterReset="/app" formOnly />}
+          />
           {/* Waiters: PIN login for phone orders (no Supabase account). */}
           <Route path="/waiter" element={<PhoneWaiterLogin />} />
           <Route path="/waiter/pair" element={<PhoneWaiterPair />} />

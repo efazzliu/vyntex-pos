@@ -1014,7 +1014,7 @@
       "finishingSignIn": "Finishing sign-in…",
       "emailFallbackTitle": "Sign in with email instead",
       "emailFallbackHint": "Anonymous sign-in is off or blocked. Use your email — we will send a magic link.",
-      "emailFallbackBody": "Add this exact URL to Supabase → Authentication → URL Configuration → Redirect URLs: your app’s phone page (e.g. http://localhost:5173/phone.html). Then open the link from your inbox and enter the 8-character code again.",
+      "emailFallbackBody": "Add this exact URL to Supabase → Authentication → URL Configuration → Redirect URLs: https://www.vyntexpos.net/phone.html (and https://www.vyntexpos.net/update-password for password reset). Then open the link from your inbox and enter the 8-character code again.",
       "emailLabel": "Your email",
       "emailPlaceholder": "you@example.com",
       "sendMagicLink": "Send magic link",
@@ -1444,6 +1444,24 @@
       "remember": "Remember me",
       "or": "or",
       "footerCopy": "VyntexPOS v{{version}}  |  © {{year}} Vyntex. All rights reserved."
+    },
+    "updatePassword": {
+      "secureBadge": "Secure password reset",
+      "heading": "Set a new password",
+      "subtitle": "Choose a new password for your Vyntex POS account.",
+      "newPasswordLabel": "New password",
+      "confirmPasswordLabel": "Confirm password",
+      "submit": "Save new password",
+      "submitLoading": "Saving…",
+      "loading": "Checking reset link…",
+      "missingSession": "This reset link is invalid or has expired. Request a new one from the sign-in page.",
+      "backToLogin": "Back to sign in",
+      "successToast": "Password updated. You are signed in.",
+      "errorLength": "Password must be at least 8 characters.",
+      "errorMismatch": "Passwords do not match.",
+      "signedInHint": "You are signed in. Saving will change your account password.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "register": {
       "quickBadge": "Quick onboarding",
