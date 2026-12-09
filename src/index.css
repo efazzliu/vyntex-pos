@@ -308,9 +308,11 @@ html.dark[data-marketing-theme="red"] .site-marketing {
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    overflow-x: clip;
   }
   body {
     @apply bg-background text-foreground;
+    overflow-x: clip;
     /* Touch laptops / AIO / tablet-style Windows: faster taps in Chromium (Electron) */
     touch-action: manipulation;
     -webkit-tap-highlight-color: color-mix(in srgb, var(--brand-primary) 14%, transparent);
@@ -870,6 +872,14 @@ html.phone-app :is(input, textarea, [contenteditable="true"])::selection {
 
 .dark .phone-app-shell input::placeholder {
   color: rgb(148 163 184) !important;
+}
+
+/* Phone: the dashboard shell stays on screen. Only the content area scrolls. */
+html.dashboard-locked,
+html.dashboard-locked body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 /* ── Client dashboard dark mode ─────────────────────────────────────────────

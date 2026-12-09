@@ -87,17 +87,19 @@ export default function Navbar() {
   const profilePath = "/dashboard/restaurant-pos";
 
   return (
-    <motion.header
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
+    <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
+        "fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition-all duration-300",
         isTransparent
           ? "border-b border-white/15 bg-[#030814]/90 shadow-lg shadow-black/10 backdrop-blur-xl"
           : "border-b border-border bg-background/90 shadow-sm backdrop-blur-xl",
       )}
     >
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.35, ease: "easeOut" }}
+      >
       <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24">
         <div className="flex h-[72px] items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
@@ -239,6 +241,7 @@ export default function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+      </motion.div>
+    </header>
   );
 }

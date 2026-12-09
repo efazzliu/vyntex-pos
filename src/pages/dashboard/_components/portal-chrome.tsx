@@ -116,7 +116,7 @@ export function PortalTopBar({
   const firstName = portalShortName(displayName) || t("overview.welcome_user");
 
   return (
-    <div className="relative z-10 mb-5 flex flex-col gap-3 md:-mx-6 md:-mt-5 md:border-b md:border-slate-200/70 md:bg-white md:px-6 md:py-3 lg:-mx-7 lg:flex-row lg:items-center lg:justify-between lg:px-7">
+    <div className="sticky top-[calc(env(safe-area-inset-top)+2.75rem)] z-30 -mx-4 mb-5 flex flex-col gap-3 border-b border-slate-200/70 bg-[#f4f6fb]/95 px-4 py-2.5 backdrop-blur-md md:static md:top-auto md:z-10 md:-mx-6 md:-mt-5 md:border-slate-200/70 md:bg-white md:px-6 md:py-3 md:backdrop-blur-none lg:-mx-7 lg:flex-row lg:items-center lg:justify-between lg:px-7">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         {leading ?? (
         <>

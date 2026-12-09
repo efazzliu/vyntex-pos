@@ -477,11 +477,16 @@ function DashboardShell({
 }) {
   const { t } = useDashboardLocale();
 
+  useEffect(() => {
+    document.documentElement.classList.add("dashboard-locked");
+    return () => document.documentElement.classList.remove("dashboard-locked");
+  }, []);
+
   const iconBtn =
     "inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/40 dark:text-sky-200/75 dark:hover:bg-white/[0.06] dark:hover:text-white";
 
   return (
-    <div className="client-dashboard-shell flex h-dvh overflow-hidden bg-[#f4f6fb] text-slate-900">
+    <div className="client-dashboard-shell fixed inset-0 flex h-dvh max-h-dvh overflow-hidden overscroll-none bg-[#f4f6fb] text-slate-900">
       <div className="hidden md:block shrink-0">
         <DashboardSidebar
           collapsed={sidebarCollapsed}
@@ -519,7 +524,7 @@ function DashboardShell({
 
       <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {/* Mobile only: menu + brand. Language / theme / profile live in overview & Settings. */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-40 flex px-2 pt-2.5 md:hidden">
+        <div className="pointer-events-none fixed inset-x-0 top-0 z-40 flex bg-[#f4f6fb]/95 px-2 pt-[max(0.625rem,env(safe-area-inset-top))] pb-1.5 backdrop-blur-md md:hidden">
           <div className="pointer-events-auto flex items-center gap-0.5">
             <button
               type="button"
@@ -540,7 +545,7 @@ function DashboardShell({
           </div>
         </div>
 
-        <main className="modern-scrollbar relative min-h-0 min-w-0 w-full max-w-full flex-1 overflow-x-hidden overflow-y-auto bg-transparent">
+        <main className="modern-scrollbar relative min-h-0 min-w-0 w-full max-w-full flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain bg-transparent">
           {expiredBanner}
           {children}
         </main>
