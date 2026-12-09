@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import { Bell, Building2, Check, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils.ts";
@@ -113,6 +114,18 @@ export function usePortalPageSearch(
   }, [setBinding, value, onChange, placeholder]);
 }
 
+export const DASHBOARD_HEADER_LEADING_ID = "dashboard-header-leading";
+
+/** Renders page crumbs inside the dashboard top bar, left of search. */
+export function DashboardHeaderLeading({ children }: { children: ReactNode }) {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    setSlot(document.getElementById(DASHBOARD_HEADER_LEADING_ID));
+  }, []);
+  if (!slot) return null;
+  return createPortal(children, slot);
+}
+
 /** Search, notifications, and profile. Shown on every dashboard page. */
 export function PortalAccountTools({ className }: { className?: string }) {
   const navigate = useNavigate();
@@ -198,6 +211,7 @@ type PortalTopBarProps = {
   statusBadLabel: string;
   /** Replaces the venue picker and status pill, e.g. with breadcrumbs. */
   leading?: ReactNode;
+  className?: string;
 };
 
 /** Venue picker and status. Search, notifications, and profile live in the shell. */
@@ -210,11 +224,12 @@ export function PortalTopBar({
   statusOkLabel,
   statusBadLabel,
   leading,
+  className,
 }: PortalTopBarProps) {
   const { t } = useDashboardLocale();
 
   return (
-    <div className="relative z-10 mb-5 flex min-w-0 flex-wrap items-center gap-2">
+    <div className={cn("relative z-10 mb-5 flex min-w-0 flex-wrap items-center gap-2", className)}>
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         {leading ?? (
         <>

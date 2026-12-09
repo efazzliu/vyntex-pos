@@ -6,6 +6,8 @@ import {
   ArrowRight,
   Building2,
   CalendarDays,
+  Check,
+  ChevronDown,
   Clock3,
   Crown,
   ExternalLink,
@@ -23,6 +25,12 @@ import {
   Users,
   Zap,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { cn } from "@/lib/utils.ts";
 import { supabase } from "@/lib/supabase.ts";
@@ -44,12 +52,10 @@ import {
   readGeneralPrefs,
   VENUE_COVER_PREF_KEY,
 } from "@/lib/supabase-pos/general-prefs-store.ts";
-import { checkVyntexServices } from "@/lib/system-status.ts";
 import { setDashboardRestaurantId, useDashboardRestaurant } from "@/hooks/use-dashboard-restaurant.ts";
 import { useDashboardLocale } from "@/pages/dashboard/_components/dashboard-locale-context.tsx";
 import {
   PortalHills,
-  PortalTopBar,
   portalCard as card,
   portalShell as shell,
 } from "@/pages/dashboard/_components/portal-chrome.tsx";
@@ -232,7 +238,6 @@ export function VenueDetailPage({ requestedId }: { requestedId: string }) {
   const [profile, setProfile] = useState<DashboardBusinessProfile | null>(null);
   const [devices, setDevices] = useState<DashboardPosDevice[] | null>(null);
   const [staff, setStaff] = useState<StaffRow[] | null>(null);
-  const [systemOk, setSystemOk] = useState<boolean | null>(null);
   const [teamAddTick, setTeamAddTick] = useState(0);
   const [teamPane, setTeamPane] = useState<"users" | "permissions">("users");
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
@@ -244,9 +249,6 @@ export function VenueDetailPage({ requestedId }: { requestedId: string }) {
 
   useEffect(() => {
     void fetchAllRestaurantsOwnedBySession().then(setVenues);
-    void checkVyntexServices()
-      .then((rows) => setSystemOk(rows.every((s) => s.operational)))
-      .catch(() => setSystemOk(null));
   }, []);
 
   const reloadStaff = async () => {
@@ -385,16 +387,6 @@ export function VenueDetailPage({ requestedId }: { requestedId: string }) {
   return (
     <div className="min-h-full w-full bg-[#f4f6fb] text-slate-900">
       <div className={shell}>
-        <PortalTopBar
-          venues={venues.map((v) => ({ id: v.id, name: v.name }))}
-          venueLabel={venue.name}
-          selectedVenueId={venue.id}
-          onSelectVenue={(id) => navigate(`/dashboard/business-settings/${id}${tab === "overview" ? "" : `?tab=${tab}`}`)}
-          statusOk={systemOk}
-          statusOkLabel={t("portal.system_active")}
-          statusBadLabel={t("portal.system_attention")}
-        />
-
         <section className="relative mb-4 py-3">
           <PortalHills />
           <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -408,9 +400,40 @@ export function VenueDetailPage({ requestedId }: { requestedId: string }) {
               </span>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="truncate text-[1.65rem] font-bold tracking-tight text-slate-900 sm:text-[1.85rem]">
-                    {venue.name}
-                  </h1>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        className="inline-flex max-w-full items-center gap-2 rounded-xl text-left outline-none"
+                        aria-label={t("portal.vd_switch")}
+                      >
+                        <h1 className="truncate text-[1.65rem] font-bold tracking-tight text-slate-900 sm:text-[1.85rem]">
+                          {venue.name}
+                        </h1>
+                        <ChevronDown className="size-5 shrink-0 text-slate-400" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" className="w-72 rounded-xl">
+                      {(venues.length ? venues : [{ id: venue.id, name: venue.name }]).map((item) => {
+                        const selected = item.id === venue.id;
+                        return (
+                          <DropdownMenuItem
+                            key={item.id}
+                            onClick={() => {
+                              if (selected) return;
+                              const query = tab === "overview" ? "" : `?tab=${tab}`;
+                              navigate(`/dashboard/business-settings/${item.id}${query}`);
+                            }}
+                            className={cn("gap-2", selected && "bg-[#ef2436]/5 font-semibold text-[#ef2436]")}
+                          >
+                            <Store className="size-4 shrink-0 text-[#ef2436]" />
+                            <span className="min-w-0 flex-1 truncate">{item.name}</span>
+                            {selected ? <Check className="size-4 shrink-0" /> : null}
+                          </DropdownMenuItem>
+                        );
+                      })}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                   <span
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold",

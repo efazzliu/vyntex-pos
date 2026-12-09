@@ -67,6 +67,20 @@ export default function DashboardSettingsModern() {
       ? billingCheckoutUrl.trim()
       : null;
 
+  if (activeTab === "billing") {
+    if (!hasRestaurant) {
+      return (
+        <section className="mx-4 mt-6 rounded-3xl border border-slate-200 bg-white p-8 text-center">
+          <p className="text-sm text-slate-600">{t("settings.billing_no_venue")}</p>
+          <Button type="button" asChild className="mt-4 rounded-xl bg-[#ef2436] text-white hover:bg-[#d31028]">
+            <Link to="/dashboard/get-started">{t("settings.go_to_setup")}</Link>
+          </Button>
+        </section>
+      );
+    }
+    return <DashboardBillingSection restaurant={restaurant} billingCheckoutUrl={billingHref} />;
+  }
+
   return (
     <div className="w-full min-w-0 space-y-8 px-4 pb-16 pt-5 sm:px-5 sm:pt-6 md:px-6 lg:px-8 lg:pt-8 xl:px-10 2xl:px-12">
       <div className="space-y-6">
@@ -136,19 +150,6 @@ export default function DashboardSettingsModern() {
         />
       ) : null}
       {activeTab === "security" ? <DashboardSecuritySection /> : null}
-      {activeTab === "billing" && hasRestaurant ? (
-        <DashboardBillingSection restaurant={restaurant} billingCheckoutUrl={billingHref} />
-      ) : null}
-      {activeTab === "billing" && !hasRestaurant ? (
-        <section className="rounded-3xl border border-slate-200 bg-white p-8 text-center dark:border-slate-700/80 dark:bg-slate-900/90">
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            {t("settings.billing_no_venue")}
-          </p>
-          <Button type="button" asChild className="mt-4 rounded-xl">
-            <Link to="/">{t("settings.go_to_setup")}</Link>
-          </Button>
-        </section>
-      ) : null}
       {activeTab === "notifications" ? <DashboardNotificationsSection /> : null}
       {activeTab === "appearance" ? <DashboardAppearanceSection /> : null}
     </div>

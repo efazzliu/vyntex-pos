@@ -36,12 +36,10 @@ import {
   type OwnedRestaurantRow,
 } from "@/lib/supabase-pos/phone-pos-session.ts";
 import { VENUE_COVER_PREF_KEY } from "@/lib/supabase-pos/general-prefs-store.ts";
-import { checkVyntexServices } from "@/lib/system-status.ts";
 import { setDashboardRestaurantId } from "@/hooks/use-dashboard-restaurant.ts";
 import { useDashboardLocale } from "@/pages/dashboard/_components/dashboard-locale-context.tsx";
 import {
   PortalHills,
-  PortalTopBar,
   portalCard as card,
   portalShell as shell,
   usePortalPageSearch,
@@ -212,7 +210,6 @@ export function VenuesListPage() {
   const [rows, setRows] = useState<OwnedRestaurantRow[] | null>(null);
   const [account, setAccount] = useState<DashboardAccountOverview | null>(null);
   const [covers, setCovers] = useState<Record<string, string>>({});
-  const [systemOk, setSystemOk] = useState<boolean | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("recent");
   const [view, setView] = useState<View>("grid");
@@ -237,9 +234,6 @@ export function VenuesListPage() {
       .catch(() => {
         if (!cancelled) setRows([]);
       });
-    void checkVyntexServices()
-      .then((s) => !cancelled && setSystemOk(s.every((x) => x.operational)))
-      .catch(() => !cancelled && setSystemOk(null));
     return () => {
       cancelled = true;
     };
@@ -333,15 +327,6 @@ export function VenuesListPage() {
   return (
     <div className="min-h-full w-full bg-[#f4f6fb] text-slate-900">
       <div className={shell}>
-        <PortalTopBar
-          venues={(rows ?? []).map((r) => ({ id: r.id, name: r.name }))}
-          venueLabel={t("portal.all_venues")}
-          onSelectVenue={openStats}
-          statusOk={systemOk}
-          statusOkLabel={t("portal.system_active")}
-          statusBadLabel={t("portal.system_attention")}
-        />
-
         <section className="relative mb-5 min-h-[6.5rem] py-4">
           <PortalHills />
           <div className="relative flex items-center gap-3.5">

@@ -11,7 +11,6 @@ import {
 import { useDashboardLocale } from "@/pages/dashboard/_components/dashboard-locale-context.tsx";
 import {
   PortalHills,
-  PortalTopBar,
   portalCard as card,
   portalShell as shell,
   portalShortName as shortName,
@@ -138,7 +137,6 @@ export default function DashboardOverviewModern() {
   const installerUrlX64 = windowsInstallerX64Href(versionLabel);
   const dateLocale = dashboardDateLocale(lang);
   const displayName = user?.name?.trim() || user?.email || t("overview.welcome_user");
-  const activeVenueName = restaurant?.name ?? t("overview.no_venue_yet");
   const licenseActive = restaurant?.licenseStatus === "active";
   const firstName = shortName(displayName) || t("overview.welcome_user");
 
@@ -226,16 +224,6 @@ export default function DashboardOverviewModern() {
   return (
     <div data-dashboard-overview className="min-h-full w-full bg-[#f4f6fb] text-slate-900">
       <div className={shell}>
-        <PortalTopBar
-          venues={account?.venues ?? []}
-          venueLabel={activeVenueName}
-          selectedVenueId={restaurant?.id}
-          onSelectVenue={(id) => void selectVenue(id)}
-          statusOk={systemOk}
-          statusOkLabel={t("portal.system_active")}
-          statusBadLabel={t("portal.system_attention")}
-        />
-
         <section className="relative mb-5 min-h-[6.5rem] py-4">
           <PortalHills />
           <h1 className="relative text-[1.65rem] font-bold tracking-tight text-slate-900 sm:text-[1.85rem]">

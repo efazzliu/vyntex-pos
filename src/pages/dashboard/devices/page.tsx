@@ -74,8 +74,8 @@ import {
 } from "@/hooks/use-dashboard-restaurant.ts";
 import { useDashboardLocale } from "@/pages/dashboard/_components/dashboard-locale-context.tsx";
 import {
+  DashboardHeaderLeading,
   PortalHills,
-  PortalTopBar,
   portalCard as card,
   portalShell as shell,
   usePortalPageSearch,
@@ -409,6 +409,8 @@ export default function DashboardDevicesPage() {
 
   if (loading) {
     return (
+      <>
+      <DashboardHeaderLeading>{breadcrumbs}</DashboardHeaderLeading>
       <div className={cn(shell, "space-y-4")}>
         <Skeleton className="h-12 w-full rounded-2xl" />
         <Skeleton className="h-16 w-80 rounded-2xl" />
@@ -419,23 +421,14 @@ export default function DashboardDevicesPage() {
         </div>
         <Skeleton className="h-80 rounded-[1.35rem]" />
       </div>
+      </>
     );
   }
 
   return (
     <div className="min-h-full w-full bg-[#f4f6fb] text-slate-900">
+      <DashboardHeaderLeading>{breadcrumbs}</DashboardHeaderLeading>
       <div className={shell}>
-        <PortalTopBar
-          venues={(licenses ?? []).map((row) => ({ id: row.id, name: row.name }))}
-          venueLabel={venue?.name ?? ""}
-          selectedVenueId={venue?.id}
-          onSelectVenue={selectVenue}
-          statusOk={null}
-          statusOkLabel=""
-          statusBadLabel=""
-          leading={breadcrumbs}
-        />
-
         <section className="relative mb-5 min-h-[6.5rem] py-4">
           <PortalHills />
           <div className="relative flex items-center gap-3.5">

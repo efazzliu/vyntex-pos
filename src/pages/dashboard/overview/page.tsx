@@ -50,6 +50,7 @@ import {
 } from "@/hooks/use-dashboard-restaurant.ts";
 import { useDashboardLocale } from "@/pages/dashboard/_components/dashboard-locale-context.tsx";
 import {
+  DashboardHeaderLeading,
   PortalHills,
   PortalTopBar,
   portalCard as card,
@@ -407,7 +408,6 @@ export default function DashboardOverviewPage() {
   if (restaurant === undefined) {
     return (
       <div className={cn(shell, "space-y-4")}>
-        <Skeleton className="h-12 w-full rounded-2xl" />
         <Skeleton className="h-16 w-80 rounded-2xl" />
         <div className="grid gap-3 xl:grid-cols-6">
           {Array.from({ length: 5 }).map((_, i) => (
@@ -420,8 +420,9 @@ export default function DashboardOverviewPage() {
 
   return (
     <div className="min-h-full w-full bg-[#f4f6fb] text-slate-900">
-      <div className={shell}>
+      <DashboardHeaderLeading>
         <PortalTopBar
+          className="mb-0"
           venues={[
             ...(venues.length > 1 ? [{ id: "all", name: t("portal.all_venues") }] : []),
             ...venues.map((v) => ({ id: v.id, name: v.name })),
@@ -433,7 +434,8 @@ export default function DashboardOverviewPage() {
           statusOkLabel={t("portal.ov_online")}
           statusBadLabel={t("portal.system_attention")}
         />
-
+      </DashboardHeaderLeading>
+      <div className={shell}>
         <section className="relative mb-5 min-h-[6.5rem] py-4">
           <PortalHills />
           <div className="relative flex items-center gap-3.5">
