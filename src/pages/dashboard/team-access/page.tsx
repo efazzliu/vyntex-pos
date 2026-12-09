@@ -192,7 +192,7 @@ export default function DashboardTeamAccessPage() {
 
   if (loading || restaurant === undefined) {
     return (
-      <div className="space-y-5 px-4 pb-12 pt-16 sm:px-6 lg:px-8">
+      <div className="space-y-5 px-4 pb-12 pt-5 sm:px-6 lg:px-8">
         <Skeleton className="h-28 rounded-3xl" />
         <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
           <Skeleton className="h-96 rounded-3xl" />

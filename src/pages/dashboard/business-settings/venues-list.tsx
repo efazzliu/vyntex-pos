@@ -44,6 +44,7 @@ import {
   PortalTopBar,
   portalCard as card,
   portalShell as shell,
+  usePortalPageSearch,
 } from "@/pages/dashboard/_components/portal-chrome.tsx";
 
 type Filter = "all" | "active" | "inactive";
@@ -216,6 +217,7 @@ export function VenuesListPage() {
   const [sort, setSort] = useState<Sort>("recent");
   const [view, setView] = useState<View>("grid");
   const [query, setQuery] = useState("");
+  usePortalPageSearch(query, setQuery, t("portal.vn_search"));
 
   useEffect(() => {
     let cancelled = false;
@@ -338,9 +340,6 @@ export function VenuesListPage() {
           statusOk={systemOk}
           statusOkLabel={t("portal.system_active")}
           statusBadLabel={t("portal.system_attention")}
-          searchValue={query}
-          onSearchChange={setQuery}
-          searchPlaceholder={t("portal.vn_search")}
         />
 
         <section className="relative mb-5 min-h-[6.5rem] py-4">

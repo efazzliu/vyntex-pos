@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Bell, Building2, Check, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils.ts";
@@ -17,7 +17,7 @@ import {
 import { useDashboardLocale } from "./dashboard-locale-context.tsx";
 import { DashboardProfileMenu, profileInitials } from "./dashboard-profile-menu.tsx";
 
-export const portalShell = "w-full min-w-0 px-4 pb-10 pt-14 sm:px-6 md:px-6 md:pt-5 lg:px-7";
+export const portalShell = "w-full min-w-0 px-4 pb-10 pt-4 sm:px-6 md:px-6 md:pt-5 lg:px-7";
 
 export const portalCard =
   "rounded-[1.35rem] border border-slate-200/70 bg-white shadow-[0_12px_32px_-22px_rgba(15,23,42,0.35)]";
@@ -79,6 +79,115 @@ export function PortalHills() {
   );
 }
 
+type PortalSearchBinding = {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+};
+
+const PortalSearchContext = createContext<{
+  binding: PortalSearchBinding | null;
+  setBinding: (binding: PortalSearchBinding | null) => void;
+} | null>(null);
+
+/** Lets a page filter through the dashboard search bar. */
+export function PortalSearchProvider({ children }: { children: ReactNode }) {
+  const [binding, setBindingState] = useState<PortalSearchBinding | null>(null);
+  const setBinding = useCallback((next: PortalSearchBinding | null) => {
+    setBindingState(next);
+  }, []);
+  const value = useMemo(() => ({ binding, setBinding }), [binding, setBinding]);
+  return <PortalSearchContext.Provider value={value}>{children}</PortalSearchContext.Provider>;
+}
+
+export function usePortalPageSearch(
+  value: string,
+  onChange: (value: string) => void,
+  placeholder?: string,
+) {
+  const setBinding = useContext(PortalSearchContext)?.setBinding;
+  useEffect(() => {
+    if (!setBinding) return;
+    setBinding({ value, onChange, placeholder });
+    return () => setBinding(null);
+  }, [setBinding, value, onChange, placeholder]);
+}
+
+/** Search, notifications, and profile. Shown on every dashboard page. */
+export function PortalAccountTools({ className }: { className?: string }) {
+  const navigate = useNavigate();
+  const { t } = useDashboardLocale();
+  const { user, isAdmin } = useUserRole();
+  const { session } = usePlatformAdmin();
+  const ctx = useContext(PortalSearchContext);
+  const [localQuery, setLocalQuery] = useState("");
+  const binding = ctx?.binding ?? null;
+  const displayName = user?.name?.trim() || user?.email || t("overview.welcome_user");
+  const firstName = portalShortName(displayName) || t("overview.welcome_user");
+  const searchValue = binding ? binding.value : localQuery;
+
+  return (
+    <div className={cn("flex min-w-0 items-center gap-2", className)}>
+      <label className="relative min-w-0 flex-1 md:w-72 md:flex-none">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+        <input
+          type="search"
+          placeholder={binding?.placeholder ?? t("overview.search_placeholder")}
+          value={searchValue}
+          onChange={(e) => {
+            const next = e.target.value;
+            if (binding) binding.onChange(next);
+            else setLocalQuery(next);
+          }}
+          className="h-10 w-full rounded-2xl border border-transparent bg-slate-100/80 pl-10 pr-14 text-sm text-slate-700 shadow-sm outline-none focus:border-[#ef2436]/30 focus:ring-4 focus:ring-[#ef2436]/10"
+        />
+        <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-400 sm:inline">
+          {t("overview.search_shortcut")}
+        </kbd>
+      </label>
+      <Link
+        to="/dashboard/settings?tab=notifications"
+        className="relative flex size-10 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 bg-white text-slate-500 shadow-sm"
+        aria-label={t("overview.notifications")}
+      >
+        <Bell className="size-4" />
+        <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-[#ef2436] ring-2 ring-white" />
+      </Link>
+      <DashboardProfileMenu
+        profileName={displayName}
+        profileTargetPath={isAdmin ? "/admin" : "/dashboard/settings"}
+        isAdmin={isAdmin}
+        emailVerified={isAuthEmailVerified(session?.user)}
+        onSignOut={() => {
+          void (async () => {
+            clearDashboardRestaurantId();
+            await supabase.auth.signOut();
+            navigate("/login", { replace: true });
+          })();
+        }}
+        trigger={
+          <button
+            type="button"
+            className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white py-1 pl-1 pr-2.5 shadow-sm"
+            aria-label={t("nav.profile_aria")}
+          >
+            <span className="flex size-8 items-center justify-center rounded-full bg-[#ef2436] text-[11px] font-bold text-white">
+              {profileInitials(displayName)}
+            </span>
+            <span className="hidden text-left sm:block">
+              <span className="block max-w-[7rem] truncate text-xs font-semibold text-slate-800">{firstName}</span>
+              <span className="block text-[10px] text-slate-400">
+                {isAdmin ? t("portal.role_admin") : t("portal.role_owner")}
+              </span>
+            </span>
+            <ChevronDown className="size-3.5 text-slate-400" />
+          </button>
+        }
+      />
+    </div>
+  );
+}
+
 type PortalTopBarProps = {
   venues: Array<{ id: string; name: string }>;
   venueLabel: string;
@@ -87,14 +196,11 @@ type PortalTopBarProps = {
   statusOk: boolean | null;
   statusOkLabel: string;
   statusBadLabel: string;
-  searchValue?: string;
-  onSearchChange?: (value: string) => void;
-  searchPlaceholder?: string;
   /** Replaces the venue picker and status pill, e.g. with breadcrumbs. */
   leading?: ReactNode;
 };
 
-/** White full-width bar: venue picker, status pill, search, notifications, profile. */
+/** Venue picker and status. Search, notifications, and profile live in the shell. */
 export function PortalTopBar({
   venues,
   venueLabel,
@@ -103,20 +209,12 @@ export function PortalTopBar({
   statusOk,
   statusOkLabel,
   statusBadLabel,
-  searchValue,
-  onSearchChange,
-  searchPlaceholder,
   leading,
 }: PortalTopBarProps) {
-  const navigate = useNavigate();
   const { t } = useDashboardLocale();
-  const { user, isAdmin } = useUserRole();
-  const { session } = usePlatformAdmin();
-  const displayName = user?.name?.trim() || user?.email || t("overview.welcome_user");
-  const firstName = portalShortName(displayName) || t("overview.welcome_user");
 
   return (
-    <div className="sticky top-[calc(env(safe-area-inset-top)+2.75rem)] z-30 -mx-4 mb-5 flex flex-col gap-3 border-b border-slate-200/70 bg-[#f4f6fb]/95 px-4 py-2.5 backdrop-blur-md md:static md:top-auto md:z-10 md:-mx-6 md:-mt-5 md:border-slate-200/70 md:bg-white md:px-6 md:py-3 md:backdrop-blur-none lg:-mx-7 lg:flex-row lg:items-center lg:justify-between lg:px-7">
+    <div className="relative z-10 mb-5 flex min-w-0 flex-wrap items-center gap-2">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         {leading ?? (
         <>
@@ -163,61 +261,6 @@ export function PortalTopBar({
         </span>
         </>
         )}
-      </div>
-
-      <div className="flex min-w-0 items-center gap-2">
-        <label className="relative min-w-0 flex-1 lg:w-72 lg:flex-none">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="search"
-            placeholder={searchPlaceholder ?? t("overview.search_placeholder")}
-            value={searchValue}
-            onChange={onSearchChange ? (e) => onSearchChange(e.target.value) : undefined}
-            className="h-10 w-full rounded-2xl border border-transparent bg-slate-100/80 pl-10 pr-14 text-sm text-slate-700 shadow-sm outline-none focus:border-[#ef2436]/30 focus:ring-4 focus:ring-[#ef2436]/10"
-          />
-          <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-400 sm:inline">
-            {t("overview.search_shortcut")}
-          </kbd>
-        </label>
-        <Link
-          to="/dashboard/settings?tab=notifications"
-          className="relative flex size-10 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 bg-white text-slate-500 shadow-sm"
-          aria-label={t("overview.notifications")}
-        >
-          <Bell className="size-4" />
-          <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-[#ef2436] ring-2 ring-white" />
-        </Link>
-        <DashboardProfileMenu
-          profileName={displayName}
-          profileTargetPath={isAdmin ? "/admin" : "/dashboard/settings"}
-          isAdmin={isAdmin}
-          emailVerified={isAuthEmailVerified(session?.user)}
-          onSignOut={() => {
-            void (async () => {
-              clearDashboardRestaurantId();
-              await supabase.auth.signOut();
-              navigate("/login", { replace: true });
-            })();
-          }}
-          trigger={
-            <button
-              type="button"
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white py-1 pl-1 pr-2.5 shadow-sm"
-              aria-label={t("nav.profile_aria")}
-            >
-              <span className="flex size-8 items-center justify-center rounded-full bg-[#ef2436] text-[11px] font-bold text-white">
-                {profileInitials(displayName)}
-              </span>
-              <span className="hidden text-left sm:block">
-                <span className="block max-w-[7rem] truncate text-xs font-semibold text-slate-800">{firstName}</span>
-                <span className="block text-[10px] text-slate-400">
-                  {isAdmin ? t("portal.role_admin") : t("portal.role_owner")}
-                </span>
-              </span>
-              <ChevronDown className="size-3.5 text-slate-400" />
-            </button>
-          }
-        />
       </div>
     </div>
   );

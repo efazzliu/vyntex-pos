@@ -66,7 +66,7 @@ export default function DashboardSystemStatusPage() {
     services?.filter((service) => !service.operational).length ?? 0;
 
   return (
-    <div className="min-h-full bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 px-4 pb-12 pt-16 text-slate-900 sm:px-6 lg:px-8">
+    <div className="min-h-full bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 px-4 pb-12 pt-5 text-slate-900 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-6xl space-y-6">
         <header
           className={cn(

@@ -50,7 +50,7 @@ export default function DashboardSettingsModern() {
 
   if (restaurant === undefined) {
     return (
-      <div className="w-full min-w-0 space-y-6 px-4 pb-12 pt-14 sm:px-5 sm:pt-16 md:px-6 lg:px-8 lg:pt-20 xl:px-10 2xl:px-12">
+      <div className="w-full min-w-0 space-y-6 px-4 pb-12 pt-5 sm:px-5 sm:pt-6 md:px-6 lg:px-8 lg:pt-8 xl:px-10 2xl:px-12">
         <Skeleton className="h-9 w-36 rounded-lg bg-slate-200 dark:bg-slate-800" />
         <Skeleton className="h-10 w-full rounded-lg bg-slate-200 dark:bg-slate-800" />
         <div className="grid gap-6 lg:grid-cols-2">
@@ -68,7 +68,7 @@ export default function DashboardSettingsModern() {
       : null;
 
   return (
-    <div className="w-full min-w-0 space-y-8 px-4 pb-16 pt-14 sm:px-5 sm:pt-16 md:px-6 lg:px-8 lg:pt-20 xl:px-10 2xl:px-12">
+    <div className="w-full min-w-0 space-y-8 px-4 pb-16 pt-5 sm:px-5 sm:pt-6 md:px-6 lg:px-8 lg:pt-8 xl:px-10 2xl:px-12">
       <div className="space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>

@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { cn } from "@/lib/utils.ts";
 import SetupForm from "./setup-form.tsx";
 import { DashboardLocaleProvider, useDashboardLocale } from "./dashboard-locale-context.tsx";
+import { PortalAccountTools, PortalSearchProvider } from "./portal-chrome.tsx";
 import { useDashboardRestaurant } from "@/hooks/use-dashboard-restaurant.ts";
 import { dashboardDateLocale } from "@/lib/dashboard-i18n.ts";
 import {
@@ -522,10 +523,10 @@ function DashboardShell({
         </div>
       ) : null}
 
+      <PortalSearchProvider>
       <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Mobile only: menu + brand. Language / theme / profile live in overview & Settings. */}
-        <div className="pointer-events-none fixed inset-x-0 top-0 z-40 flex bg-[#f4f6fb]/95 px-2 pt-[max(0.625rem,env(safe-area-inset-top))] pb-1.5 backdrop-blur-md md:hidden">
-          <div className="pointer-events-auto flex items-center gap-0.5">
+        <header className="z-30 shrink-0 border-b border-slate-200/70 bg-white px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2.5 md:flex md:items-center md:justify-end md:px-6 md:py-3">
+          <div className="mb-2 flex items-center gap-0.5 md:hidden">
             <button
               type="button"
               onClick={() => onMobileOpenChange(true)}
@@ -543,13 +544,15 @@ function DashboardShell({
               <img src={VYNTEX_APP_LOGO_SRC} alt="" className="h-7 w-7 rounded-lg" />
             </Link>
           </div>
-        </div>
+          <PortalAccountTools className="w-full md:w-auto" />
+        </header>
 
         <main className="modern-scrollbar relative min-h-0 min-w-0 w-full max-w-full flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain bg-transparent">
           {expiredBanner}
           {children}
         </main>
       </div>
+      </PortalSearchProvider>
     </div>
   );
 }

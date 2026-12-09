@@ -92,7 +92,7 @@ export default function DashboardLicensesPage() {
 
   if (licenses === null) {
     return (
-      <div className="w-full space-y-5 px-4 pb-12 pt-16 sm:px-6 lg:px-8">
+      <div className="w-full space-y-5 px-4 pb-12 pt-5 sm:px-6 lg:px-8">
         <Skeleton className="h-28 rounded-[1.75rem]" />
         <Skeleton className="h-72 rounded-[1.75rem]" />
       </div>
@@ -131,7 +131,7 @@ export default function DashboardLicensesPage() {
   };
 
   return (
-    <div className="licenses-page relative min-h-full w-full overflow-x-hidden px-4 pb-14 pt-16 text-slate-900 sm:px-6 lg:px-8">
+    <div className="licenses-page relative min-h-full w-full overflow-x-hidden px-4 pb-14 pt-5 text-slate-900 sm:px-6 lg:px-8">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_120%_80%_at_10%_-10%,_#d7ebff_0%,_transparent_55%),radial-gradient(ellipse_90%_70%_at_100%_0%,_#c8f1ef_0%,_transparent_50%),linear-gradient(180deg,_#f3f7fc_0%,_#eef2f7_100%)]"

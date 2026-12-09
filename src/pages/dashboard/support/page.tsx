@@ -48,7 +48,7 @@ export default function DashboardSupportPage() {
   );
 
   return (
-    <div className="min-h-full bg-gradient-to-br from-slate-50 via-white to-sky-50/50 px-4 pb-12 pt-16 text-slate-900 sm:px-6 lg:px-8">
+    <div className="min-h-full bg-gradient-to-br from-slate-50 via-white to-sky-50/50 px-4 pb-12 pt-5 text-slate-900 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-6xl space-y-7">
         <section className="relative overflow-hidden rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-50 via-white to-cyan-50 p-6 text-center shadow-[0_24px_70px_-48px_rgba(14,116,202,0.45)] sm:p-10">
           <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-sky-600 text-white shadow-lg shadow-sky-200">

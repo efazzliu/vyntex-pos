@@ -78,6 +78,7 @@ import {
   PortalTopBar,
   portalCard as card,
   portalShell as shell,
+  usePortalPageSearch,
 } from "@/pages/dashboard/_components/portal-chrome.tsx";
 
 type DeviceWithVenue = DashboardPosDevice & {
@@ -130,6 +131,7 @@ export default function DashboardDevicesPage() {
   const [kind, setKind] = useState<KindFilter>("all");
   const [view, setView] = useState<View>("list");
   const [query, setQuery] = useState("");
+  usePortalPageSearch(query, setQuery, t("portal.dv_search"));
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<DeviceWithVenue | null>(null);
   const [renaming, setRenaming] = useState<DeviceWithVenue | null>(null);
@@ -432,9 +434,6 @@ export default function DashboardDevicesPage() {
           statusOkLabel=""
           statusBadLabel=""
           leading={breadcrumbs}
-          searchValue={query}
-          onSearchChange={setQuery}
-          searchPlaceholder={t("portal.dv_search")}
         />
 
         <section className="relative mb-5 min-h-[6.5rem] py-4">

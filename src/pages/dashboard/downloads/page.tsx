@@ -46,7 +46,7 @@ export default function DashboardDownloadsPage() {
   };
 
   return (
-    <div className="min-h-full w-full bg-gradient-to-br from-slate-50 via-white to-sky-50/60 px-4 pb-12 pt-16 text-slate-900 sm:px-6 lg:px-8">
+    <div className="min-h-full w-full bg-gradient-to-br from-slate-50 via-white to-sky-50/60 px-4 pb-12 pt-5 text-slate-900 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-6xl space-y-6">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
