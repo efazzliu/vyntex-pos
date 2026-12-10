@@ -65,17 +65,6 @@
       "contact": "Contact",
       "partner": "Become a Partner"
     },
-    "newsletter": {
-      "title": "Stay Updated with VyntexPOS",
-      "subtitle": "Get product updates, new features and useful restaurant insights.",
-      "placeholder": "Enter your email",
-      "subscribe": "Subscribe",
-      "loading": "Subscribing…",
-      "success": "Thanks — you’re on the list. We’ll be in touch.",
-      "invalid": "Please enter a valid email address.",
-      "error": "Something went wrong. Please try again.",
-      "unavailable": "Newsletter signup is temporarily unavailable."
-    },
     "legal": {
       "navLabel": "Legal",
       "contactSupport": "Contact Support"
