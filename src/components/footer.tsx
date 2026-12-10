@@ -1,4 +1,3 @@
-import { useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -9,13 +8,10 @@ import {
   Smartphone,
 } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
-import { Input } from "@/components/ui/input.tsx";
 import { SiteLanguageToggle } from "@/components/site-language-toggle.tsx";
 import { useMarketingPrimaryCtaHref } from "@/hooks/use-marketing-primary-cta-href.ts";
 import { useMarketingLogoSrc } from "@/lib/marketing-theme.ts";
 import { useSiteLanguage } from "@/components/providers/site-locale-provider.tsx";
-import { submitContactForm } from "@/lib/supabase-pos/contact-ops.ts";
-import { isSupabaseConfigured } from "@/lib/supabase.ts";
 import {
   APP_VERSION_LABEL,
   VYNTEX_INSTAGRAM_URL,
@@ -241,93 +237,6 @@ function CtaBanner() {
   );
 }
 
-function NewsletterBlock() {
-  const { t } = useTranslation("site");
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [errorMsg, setErrorMsg] = useState("");
-
-  const onSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    const trimmed = email.trim().toLowerCase();
-    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
-    if (!valid) {
-      setStatus("error");
-      setErrorMsg(t("footerPremium.newsletter.invalid"));
-      return;
-    }
-    if (!isSupabaseConfigured) {
-      setStatus("error");
-      setErrorMsg(t("footerPremium.newsletter.unavailable"));
-      return;
-    }
-
-    setStatus("loading");
-    setErrorMsg("");
-    try {
-      await submitContactForm({
-        name: "Newsletter",
-        email: trimmed,
-        subject: "Newsletter subscription",
-        message: "Please add this email to VyntexPOS product updates.",
-        type: "form",
-      });
-      setStatus("success");
-      setEmail("");
-    } catch (err) {
-      setStatus("error");
-      setErrorMsg(err instanceof Error ? err.message : t("footerPremium.newsletter.error"));
-    }
-  };
-
-  return (
-    <div className="rounded-2xl border border-neutral-200 bg-[#FAFAFA] p-5 dark:border-white/10 dark:bg-card sm:p-6">
-      <h3 className="text-base font-bold text-neutral-950 dark:text-foreground">
-        {t("footerPremium.newsletter.title")}
-      </h3>
-      <p className="mt-1.5 text-sm text-neutral-500 dark:text-neutral-400">
-        {t("footerPremium.newsletter.subtitle")}
-      </p>
-      <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-2.5 sm:flex-row">
-        <Input
-          type="email"
-          name="newsletter-email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            if (status !== "idle" && status !== "loading") setStatus("idle");
-          }}
-          placeholder={t("footerPremium.newsletter.placeholder")}
-          className="h-11 rounded-full border-neutral-200 bg-white px-4 dark:border-white/15 dark:bg-background"
-          disabled={status === "loading"}
-          aria-invalid={status === "error"}
-        />
-        <Button
-          type="submit"
-          disabled={status === "loading"}
-          className="h-11 shrink-0 rounded-full bg-gradient-to-r from-brand to-brand-sky px-6 font-semibold text-white shadow-md shadow-brand/20 hover:from-brand-hover hover:to-brand-hover"
-        >
-          {status === "loading"
-            ? t("footerPremium.newsletter.loading")
-            : t("footerPremium.newsletter.subscribe")}
-        </Button>
-      </form>
-      {status === "success" ? (
-        <p className="mt-2 text-sm font-medium text-emerald-600" role="status">
-          {t("footerPremium.newsletter.success")}
-        </p>
-      ) : null}
-      {status === "error" && errorMsg ? (
-        <p className="mt-2 text-sm font-medium text-red-600" role="alert">
-          {errorMsg}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
 export default function Footer() {
   const { t } = useTranslation("site");
   const logoSrc = useMarketingLogoSrc();
@@ -391,11 +300,6 @@ export default function Footer() {
           <FooterColumn titleKey="footerPremium.solutions.title" links={SOLUTION_LINKS} />
           <FooterColumn titleKey="footerPremium.resources.title" links={RESOURCE_LINKS} />
           <FooterColumn titleKey="footerPremium.company.title" links={COMPANY_LINKS} />
-        </div>
-
-        {/* Newsletter */}
-        <div className="pb-10">
-          <NewsletterBlock />
         </div>
 
         {/* Legal row — only existing pages */}

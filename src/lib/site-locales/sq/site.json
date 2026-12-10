@@ -65,17 +65,6 @@
       "contact": "Contact",
       "partner": "Become a Partner"
     },
-    "newsletter": {
-      "title": "Stay Updated with VyntexPOS",
-      "subtitle": "Merr përditësime produkti, veçori të reja dhe insights për restorante.",
-      "placeholder": "Shkruaj emailin",
-      "subscribe": "Subscribe",
-      "loading": "Duke u regjistruar…",
-      "success": "Faleminderit — je në listë. Do të të kontaktojmë.",
-      "invalid": "Ju lutemi shkruani një email të vlefshëm.",
-      "error": "Diçka shkoi keq. Provo përsëri.",
-      "unavailable": "Regjistrimi i newsletter është përkohësisht i padisponueshëm."
-    },
     "legal": {
       "navLabel": "Ligjore",
       "contactSupport": "Contact Support"
