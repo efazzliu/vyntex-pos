@@ -55,6 +55,8 @@ type PortalNavItem = {
   to: (venueId?: string) => string;
   match: (loc: NavLocation) => boolean;
   venuesSubmenu?: boolean;
+  /** Small progress label shown beside the item. */
+  mark?: string;
 };
 
 const searchTab = (loc: NavLocation) => new URLSearchParams(loc.search).get("tab");
@@ -68,12 +70,14 @@ const portalNavSections: Array<{ i18nKey: string; items: PortalNavItem[] }> = [
         icon: LayoutDashboard,
         to: () => "/dashboard/restaurant-pos",
         match: (loc) => loc.pathname === "/dashboard" || loc.pathname === "/dashboard/restaurant-pos",
+        mark: "90%",
       },
       {
         i18nKey: "portal.nav_overview",
         icon: LayoutGrid,
         to: () => "/dashboard/overview",
         match: (loc) => loc.pathname.startsWith("/dashboard/overview"),
+        mark: "FINAL",
       },
       {
         i18nKey: "portal.nav_venues",
@@ -81,24 +85,28 @@ const portalNavSections: Array<{ i18nKey: string; items: PortalNavItem[] }> = [
         to: () => "/dashboard/business-settings",
         match: (loc) => loc.pathname.startsWith("/dashboard/business-settings") && searchTab(loc) !== "settings",
         venuesSubmenu: true,
+        mark: "FINAL",
       },
       {
         i18nKey: "nav.devices",
         icon: MonitorSmartphone,
         to: () => "/dashboard/devices",
         match: (loc) => loc.pathname.startsWith("/dashboard/devices"),
+        mark: "FINAL",
       },
       {
         i18nKey: "portal.nav_licenses_subs",
         icon: KeyRound,
         to: () => "/dashboard/licenses",
         match: (loc) => loc.pathname.startsWith("/dashboard/licenses"),
+        mark: "FINAL",
       },
       {
         i18nKey: "nav.team",
         icon: Users,
         to: () => "/dashboard/team-access",
         match: (loc) => loc.pathname.startsWith("/dashboard/team-access"),
+        mark: "FINAL",
       },
     ],
   },
@@ -112,18 +120,21 @@ const portalNavSections: Array<{ i18nKey: string; items: PortalNavItem[] }> = [
         match: (loc) =>
           loc.pathname.startsWith("/dashboard/billing") ||
           (loc.pathname === "/dashboard/settings" && searchTab(loc) === "billing" && loc.hash !== "#payment-method"),
+        mark: "Need Repair",
       },
       {
         i18nKey: "portal.nav_company",
         icon: Building2,
         to: (venueId) => (venueId ? `/dashboard/business-settings/${venueId}?tab=settings` : "/dashboard/business-settings"),
         match: (loc) => loc.pathname.startsWith("/dashboard/business-settings/") && searchTab(loc) === "settings",
+        mark: "FINAL",
       },
       {
         i18nKey: "portal.nav_payment_methods",
         icon: ReceiptText,
         to: () => "/dashboard/settings?tab=billing#payment-method",
         match: (loc) => loc.pathname === "/dashboard/settings" && loc.hash === "#payment-method",
+        mark: "Need Repair",
       },
     ],
   },
@@ -135,22 +146,41 @@ const portalNavSections: Array<{ i18nKey: string; items: PortalNavItem[] }> = [
         icon: LifeBuoy,
         to: () => "/dashboard/support",
         match: (loc) => loc.pathname.startsWith("/dashboard/support"),
+        mark: "Need Repair",
       },
       {
         i18nKey: "portal.nav_resources",
         icon: BookOpen,
         to: () => "/dashboard/downloads",
         match: (loc) => loc.pathname.startsWith("/dashboard/downloads"),
+        mark: "Need Repair",
       },
       {
         i18nKey: "portal.nav_account_settings",
         icon: Settings,
         to: () => "/dashboard/settings",
         match: (loc) => loc.pathname === "/dashboard/settings" && searchTab(loc) !== "billing",
+        mark: "Need Repair",
       },
     ],
   },
 ];
+
+function NavMark({ mark, active }: { mark?: string; active: boolean }) {
+  if (!mark) return null;
+  const done = mark === "FINAL";
+  const partial = mark.endsWith("%");
+  return (
+    <span
+      className={cn(
+        "shrink-0 text-[9px] font-bold uppercase leading-none tracking-wide",
+        active ? "text-white/80" : done ? "text-emerald-600" : partial ? "text-amber-600" : "text-rose-500",
+      )}
+    >
+      {mark}
+    </span>
+  );
+}
 
 function portalPlanName(plan: string | null | undefined, label: (key: string) => string) {
   const id = (plan ?? "").toLowerCase();
@@ -304,6 +334,7 @@ function DashboardSidebar({
                         <Link to={to} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5">
                           <item.icon className="size-[18px] shrink-0" strokeWidth={1.8} />
                           <span className="min-w-0 flex-1 truncate">{t(item.i18nKey)}</span>
+                          <NavMark mark={item.mark} active={active} />
                         </Link>
                         <button
                           type="button"
@@ -362,11 +393,16 @@ function DashboardSidebar({
                   <Link
                     key={item.i18nKey}
                     to={to}
-                    title={collapsed ? t(item.i18nKey) : undefined}
-                    className={cn(rowClass, "gap-3 px-3 py-2.5", collapsed && "justify-center px-0")}
+                    title={collapsed ? `${t(item.i18nKey)}${item.mark ? ` · ${item.mark}` : ""}` : undefined}
+                    className={cn(rowClass, "gap-2.5 px-3 py-2.5", collapsed && "justify-center px-0")}
                   >
                     <item.icon className="size-[18px] shrink-0" strokeWidth={1.8} />
-                    {!collapsed ? <span className="min-w-0 flex-1 truncate">{t(item.i18nKey)}</span> : null}
+                    {!collapsed ? (
+                      <>
+                        <span className="min-w-0 flex-1 truncate">{t(item.i18nKey)}</span>
+                        <NavMark mark={item.mark} active={active} />
+                      </>
+                    ) : null}
                   </Link>
                 );
               })}

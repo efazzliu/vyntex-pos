@@ -475,7 +475,7 @@ export function VenueDetailPage({ requestedId }: { requestedId: string }) {
           </div>
         </section>
 
-        <nav className="relative mb-5 flex gap-1 overflow-x-auto border-b border-slate-200/80">
+        <nav className="no-scrollbar relative mb-5 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-slate-200/80">
           {tabs.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
