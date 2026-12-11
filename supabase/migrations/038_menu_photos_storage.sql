@@ -20,14 +20,30 @@ create policy "menu_photos_public_read"
 drop policy if exists "menu_photos_pos_upload" on storage.objects;
 create policy "menu_photos_pos_upload"
   on storage.objects for insert
-  with check (bucket_id = 'menu-photos');
+  to authenticated
+  with check (
+    bucket_id = 'menu-photos'
+    and public.vyntex_user_can_access_restaurant(((storage.foldername(name))[1])::uuid)
+  );
 
 drop policy if exists "menu_photos_pos_update" on storage.objects;
 create policy "menu_photos_pos_update"
   on storage.objects for update
-  using (bucket_id = 'menu-photos');
+  to authenticated
+  using (
+    bucket_id = 'menu-photos'
+    and public.vyntex_user_can_access_restaurant(((storage.foldername(name))[1])::uuid)
+  )
+  with check (
+    bucket_id = 'menu-photos'
+    and public.vyntex_user_can_access_restaurant(((storage.foldername(name))[1])::uuid)
+  );
 
 drop policy if exists "menu_photos_pos_delete" on storage.objects;
 create policy "menu_photos_pos_delete"
   on storage.objects for delete
-  using (bucket_id = 'menu-photos');
+  to authenticated
+  using (
+    bucket_id = 'menu-photos'
+    and public.vyntex_user_can_access_restaurant(((storage.foldername(name))[1])::uuid)
+  );

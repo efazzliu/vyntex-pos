@@ -30,9 +30,28 @@ alter table public.contact_submissions enable row level security;
 alter table public.contact_replies enable row level security;
 
 drop policy if exists "contact_submissions_all" on public.contact_submissions;
-create policy "contact_submissions_all" on public.contact_submissions
-  for all using (true) with check (true);
+create policy "contact_submissions_insert_public" on public.contact_submissions
+  for insert
+  to anon, authenticated
+  with check (true);
+create policy "contact_submissions_admin_read" on public.contact_submissions
+  for select
+  to authenticated
+  using (public.vyntex_is_platform_admin());
+create policy "contact_submissions_admin_write" on public.contact_submissions
+  for update
+  to authenticated
+  using (public.vyntex_is_platform_admin())
+  with check (public.vyntex_is_platform_admin());
+create policy "contact_submissions_admin_delete" on public.contact_submissions
+  for delete
+  to authenticated
+  using (public.vyntex_is_platform_admin());
 
 drop policy if exists "contact_replies_all" on public.contact_replies;
-create policy "contact_replies_all" on public.contact_replies
-  for all using (true) with check (true);
+create policy "contact_replies_admin_all" on public.contact_replies
+  for all
+  to authenticated
+  using (public.vyntex_is_platform_admin())
+  with check (public.vyntex_is_platform_admin());
+

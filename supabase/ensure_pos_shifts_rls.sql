@@ -1,22 +1,12 @@
--- Ensure RLS policy exists for POS shifts table
+-- Ensure tenant-scoped RLS for POS shifts table.
 -- Run in Supabase SQL Editor when "Start Shift" fails with RLS/permission errors.
 
 alter table public.shifts enable row level security;
 
-do $$
-begin
-  if not exists (
-    select 1
-    from pg_policies
-    where schemaname = 'public'
-      and tablename = 'shifts'
-      and policyname = 'pos_dev_shifts_all'
-  ) then
-    create policy "pos_dev_shifts_all"
-      on public.shifts
-      for all
-      using (true)
-      with check (true);
-  end if;
-end
-$$;
+drop policy if exists "pos_dev_shifts_all" on public.shifts;
+drop policy if exists "shifts_tenant_all" on public.shifts;
+create policy "shifts_tenant_all" on public.shifts
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));

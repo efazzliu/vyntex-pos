@@ -22,7 +22,13 @@ create index if not exists idx_pos_expenses_staff on public.pos_expenses(staff_i
 alter table public.pos_expenses enable row level security;
 
 drop policy if exists "pos_dev_pos_expenses" on public.pos_expenses;
-create policy "pos_dev_pos_expenses" on public.pos_expenses
-  for all using (true) with check (true);
+drop policy if exists "pos_dev_pos_expenses" on public.pos_expenses;
+drop policy if exists "pos_dev_pos_expenses_all" on public.pos_expenses;
+drop policy if exists "pos_expenses_tenant_all" on public.pos_expenses;
+create policy "pos_expenses_tenant_all" on public.pos_expenses
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
 
 notify pgrst, 'reload schema';

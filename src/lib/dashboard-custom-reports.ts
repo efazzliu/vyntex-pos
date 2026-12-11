@@ -264,8 +264,15 @@ export async function sendVenueReportEmail(args: {
     contentType: string;
   };
 }): Promise<void> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session?.access_token) {
+    throw new Error("Sign in required to send venue report emails.");
+  }
   const { data, error } = await supabase.functions.invoke("send-venue-report", {
     body: args,
+    headers: { Authorization: `Bearer ${session.access_token}` },
   });
   if (error) {
     throw new Error(error.message || "Could not send the report email.");

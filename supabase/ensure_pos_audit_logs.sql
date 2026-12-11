@@ -22,7 +22,13 @@ create index if not exists idx_pos_audit_logs_restaurant_created
 alter table public.pos_audit_logs enable row level security;
 
 drop policy if exists "pos_dev_pos_audit_logs" on public.pos_audit_logs;
-create policy "pos_dev_pos_audit_logs" on public.pos_audit_logs
-  for all using (true) with check (true);
+drop policy if exists "pos_dev_pos_audit_logs" on public.pos_audit_logs;
+drop policy if exists "pos_dev_pos_audit_logs_all" on public.pos_audit_logs;
+drop policy if exists "pos_audit_logs_tenant_all" on public.pos_audit_logs;
+create policy "pos_audit_logs_tenant_all" on public.pos_audit_logs
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
 
 notify pgrst, 'reload schema';

@@ -1,20 +1,8 @@
--- Aktivizim licencë me ANON: policy për anon + RPC kërkimi normalizuar të license_key.
--- Shih edhe supabase/ensure_pos_restaurants_anon_for_activation.sql
+-- License activation for POS devices: security-definer RPC only (no open restaurants RLS).
+-- See also supabase/ensure_pos_restaurants_anon_for_activation.sql
 
 drop policy if exists "pos_anon_restaurants_activation" on public.restaurants;
-create policy "pos_anon_restaurants_activation"
-  on public.restaurants
-  for all
-  to anon
-  using (true)
-  with check (true);
-
 drop policy if exists "pos_dev_restaurants_all" on public.restaurants;
-create policy "pos_dev_restaurants_all"
-  on public.restaurants
-  for all
-  using (true)
-  with check (true);
 
 create or replace function public.vyntex_restaurant_for_activation(p_license text)
 returns setof public.restaurants

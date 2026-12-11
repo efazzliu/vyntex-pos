@@ -1,7 +1,8 @@
 /**
  * Sends a venue report email from the POS (scheduled or Send now).
  *
- * Secrets: RESEND_API_KEY, RESEND_FROM_EMAIL
+ * Requires a signed-in Supabase user who owns / can access the venue, or a
+ * platform admin. Secrets: RESEND_API_KEY, RESEND_FROM_EMAIL, PLATFORM_ADMIN_EMAILS
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
@@ -9,6 +10,13 @@ const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
+};
+
+type VenueRow = {
+  id: string;
+  name: string;
+  owner_user_id?: string | null;
+  owner_email?: string | null;
 };
 
 Deno.serve(async (req) => {
@@ -23,10 +31,27 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return jsonError("Missing authorization", 401);
+    }
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!supabaseUrl || !serviceKey) {
+    if (!supabaseUrl || !supabaseAnonKey || !serviceKey) {
       return jsonError("Server misconfiguration", 500);
+    }
+
+    const userClient = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const {
+      data: { user },
+      error: userErr,
+    } = await userClient.auth.getUser();
+    if (userErr || !user?.email || !user.id) {
+      return jsonError("Unauthorized", 401);
     }
 
     const body = (await req.json()) as {
@@ -49,14 +74,62 @@ Deno.serve(async (req) => {
       return jsonError("Invalid report email payload", 400);
     }
 
-    const supabase = createClient(supabaseUrl, serviceKey);
-    const { data: restaurant, error: restaurantError } = await supabase
+    const admin = createClient(supabaseUrl, serviceKey);
+    let venue: VenueRow | null = null;
+
+    const { data: byKey } = await admin
       .from("restaurants")
-      .select("id, name, license_key")
+      .select("id, name, owner_user_id, owner_email")
       .eq("license_key", licenseKey)
       .maybeSingle();
-    if (restaurantError || !restaurant) {
+    if (byKey?.id) {
+      venue = byKey as VenueRow;
+    } else {
+      const { data: rows } = await admin.rpc("vyntex_restaurant_for_activation", {
+        p_license: licenseKey,
+      });
+      const match = Array.isArray(rows) ? rows[0] : null;
+      if (match?.id) {
+        venue = {
+          id: String(match.id),
+          name: String(match.name ?? "Venue"),
+          owner_user_id: match.owner_user_id ?? null,
+          owner_email: match.owner_email ?? null,
+        };
+      }
+    }
+    if (!venue) {
       return jsonError("Unknown venue license", 404);
+    }
+
+    const email = user.email.toLowerCase();
+    const adminListRaw = Deno.env.get("PLATFORM_ADMIN_EMAILS") ?? "";
+    const adminSet = new Set(
+      adminListRaw
+        .split(",")
+        .map((e) => e.trim().toLowerCase())
+        .filter(Boolean),
+    );
+    let allowed = adminSet.has(email);
+    if (!allowed && venue.owner_user_id && venue.owner_user_id === user.id) {
+      allowed = true;
+    }
+    if (
+      !allowed &&
+      venue.owner_email &&
+      venue.owner_email.trim().toLowerCase() === email
+    ) {
+      allowed = true;
+    }
+    if (!allowed) {
+      const { data: canAccess } = await userClient.rpc(
+        "vyntex_user_can_access_restaurant",
+        { p_restaurant_id: venue.id },
+      );
+      allowed = canAccess === true;
+    }
+    if (!allowed) {
+      return jsonError("Forbidden", 403);
     }
 
     const resendKey = Deno.env.get("RESEND_API_KEY");
@@ -90,7 +163,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         from,
         to: [to],
-        subject: `${restaurant.name}: ${subject}`,
+        subject: `${venue.name}: ${subject}`,
         html,
         attachments: attachments.length > 0 ? attachments : undefined,
       }),

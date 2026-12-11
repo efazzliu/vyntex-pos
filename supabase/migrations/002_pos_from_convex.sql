@@ -186,18 +186,102 @@ alter table public.pos_stock_logs enable row level security;
 alter table public.pos_staff_consumption enable row level security;
 alter table public.debt_payments enable row level security;
 
-create policy "pos_dev_pos_floor_tables" on public.pos_floor_tables for all using (true) with check (true);
-create policy "pos_dev_menu_categories" on public.menu_categories for all using (true) with check (true);
-create policy "pos_dev_menu_items" on public.menu_items for all using (true) with check (true);
-create policy "pos_dev_pos_menus" on public.pos_menus for all using (true) with check (true);
-create policy "pos_dev_pos_printers" on public.pos_printers for all using (true) with check (true);
-create policy "pos_dev_receipt_templates" on public.receipt_templates for all using (true) with check (true);
-create policy "pos_dev_pos_expenses" on public.pos_expenses for all using (true) with check (true);
-create policy "pos_dev_pos_audit_logs" on public.pos_audit_logs for all using (true) with check (true);
-create policy "pos_dev_pos_z_reports" on public.pos_z_reports for all using (true) with check (true);
-create policy "pos_dev_pos_stock_logs" on public.pos_stock_logs for all using (true) with check (true);
-create policy "pos_dev_pos_staff_consumption" on public.pos_staff_consumption for all using (true) with check (true);
-create policy "pos_dev_debt_payments" on public.debt_payments for all using (true) with check (true);
+drop policy if exists "pos_dev_pos_floor_tables" on public.pos_floor_tables;
+drop policy if exists "pos_dev_pos_floor_tables_all" on public.pos_floor_tables;
+drop policy if exists "pos_floor_tables_tenant_all" on public.pos_floor_tables;
+create policy "pos_floor_tables_tenant_all" on public.pos_floor_tables
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
+drop policy if exists "pos_dev_menu_categories" on public.menu_categories;
+drop policy if exists "pos_dev_menu_categories_all" on public.menu_categories;
+drop policy if exists "menu_categories_tenant_all" on public.menu_categories;
+create policy "menu_categories_tenant_all" on public.menu_categories
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
+drop policy if exists "pos_dev_menu_items" on public.menu_items;
+drop policy if exists "pos_dev_menu_items_all" on public.menu_items;
+drop policy if exists "menu_items_tenant_all" on public.menu_items;
+create policy "menu_items_tenant_all" on public.menu_items
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
+drop policy if exists "pos_dev_pos_menus" on public.pos_menus;
+drop policy if exists "pos_dev_pos_menus_all" on public.pos_menus;
+drop policy if exists "pos_menus_tenant_all" on public.pos_menus;
+create policy "pos_menus_tenant_all" on public.pos_menus
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
+drop policy if exists "pos_dev_pos_printers" on public.pos_printers;
+drop policy if exists "pos_dev_pos_printers_all" on public.pos_printers;
+drop policy if exists "pos_printers_tenant_all" on public.pos_printers;
+create policy "pos_printers_tenant_all" on public.pos_printers
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
+drop policy if exists "pos_dev_receipt_templates" on public.receipt_templates;
+drop policy if exists "pos_dev_receipt_templates_all" on public.receipt_templates;
+drop policy if exists "receipt_templates_tenant_all" on public.receipt_templates;
+create policy "receipt_templates_tenant_all" on public.receipt_templates
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
+drop policy if exists "pos_dev_pos_expenses" on public.pos_expenses;
+drop policy if exists "pos_dev_pos_expenses_all" on public.pos_expenses;
+drop policy if exists "pos_expenses_tenant_all" on public.pos_expenses;
+create policy "pos_expenses_tenant_all" on public.pos_expenses
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
+drop policy if exists "pos_dev_pos_audit_logs" on public.pos_audit_logs;
+drop policy if exists "pos_dev_pos_audit_logs_all" on public.pos_audit_logs;
+drop policy if exists "pos_audit_logs_tenant_all" on public.pos_audit_logs;
+create policy "pos_audit_logs_tenant_all" on public.pos_audit_logs
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
+drop policy if exists "pos_dev_pos_z_reports" on public.pos_z_reports;
+drop policy if exists "pos_dev_pos_z_reports_all" on public.pos_z_reports;
+drop policy if exists "pos_z_reports_tenant_all" on public.pos_z_reports;
+create policy "pos_z_reports_tenant_all" on public.pos_z_reports
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
+drop policy if exists "pos_dev_pos_stock_logs" on public.pos_stock_logs;
+drop policy if exists "pos_dev_pos_stock_logs_all" on public.pos_stock_logs;
+drop policy if exists "pos_stock_logs_tenant_all" on public.pos_stock_logs;
+create policy "pos_stock_logs_tenant_all" on public.pos_stock_logs
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
+drop policy if exists "pos_dev_pos_staff_consumption" on public.pos_staff_consumption;
+drop policy if exists "pos_dev_pos_staff_consumption_all" on public.pos_staff_consumption;
+drop policy if exists "pos_staff_consumption_tenant_all" on public.pos_staff_consumption;
+create policy "pos_staff_consumption_tenant_all" on public.pos_staff_consumption
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
+drop policy if exists "pos_dev_debt_payments" on public.debt_payments;
+drop policy if exists "pos_dev_debt_payments_all" on public.debt_payments;
+drop policy if exists "debt_payments_tenant_all" on public.debt_payments;
+create policy "debt_payments_tenant_all" on public.debt_payments
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
 
 -- If POS queries fail on sales/staff/restaurants with anon key, add permissive RLS policies
 -- for those tables in the Supabase dashboard (or run equivalent SQL there).

@@ -28,7 +28,7 @@ export default function AdminUsersHubPage() {
   const total = admins.length;
   const full = admins.filter((x) => x.role === "full").length;
   const limited = admins.filter((x) => x.role !== "full").length;
-  const custom = admins.filter((x) => x.source === "custom").length;
+  const custom = admins.filter((x) => x.source === "server").length;
 
   return (
     <section className="space-y-5 p-6 lg:p-8">
@@ -69,9 +69,9 @@ export default function AdminUsersHubPage() {
         />
         <MetricCard
           icon={<Mail className="size-4" />}
-          title="Custom Admins"
+          title="Server Admins"
           value={String(custom)}
-          hint="Managed from local custom list"
+          hint="Listed from env / platform_admin_emails"
         />
       </div>
 

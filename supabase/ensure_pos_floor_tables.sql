@@ -32,8 +32,14 @@ create index if not exists idx_pos_floor_tables_zone on public.pos_floor_tables(
 alter table public.pos_floor_tables enable row level security;
 
 drop policy if exists "pos_dev_pos_floor_tables" on public.pos_floor_tables;
-create policy "pos_dev_pos_floor_tables" on public.pos_floor_tables
-  for all using (true) with check (true);
+drop policy if exists "pos_dev_pos_floor_tables" on public.pos_floor_tables;
+drop policy if exists "pos_dev_pos_floor_tables_all" on public.pos_floor_tables;
+drop policy if exists "pos_floor_tables_tenant_all" on public.pos_floor_tables;
+create policy "pos_floor_tables_tenant_all" on public.pos_floor_tables
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
 
 -- Reload API schema NOW (before optional steps that might error)
 notify pgrst, 'reload schema';

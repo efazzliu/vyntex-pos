@@ -1,28 +1,12 @@
--- POS desktop / aktivizim pa hyrje në llogari përdor Supabase ANON key.
--- Problemi: nëse ke vetëm politika "vyntex_*" për `authenticated`, `anon` nuk sheh
--- `restaurants` → UI: "Invalid license key" ose licencë nuk gjendet.
--- Problemi 2: .eq("license_key", ...) dështon nëse në DB ruhet pa viza ose me shkronja të vogla.
+-- POS desktop activation uses the Supabase ANON key without a user session.
+-- Do NOT add open table policies on restaurants for anon/dev — that exposes every venue.
+-- Activation must go through the security-definer RPC below.
 --
--- Ekzekuto në Supabase → SQL Editor (një herë).
+-- Run once in Supabase → SQL Editor.
 
--- A) Lexim + përditësim për rolin anon (pajisje / registered_devices gjatë aktivizimit)
 drop policy if exists "pos_anon_restaurants_activation" on public.restaurants;
-create policy "pos_anon_restaurants_activation"
-  on public.restaurants
-  for all
-  to anon
-  using (true)
-  with check (true);
-
--- B) Mbaj edhe policy e hapur për të gjitha rolet (dev / kompatibilitet me migrimet e vjetra)
 drop policy if exists "pos_dev_restaurants_all" on public.restaurants;
-create policy "pos_dev_restaurants_all"
-  on public.restaurants
-  for all
-  using (true)
-  with check (true);
 
--- C) RPC: gjej restorant sipas licencës (normalizuar), anashkalon RLS nëse politikat mungojnë
 create or replace function public.vyntex_restaurant_for_activation(p_license text)
 returns setof public.restaurants
 language sql
