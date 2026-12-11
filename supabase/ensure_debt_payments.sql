@@ -22,7 +22,13 @@ create index if not exists idx_debt_payments_customer on public.debt_payments(cu
 alter table public.debt_payments enable row level security;
 
 drop policy if exists "pos_dev_debt_payments" on public.debt_payments;
-create policy "pos_dev_debt_payments" on public.debt_payments
-  for all using (true) with check (true);
+drop policy if exists "pos_dev_debt_payments" on public.debt_payments;
+drop policy if exists "pos_dev_debt_payments_all" on public.debt_payments;
+drop policy if exists "debt_payments_tenant_all" on public.debt_payments;
+create policy "debt_payments_tenant_all" on public.debt_payments
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
 
 notify pgrst, 'reload schema';

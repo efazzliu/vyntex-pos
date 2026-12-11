@@ -17,6 +17,13 @@ create index if not exists idx_pos_printers_restaurant on public.pos_printers(re
 alter table public.pos_printers enable row level security;
 
 drop policy if exists "pos_dev_pos_printers" on public.pos_printers;
-create policy "pos_dev_pos_printers" on public.pos_printers for all using (true) with check (true);
+drop policy if exists "pos_dev_pos_printers" on public.pos_printers;
+drop policy if exists "pos_dev_pos_printers_all" on public.pos_printers;
+drop policy if exists "pos_printers_tenant_all" on public.pos_printers;
+create policy "pos_printers_tenant_all" on public.pos_printers
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
 
 notify pgrst, 'reload schema';

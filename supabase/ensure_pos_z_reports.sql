@@ -23,8 +23,14 @@ create index if not exists idx_pos_z_reports_created
 alter table public.pos_z_reports enable row level security;
 
 drop policy if exists "pos_dev_pos_z_reports" on public.pos_z_reports;
-create policy "pos_dev_pos_z_reports" on public.pos_z_reports
-  for all using (true) with check (true);
+drop policy if exists "pos_dev_pos_z_reports" on public.pos_z_reports;
+drop policy if exists "pos_dev_pos_z_reports_all" on public.pos_z_reports;
+drop policy if exists "pos_z_reports_tenant_all" on public.pos_z_reports;
+create policy "pos_z_reports_tenant_all" on public.pos_z_reports
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
 
 -- Rifresko cache-in e PostgREST (përndryshe API mund të mos “shohë” tabelën menjëherë).
 notify pgrst, 'reload schema';

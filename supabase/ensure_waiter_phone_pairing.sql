@@ -49,7 +49,7 @@ begin
     execute $pol$
       create policy "pos_devices_owner_select" on public.pos_devices
         for select to authenticated
-        using (true)
+        using (false)
     $pol$;
   end if;
 end $$;

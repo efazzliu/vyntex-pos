@@ -17,6 +17,13 @@ create index if not exists idx_receipt_templates_restaurant on public.receipt_te
 alter table public.receipt_templates enable row level security;
 
 drop policy if exists "pos_dev_receipt_templates" on public.receipt_templates;
-create policy "pos_dev_receipt_templates" on public.receipt_templates for all using (true) with check (true);
+drop policy if exists "pos_dev_receipt_templates" on public.receipt_templates;
+drop policy if exists "pos_dev_receipt_templates_all" on public.receipt_templates;
+drop policy if exists "receipt_templates_tenant_all" on public.receipt_templates;
+create policy "receipt_templates_tenant_all" on public.receipt_templates
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
 
 notify pgrst, 'reload schema';

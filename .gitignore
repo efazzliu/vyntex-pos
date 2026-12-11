@@ -44,3 +44,7 @@ release-eb-staging/
 release/
 dist-phone/
 .vercel
+
+# Exclude large Windows installers from cloud app packs (still on disk for local/Vercel workflows).
+public/RestaurantPOSSetup.exe
+public/RestaurantPOSSetup-arm64.exe

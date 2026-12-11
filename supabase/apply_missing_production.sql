@@ -4,7 +4,7 @@
 
 -- 1) Platform admin (required for /admin)
 insert into public.platform_admin_emails (email)
-values ('endfazzliu@outlook.com')
+values ('platform-admin@example.com')
 on conflict do nothing;
 
 -- 2) Z-reports table (daily close history)
@@ -25,8 +25,14 @@ create index if not exists idx_pos_z_reports_created
 alter table public.pos_z_reports enable row level security;
 
 drop policy if exists "pos_dev_pos_z_reports" on public.pos_z_reports;
-create policy "pos_dev_pos_z_reports" on public.pos_z_reports
-  for all using (true) with check (true);
+drop policy if exists "pos_dev_pos_z_reports" on public.pos_z_reports;
+drop policy if exists "pos_dev_pos_z_reports_all" on public.pos_z_reports;
+drop policy if exists "pos_z_reports_tenant_all" on public.pos_z_reports;
+create policy "pos_z_reports_tenant_all" on public.pos_z_reports
+  for all
+  to authenticated
+  using (public.vyntex_user_can_access_restaurant(restaurant_id))
+  with check (public.vyntex_user_can_access_restaurant(restaurant_id));
 
 -- 3) Storage: admin avatars (migration 026)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -96,17 +102,33 @@ create policy "menu_photos_public_read"
 drop policy if exists "menu_photos_pos_upload" on storage.objects;
 create policy "menu_photos_pos_upload"
   on storage.objects for insert
-  with check (bucket_id = 'menu-photos');
+  to authenticated
+  with check (
+    bucket_id = 'menu-photos'
+    and public.vyntex_user_can_access_restaurant(((storage.foldername(name))[1])::uuid)
+  );
 
 drop policy if exists "menu_photos_pos_update" on storage.objects;
 create policy "menu_photos_pos_update"
   on storage.objects for update
-  using (bucket_id = 'menu-photos');
+  to authenticated
+  using (
+    bucket_id = 'menu-photos'
+    and public.vyntex_user_can_access_restaurant(((storage.foldername(name))[1])::uuid)
+  )
+  with check (
+    bucket_id = 'menu-photos'
+    and public.vyntex_user_can_access_restaurant(((storage.foldername(name))[1])::uuid)
+  );
 
 drop policy if exists "menu_photos_pos_delete" on storage.objects;
 create policy "menu_photos_pos_delete"
   on storage.objects for delete
-  using (bucket_id = 'menu-photos');
+  to authenticated
+  using (
+    bucket_id = 'menu-photos'
+    and public.vyntex_user_can_access_restaurant(((storage.foldername(name))[1])::uuid)
+  );
 
 -- 5) Fix ambiguous license_key in waiter phone request RPCs (036)
 create or replace function public.vyntex_request_waiter_phone_by_license(

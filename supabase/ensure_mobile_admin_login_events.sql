@@ -20,12 +20,8 @@ create index if not exists idx_mobile_admin_login_events_restaurant_created
 
 alter table public.mobile_admin_login_events enable row level security;
 
--- POS devices (often anon) can append rows, same pattern as pos_audit_logs dev policy.
+-- Inserts go through security-definer RPC (see below); no open insert policy.
 drop policy if exists "mobile_admin_login_events_insert_open" on public.mobile_admin_login_events;
-create policy "mobile_admin_login_events_insert_open" on public.mobile_admin_login_events
-  for insert
-  to anon, authenticated
-  with check (true);
 
 drop policy if exists "mobile_admin_login_events_select_owner" on public.mobile_admin_login_events;
 create policy "mobile_admin_login_events_select_owner" on public.mobile_admin_login_events
